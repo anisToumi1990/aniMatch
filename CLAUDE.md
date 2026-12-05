@@ -62,7 +62,7 @@ AniMatch ("animatchaura") is an Expo SDK 58 / React Native 0.88 (React 19.3) app
 2. The app never inserts `notifications` rows; database triggers create them (see Notifications below). Nothing sends an email to invitees who don't have an account.
 3. In `app/(tabs)/invites.tsx` (the Invites tab), accepting an invite sets its `status` and `relationship_type`, then calls the RPC `create_compatibility_results(invite_id)`.
 4. After every quiz, `updateUserCompatibilityResults` runs the RPC `update_user_compatibility_results` if the user already has results, then calls `create_compatibility_results` for each accepted invite that has no `compatibility_results` row yet (matched by user pair in either order plus `relationship_type`). This also covers invites accepted before the other person took the quiz, since `create_compatibility_results` only inserts once both users have a result. Errors are logged, not thrown.
-5. `compatibility.tsx` reads `compatibility_results`; the match detail shows personal insights (see below). v2 rows also show the 4 area bars and "Where you click" / "Where you clash" (`components/compatibility/AreaBreakdown.tsx`, texts in `constants/compatibilityCopy.ts`).
+5. `compatibility.tsx` loads the list through the RPC `get_my_matches()` (`lib/supabase/matches.ts`), never `compatibility_results` directly, because match details are paid (see Payments). For unlocked matches, the match detail shows personal insights (see below). v2 rows also show the 4 area bars and "Where you click" / "Where you clash" (`components/compatibility/AreaBreakdown.tsx`, texts in `constants/compatibilityCopy.ts`).
 
 **Compatibility v2** (design: `docs/compatibility-v2-proposal.md`; migrations `20261122100000_compatibility_v2.sql` → `…100100_compatibility_v2_check.sql` → `…100200_compatibility_v2_rollout.sql`):
 - Computed only in the database, because it needs both people's traits. `compatibility_v2_traits(user)` returns the latest v2 `trait_scores`, else the animal's `animal_trait_profiles` row as-is. `compatibility_v2_scores(a, b, type)` returns 4 areas (communication, energy, conflict, values) and the overall score. Weights and calibration are in `compatibility_v2_settings` (one row per relationship type).
@@ -70,7 +70,7 @@ AniMatch ("animatchaura") is an Expo SDK 58 / React Native 0.88 (React 19.3) app
 - `compatibility_results` stores the overall in `compatibility_score` (whole number), plus `communication_score`, `energy_score`, `conflict_score`, `values_score` and `compatibility_version` (2; v1 rows have null areas). "Conflict" is shown as "Handling conflict": high is always good.
 - `lib/compatibilityV2.ts` is the pure reference implementation with the same default settings. It's also used for the UI's levels and click/clash.
 - **Changing a formula or setting:** update `scripts/compatibility-v2-simulation.js`, `lib/compatibilityV2.ts` and the SQL function / settings together. Then run `node scripts/compatibility-v2-simulation.js --fixture`, which regenerates `lib/__tests__/fixtures/compatibilityV2-fixture.json` and the SQL check file, and run both checks.
-- **RLS:** clients can only `select` their own `compatibility_results` rows and their own `user_quiz_results` rows. Never add a policy, view or RPC that exposes another user's `trait_scores`.
+- **RLS:** clients can only `select` their own `compatibility_results` rows (and, since `20261205100000_match_unlocks.sql`, not the `compatibility_score` / area columns at all) and their own `user_quiz_results` rows. Never add a policy, view or RPC that exposes another user's `trait_scores`.
 
 **Personal + pair insights** (library v2; design + rules: `docs/pair-insights-proposal.md`, first version and trait texts: `docs/personal-insights-proposal.md`): the match detail shows "The two of you" (a card about them + a "You" card), pair Strengths / Challenges built from both people's traits (combos per trait: they/you higher by ≥ 20, both high, both low; plus an optional cross-trait 3rd strength), then 3 Tips about them. There's no "Your pair" any more. It comes from the RPC `get_personal_insights(result_id)` (`components/compatibility/PersonalInsights.tsx`, `lib/supabase/personalInsights.ts`) and replaced `compatibility_insight_templates`, which the app no longer reads.
 - The RPC is SECURITY DEFINER, checks the caller is in the pair and returns finished texts only (`{ version: 2, them: { name, who }, you: { who }, strengths, challenges, tips }`). Content tables `personal_insight_trait_texts` / `personal_insight_pair_texts` and `personal_insights_build()` have no client access.
@@ -94,7 +94,7 @@ The Invites tab only lists invite notifications (`invite_id` set) whose invite i
 - **Created only by `SECURITY DEFINER` trigger functions:**
   - `invite_received` from `send_invite_notification()` (trigger `send_invite_notification_trigger` on `invites`). The same function still queues an `email_queue` row for invitees without an account; keep that branch when editing it.
   - `invite_accepted` from `notify_invite_accepted()` (to the inviter, when `invites.status` becomes `accepted`).
-  - `match_ready` from `notify_match_ready()` (one row per user when a `compatibility_results` row is inserted; `update_user_compatibility_results` only updates rows, so retakes don't re-notify).
+  - `match_ready` from `notify_match_ready()` (one row per user when a `compatibility_results` row is inserted; `update_user_compatibility_results` only updates rows, so retakes don't re-notify). Text: "Your match with {name} is ready". It never includes the score (paid), not even in `data`; the latest definition is in `20261205100000_match_unlocks.sql`.
   - Names: first name, else the email before "@", else "Someone" (`notification_first_name()`, same rule as `lib/names.ts`). A missing score shows as `??%`. Clients can only select their own rows and update `read_at` / `is_read`; there is no client insert. IDs (`notifications.id`, `invite_id`) are `bigint`, so numbers in the app.
 - **Texts** live in `constants/notificationCopy.ts`; the app renders from `type` + `data`. The triggers write the same texts into `title` / `body` as a fallback, so change both together.
 - **UI:** `components/NotificationBell.tsx` sits in every tab header (unread badge, hidden at 0) and opens the hidden tab route `app/(tabs)/notifications.tsx`. Tapping a row marks it read and opens its `link` (`/compatibility` or `/invites`; anything else is ignored). `match_ready` / `invite_accepted` rows open that exact match (`lib/notificationRoutes.ts`): `resultId` from `data.compatibility_result_id`, else `withUser` (`actor_id`) + `relationshipType`, which `compatibility.tsx` resolves; old rows without that data open the list, and a hidden match shows "This match is hidden" + "Show again". There's no realtime: the list refreshes on focus, on pull and when the app returns to the foreground; `NotificationsContext` refreshes both badge counts on tab changes and on foreground.
@@ -105,6 +105,7 @@ The Invites tab only lists invite notifications (`invite_id` set) whose invite i
 
 ## Backlog
 
+- **Stripe is in test mode.** Going live needs live keys, a live webhook endpoint and `STRIPE_ALLOW_LIVE=true`, plus a review of refunds, VAT and the app-store rules for in-app purchases.
 - **Turn email confirmation back on before launch** (Supabase → Authentication → "Confirm email"). It's off for testing; the `(verification)` route and `RegisterForm`'s "check your email" message still handle it when it's on.
 
 ## Daily aura
@@ -114,9 +115,31 @@ The Invites tab only lists invite notifications (`invite_id` set) whose invite i
 - Content drop, no app release: add `supabase/content/daily-aura/season-<n>/*.json`, run `node scripts/build-daily-aura-seed.js <n> <migration-file>.sql`, run that SQL, then `update daily_aura_settings set current_season = <n>, season_start_date = '<launch date>'`.
 - Pair tips (`daily_pair_tips`, Home's matches row, "See all" = `app/(tabs)/pair-tips.tsx`) use the same rule on the other person's animal, shifted per match (`getPairTipOffsets`, hash of their user id) so same-animal matches differ. Both features fall back to the latest earlier season with content when the current `daily_aura_settings` season has none for an animal.
 
+## Payments (paid match details, Stripe test mode)
+
+Setup and the order to deploy things in: `docs/payments-setup.md`.
+
+- **Rule:** each match costs €1.99, once, per user. Until the signed-in user has paid for a match, they see only the other person's name, the relationship type and a lock. That means no score, level, area bars, "The two of you", Strengths, Challenges or Tips. Only the payer sees the details; the other person pays separately. Home's daily pair tips stay free. No subscription.
+- **Database** (`20261205100000_match_unlocks.sql`, enforced there and not only in the UI):
+  - `match_unlocks` (one row per Stripe Checkout session, `stripe_checkout_session_id` unique). Users can only select their own rows; clients can't write it.
+  - `authenticated` has no `SELECT` on `compatibility_score`, `communication_score`, `energy_score`, `conflict_score` or `values_score`. So `select *` on `compatibility_results` fails: name columns explicitly.
+  - The list comes from `get_my_matches()`, with scores null unless `is_unlocked`. `get_personal_insights()` returns null for locked matches.
+  - `match_is_unlocked()` is internal. `record_match_unlock()` is for the service role only.
+  - `compatibility_results` is out of the realtime publication (it would broadcast scores), so the list refreshes on focus.
+  - Any new screen, RPC, notification or share card that shows a score must check the unlock.
+- **Edge Functions** (Deno, `supabase/functions/`, excluded from `tsc`):
+  - `create-checkout-session`: needs the user's JWT. It checks the user is in the pair and hasn't unlocked the match yet, then creates the Checkout Session with `metadata.user_id` / `compatibility_result_id`. Checkout returns to `<origin>/compatibility?resultId=…&checkout=success|cancel`, where `<origin>` is `SITE_URL` or one of `ALLOWED_RETURN_ORIGINS`.
+  - `stripe-webhook` (deployed with `--no-verify-jwt`): verifies the Stripe signature (`_shared/stripeSignature.ts`, tested in Jest), then calls `record_match_unlock` on paid `checkout.session.completed` / `async_payment_succeeded` events. It's idempotent.
+  - Both refuse live mode unless `STRIPE_ALLOW_LIVE=true`. Keys live in Supabase secrets only, never in the repo or `.env`.
+- **App:**
+  - Locked cards and the detail: `components/compatibility/LockedMatchDetail.tsx`, a blurred placeholder with no real data, plus "Unlock for €1.99".
+  - Web opens Checkout in the same tab. Native opens it with `WebBrowser.openBrowserAsync` and checks when the browser closes.
+  - Back from Checkout, the app polls `match_unlocks` (`pollUntil`, `lib/matchUnlock.ts`, about 12 s), then reloads the match.
+  - Sharing a match card (it shows the score) is only offered for unlocked matches.
+
 ## Premium (design only)
 
-No payments yet, and since the week strip was removed nothing opens `components/PaywallModal.tsx` any more (it's kept for a future entry point). The paywall's call to action inserts into `premium_interest` (insert-only RLS, so the insert uses `returning: 'minimal'`) via `lib/supabase/premium.ts` and shows a "coming soon" message. Prices are placeholders.
+Paid match details are live (see Payments); the rest is still design only. Since the week strip was removed nothing opens `components/PaywallModal.tsx` any more (it's kept for a future entry point). The paywall's call to action inserts into `premium_interest` (insert-only RLS, so the insert uses `returning: 'minimal'`) via `lib/supabase/premium.ts` and shows a "coming soon" message. Prices are placeholders.
 
 ## Roadmap docs
 
