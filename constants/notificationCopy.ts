@@ -2,9 +2,12 @@
  * All notification texts, in one place so in-app, push and email can share
  * them. The app renders notifications from here using `type` + `data`.
  *
- * The database triggers (supabase/migrations/*_friend_notifications.sql) also
- * write the same texts into notifications.title / body, as a fallback for
- * other clients. If you change a text here, change it there too.
+ * The database triggers (supabase/migrations/*_friend_notifications.sql;
+ * notify_match_ready() since *_match_unlocks.sql) also write the same texts into
+ * notifications.title / body, as a fallback for other clients. If you change a
+ * text here, change it there too.
+ *
+ * match_ready never mentions the score: match details are paid (lib/matchUnlock.ts).
  */
 
 import { FALLBACK_NAME } from '@/lib/names';
@@ -20,8 +23,6 @@ export interface NotificationData {
   actor_name?: string | null;
   /** The other person's aura animal, e.g. "Fox", when known. */
   actor_animal?: string | null;
-  /** Compatibility score 0-100 (match_ready). */
-  score?: number | null;
   relationship_type?: string | null;
   invite_id?: number | null;
   compatibility_result_id?: number | null;
@@ -30,11 +31,6 @@ export interface NotificationData {
 export interface NotificationText {
   title: string;
   body: string;
-}
-
-/** "a Fox", "an Owl" */
-function withArticle(animal: string): string {
-  return /^[aeiou]/i.test(animal) ? `an ${animal}` : `a ${animal}`;
 }
 
 const COPY: Record<NotificationType, (data: NotificationData) => NotificationText> = {
@@ -46,15 +42,10 @@ const COPY: Record<NotificationType, (data: NotificationData) => NotificationTex
     title: `Invite accepted ${getAuraEmoji(data.actor_animal)}`,
     body: `${data.actor_name || FALLBACK_NAME} said yes. Now the quiz decides your fate.`,
   }),
-  match_ready: data => {
-    const animal = data.actor_animal?.trim();
-    // Same as the SQL: a missing score shows as ??%.
-    const score = typeof data.score === 'number' ? `${Math.round(data.score)}%` : '??%';
-    return {
-      title: `Your match is in ${getAuraEmoji(animal)}`,
-      body: `${data.actor_name || FALLBACK_NAME} is ${animal ? withArticle(animal) : 'a mystery'}. You two? ${score}. Go see why 👀`,
-    };
-  },
+  match_ready: data => ({
+    title: `Your match with ${data.actor_name || FALLBACK_NAME} is ready`,
+    body: 'See how your auras match 👀',
+  }),
 };
 
 export function isNotificationType(type: string | null | undefined): type is NotificationType {

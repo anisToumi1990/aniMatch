@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback, useRef } from 'react';
-import { View, StyleSheet, FlatList, ActivityIndicator, Pressable, ScrollView, LayoutChangeEvent } from 'react-native';
-import { Stack } from 'expo-router';
+import { View, StyleSheet, FlatList, ActivityIndicator, Pressable, ScrollView, LayoutChangeEvent, Platform } from 'react-native';
+import { Stack, useFocusEffect } from 'expo-router';
+import * as WebBrowser from 'expo-web-browser';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/context/AuthContext';
 import { ThemedView } from '@/components/ThemedView';
@@ -29,6 +30,9 @@ import { HideMatchDialog } from '@/components/compatibility/HideMatchDialog';
 import { fetchHiddenMatchIds, hideMatch, unhideMatch } from '@/lib/supabase/hiddenMatches';
 import { MatchLinkParams } from '@/lib/notificationRoutes';
 import { InviteLinkRoute } from '@/components/InviteForm';
+import { LockedMatchDetail } from '@/components/compatibility/LockedMatchDetail';
+import { AlreadyUnlockedError, MatchResult, createMatchCheckout, fetchMyMatches, isMatchUnlocked } from '@/lib/supabase/matches';
+import { parseCheckoutReturn, pollUntil } from '@/lib/matchUnlock';
 
 type IoniconName = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -43,30 +47,8 @@ function getRelationshipIcon(relationshipType: string): IoniconName {
   return RELATIONSHIP_ICONS[relationshipType] ?? 'people';
 }
 
-interface CompatibilityResult {
-  id: string;
-  user_a_id: string;
-  user_b_id: string;
-  user_a_aura_id: number;
-  user_b_aura_id: number;
-  compatibility_score: number;
-  relationship_type: 'lover' | 'business_partner' | 'family';
-  created_at: string;
-  /** Compatibility v2 (null / missing on v1 rows). */
-  compatibility_version?: number | null;
-  communication_score?: number | null;
-  energy_score?: number | null;
-  conflict_score?: number | null;
-  values_score?: number | null;
-  user_a: {
-    full_name: string | null;
-    email: string | null;
-  } | null;
-  user_b: {
-    full_name: string | null;
-    email: string | null;
-  } | null;
-}
+/** From get_my_matches(): scores are null unless is_unlocked (paid, lib/supabase/matches.ts). */
+type CompatibilityResult = MatchResult;
 
 interface AnimalAura {
   id: number;
@@ -141,12 +123,19 @@ export default function CompatibilityScreen() {
   const [unhidingId, setUnhidingId] = useState<string | null>(null);
   // Opened from a link (e.g. a notification) to a match the user has hidden.
   const [hiddenNotice, setHiddenNotice] = useState<CompatibilityResult | null>(null);
+  // Paid unlock: Checkout being created, payment being confirmed (back from Checkout), messages.
+  const [checkoutId, setCheckoutId] = useState<string | null>(null);
+  const [confirmingId, setConfirmingId] = useState<string | null>(null);
+  const [unlockMessage, setUnlockMessage] = useState<string | null>(null);
   const shareCardRef = useRef<ShareCardRef>(null);
   const shareToastTimeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const router = useRouter();
   // Set when another screen (Home's pair tips, a notification) opens a specific match:
   // resultId, else the match with withUser for relationshipType.
-  const { resultId, withUser, relationshipType } = useLocalSearchParams<MatchLinkParams>();
+  // checkout: set by the Stripe Checkout return URL (success / cancel).
+  const { resultId, withUser, relationshipType, checkout } = useLocalSearchParams<
+    MatchLinkParams & { checkout?: string; session_id?: string }
+  >();
 
   useEffect(() => () => clearTimeout(shareToastTimeoutRef.current), []);
 
@@ -187,54 +176,98 @@ export default function CompatibilityScreen() {
     };
   }, []);
 
-  const fetchCompatibilityResults = useCallback(async () => {
-    if (!user?.id) return;
-    setIsLoading(true);
+  /** Loads the list (scores only for unlocked matches) and returns it. */
+  const fetchCompatibilityResults = useCallback(async (): Promise<CompatibilityResult[] | null> => {
+    if (!user?.id) return null;
     try {
-      const [{ data, error }, hidden] = await Promise.all([
-        supabase
-          .from('compatibility_results')
-          .select(`
-            *,
-            user_a:user_a_id(full_name, email),
-            user_b:user_b_id(full_name, email)
-          `)
-          .or(`user_a_id.eq.${user.id},user_b_id.eq.${user.id}`),
+      const [matches, hidden] = await Promise.all([
+        fetchMyMatches(),
         // Without hidden_matches (e.g. before its migration), show everything.
         fetchHiddenMatchIds(user.id).catch(hiddenError => {
           console.error('Error loading hidden matches:', hiddenError);
           return new Set<number>();
         }),
       ]);
-      if (error) throw error;
-      setCompatibilityResults(data || []);
+      setCompatibilityResults(matches);
       setHiddenIds(hidden);
+      setError(null);
+      return matches;
     } catch (err) {
+      console.error('Error loading matches:', err);
       setError('Failed to load compatibility results');
+      return null;
     } finally {
       setIsLoading(false);
     }
   }, [user?.id]);
 
-  useEffect(() => {
-    if (!user?.id) return;
-    fetchCompatibilityResults();
+  // No realtime on compatibility_results (it would broadcast scores): refresh on focus.
+  useFocusEffect(
+    useCallback(() => {
+      fetchCompatibilityResults();
+    }, [fetchCompatibilityResults])
+  );
 
-    const subscription = supabase
-      .from('compatibility_results')
-      .on('*', payload => {
-        const row = payload.new || payload.old;
-        if (!row) return;
-        if (row.user_a_id === user.id || row.user_b_id === user.id) {
-          fetchCompatibilityResults();
+  /** Replaces the open match with its fresh row (e.g. once it's unlocked). */
+  const refreshSelected = useCallback(
+    async (id: string) => {
+      const matches = await fetchCompatibilityResults();
+      const fresh = matches?.find(match => match.id === id);
+      if (fresh) setSelectedResult(current => (current && current.id === id ? fresh : current));
+      return fresh ?? null;
+    },
+    [fetchCompatibilityResults]
+  );
+
+  // Back from Checkout (or the in-app browser): wait for the webhook to record the payment.
+  useEffect(() => {
+    if (!confirmingId || !user?.id) return;
+    const userId = user.id;
+    let isCancelled = false;
+    pollUntil(() => isMatchUnlocked(userId, confirmingId), { isCancelled: () => isCancelled })
+      .then(async isUnlocked => {
+        if (isCancelled) return;
+        if (isUnlocked) {
+          await refreshSelected(confirmingId);
+        } else {
+          setUnlockMessage("We haven't received the payment confirmation yet. It can take a minute.");
         }
       })
-      .subscribe();
-
+      .finally(() => {
+        if (!isCancelled) setConfirmingId(null);
+      });
     return () => {
-      supabase.removeSubscription(subscription);
+      isCancelled = true;
     };
-  }, [user?.id, fetchCompatibilityResults]);
+  }, [confirmingId, user?.id, refreshSelected]);
+
+  async function handleUnlock(result: CompatibilityResult) {
+    if (checkoutId) return;
+    setCheckoutId(result.id);
+    setUnlockMessage(null);
+    try {
+      const isWeb = Platform.OS === 'web' && typeof window !== 'undefined';
+      const url = await createMatchCheckout(result.id, isWeb ? window.location.origin : undefined);
+      if (isWeb) {
+        // Checkout comes back to /compatibility?resultId=…&checkout=success|cancel.
+        window.location.assign(url);
+        return;
+      }
+      // Native: Checkout in the in-app browser, then check whether it went through.
+      await WebBrowser.openBrowserAsync(url);
+      setCheckoutId(null);
+      setUnlockMessage(null);
+      setConfirmingId(result.id);
+    } catch (unlockError) {
+      if (unlockError instanceof AlreadyUnlockedError) {
+        await refreshSelected(result.id);
+      } else {
+        console.error('Error starting checkout:', unlockError);
+        setUnlockMessage("We couldn't open the payment page. Please try again.");
+      }
+      setCheckoutId(null);
+    }
+  }
 
   const getOtherUserName = (result: CompatibilityResult) => {
     const other = result.user_a_id === user?.id ? result.user_b : result.user_a;
@@ -251,13 +284,14 @@ export default function CompatibilityScreen() {
       nameB: getFirstName(other?.full_name, other?.email),
       animalA: auraNamesById[isCurrentUserA ? result.user_a_aura_id : result.user_b_aura_id] ?? '',
       animalB: auraNamesById[isCurrentUserA ? result.user_b_aura_id : result.user_a_aura_id] ?? '',
-      score: result.compatibility_score,
+      score: result.compatibility_score ?? 0,
       relationshipType: result.relationship_type,
     };
   }
 
   async function handleShareMatch(result: CompatibilityResult) {
-    if (sharingId) return;
+    // The share card shows the score: unlocked matches only.
+    if (sharingId || !result.is_unlocked) return;
     setSharingId(result.id);
     setShareTarget(result);
     try {
@@ -268,7 +302,7 @@ export default function CompatibilityScreen() {
       const outcome = await shareCardImage(shareCardRef.current, {
         fileName: 'animatch-our-match.png',
         title: 'Our AniMatch',
-        message: `${nameB} and I are a ${Math.round(result.compatibility_score)}% match on AniMatch. Are you compatible?`,
+        message: `${nameB} and I are a ${Math.round(result.compatibility_score ?? 0)}% match on AniMatch. Are you compatible?`,
         url: buildShareUrl('share-match'),
       });
       if (outcome === 'downloaded') showShareToast('Match card saved as an image.');
@@ -322,6 +356,7 @@ export default function CompatibilityScreen() {
 
   const handleResultPress = (item: CompatibilityResult) => {
     setSelectedResult(item);
+    setUnlockMessage(null);
     fetchAuras(item);
   };
 
@@ -373,6 +408,7 @@ export default function CompatibilityScreen() {
   // Open the requested match once results are loaded, then clear the params.
   useEffect(() => {
     if ((!resultId && !withUser) || isLoading) return;
+    const checkoutReturn = parseCheckoutReturn(checkout);
     const requested = compatibilityResults.find(result =>
       resultId
         ? String(result.id) === String(resultId)
@@ -387,6 +423,8 @@ export default function CompatibilityScreen() {
       } else {
         setHiddenNotice(null);
         handleResultPress(requested);
+        if (checkoutReturn === 'success' && !requested.is_unlocked) setConfirmingId(requested.id);
+        if (checkoutReturn === 'cancel') showShareToast('Payment cancelled. Nothing was charged.');
       }
     } else {
       // No such match (yet, e.g. an accepted invite before both quizzes): show the list.
@@ -394,14 +432,20 @@ export default function CompatibilityScreen() {
       setHiddenNotice(null);
       setIsShowingHidden(false);
     }
-    router.setParams({ resultId: undefined, withUser: undefined, relationshipType: undefined });
+    router.setParams({
+      resultId: undefined,
+      withUser: undefined,
+      relationshipType: undefined,
+      checkout: undefined,
+      session_id: undefined,
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- handleResultPress / isHidden are recreated every render.
-  }, [resultId, withUser, relationshipType, isLoading, compatibilityResults, router]);
+  }, [resultId, withUser, relationshipType, checkout, isLoading, compatibilityResults, router]);
 
   function renderCardActions(result: CompatibilityResult) {
     return (
       <View style={styles.cardActions}>
-        {renderShareButton(result)}
+        {result.is_unlocked ? renderShareButton(result) : null}
         <Pressable
           onPress={() => setHideTarget(result)}
           hitSlop={8}
@@ -416,7 +460,41 @@ export default function CompatibilityScreen() {
   }
 
 
+  /** Locked: only who and which relationship type, plus a lock (no score, no auras). */
+  function renderLockedItem(item: CompatibilityResult) {
+    const otherName = getOtherUserName(item);
+    return (
+      <MatchCard
+        onPress={() => handleResultPress(item)}
+        accessibilityLabel={`Locked match with ${otherName}. Unlock to see it.`}
+        action={renderCardActions(item)}
+      >
+        {(actionSlot, onHeaderLayout) => (
+          <View style={styles.resultCardHeader} onLayout={onHeaderLayout}>
+            <View style={styles.lockedIcon}>
+              <Ionicons name="lock-closed" size={18} color={Colors.textSecondary} />
+            </View>
+            <View style={styles.resultCardText}>
+              <ThemedText style={styles.userName} numberOfLines={1}>{otherName}</ThemedText>
+              <View style={styles.metaRow}>
+                <View style={[styles.relationshipTag, { borderColor: Colors.border }]}>
+                  <Ionicons name={getRelationshipIcon(item.relationship_type)} size={11} color={Colors.textSecondary} />
+                  <ThemedText style={[styles.relationshipTagText, { color: Colors.textSecondary }]}>
+                    {formatRelationshipType(item.relationship_type)}
+                  </ThemedText>
+                </View>
+              </View>
+            </View>
+            {actionSlot}
+            <Ionicons name="chevron-forward" size={18} color={Colors.textMuted} />
+          </View>
+        )}
+      </MatchCard>
+    );
+  }
+
   const renderCompatibilityItem = ({ item }: { item: CompatibilityResult }) => {
+    if (!item.is_unlocked || item.compatibility_score === null) return renderLockedItem(item);
     const isCurrentUserA = user?.id === item.user_a_id;
     const myAuraName = auraNamesById[isCurrentUserA ? item.user_a_aura_id : item.user_b_aura_id] ?? '';
     const otherAuraName = auraNamesById[isCurrentUserA ? item.user_b_aura_id : item.user_a_aura_id] ?? '';
@@ -557,6 +635,28 @@ export default function CompatibilityScreen() {
   }
 
   function renderDetailView(result: CompatibilityResult) {
+    if (!result.is_unlocked || result.compatibility_score === null) {
+      return (
+        <SafeAreaView style={styles.container} edges={['left', 'right']}>
+          <ScrollView contentContainerStyle={styles.detailScrollContent}>
+            <LockedMatchDetail
+              name={getOtherUserName(result)}
+              relationshipLabel={formatRelationshipType(result.relationship_type)}
+              onUnlock={() => handleUnlock(result)}
+              isStartingCheckout={checkoutId === result.id}
+              isConfirming={confirmingId === result.id}
+              message={unlockMessage}
+              onCheckAgain={() => {
+                setUnlockMessage(null);
+                setConfirmingId(result.id);
+              }}
+            />
+          </ScrollView>
+        </SafeAreaView>
+      );
+    }
+    const score = Math.round(result.compatibility_score);
+    const level = getMatchLevel(score);
     const isCurrentUserA = user?.id === result.user_a_id;
     // auraA belongs to user_a, auraB to user_b.
     const leftAura = isCurrentUserA ? auraB : auraA; // connected user
@@ -590,11 +690,11 @@ export default function CompatibilityScreen() {
               </View>
             </View>
             <View style={styles.detailSummary}>
-              <ThemedText style={[styles.detailScoreValue, { color: getMatchLevel(Math.round(result.compatibility_score)).color }]}>
-                {Math.round(result.compatibility_score)}%
+              <ThemedText style={[styles.detailScoreValue, { color: level.color }]}>
+                {score}%
               </ThemedText>
-              <ThemedText style={[styles.detailScoreLevel, { color: getMatchLevel(Math.round(result.compatibility_score)).color }]}>
-                {getMatchLevel(Math.round(result.compatibility_score)).label}
+              <ThemedText style={[styles.detailScoreLevel, { color: level.color }]}>
+                {level.label}
               </ThemedText>
               <ThemedText type="secondary" style={styles.detailUserName}>
                 Match with {getOtherUserName(result)}
@@ -653,7 +753,7 @@ export default function CompatibilityScreen() {
             ) : null,
             headerRight: () => (
               <HeaderActions style={styles.headerActions}>
-                {selectedResult ? renderShareButton(selectedResult, styles.headerShareButton) : null}
+                {selectedResult?.is_unlocked ? renderShareButton(selectedResult, styles.headerShareButton) : null}
               </HeaderActions>
             ),
           }}
@@ -739,6 +839,16 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     paddingTop: 30,
+  },
+  lockedIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: Colors.border,
+    backgroundColor: Colors.cardRaised,
   },
   centerContainer: {
     flex: 1,
