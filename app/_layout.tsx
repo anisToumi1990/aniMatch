@@ -100,7 +100,7 @@ function EmailVerificationScreen() {
 
   const handleSignOut = async () => {
     await signOut();
-    router.replace('/(auth)/login');
+    router.replace('/welcome');
   };
 
   return (
