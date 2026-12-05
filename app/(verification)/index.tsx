@@ -10,7 +10,7 @@ export default function VerificationScreen() {
 
   const handleSignOut = async () => {
     await signOut();
-    router.replace('/(auth)/login');
+    router.replace('/welcome');
   };
 
   return (

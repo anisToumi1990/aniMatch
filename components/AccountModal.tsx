@@ -181,7 +181,7 @@ export function AccountModal({ visible, onClose }: AccountModalProps) {
         console.error('Error signing out:', error);
         return;
       }
-      router.replace("/(auth)/login");
+      router.replace("/welcome");
     } catch (error) {
       console.error('Error signing out:', error);
     }
