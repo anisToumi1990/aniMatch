@@ -35,12 +35,12 @@ AniMatch ("animatchaura") is an Expo SDK 58 / React Native 0.88 (React 19.3) app
 
 ## Architecture
 
-**Routing and auth gate.** `app/_layout.tsx` nests the providers in this order: `SafeAreaProvider` → `AuthProvider` → `QuizProvider` → `NotificationsProvider`. Inside them, `AuthGuard` redirects based on `useSegments()`:
-- no session → `(auth)/login`
+**Routing and auth gate.** `app/_layout.tsx` nests the providers in this order: `SafeAreaProvider` → `AuthProvider` → `QuizProvider` → `NotificationsProvider`. Inside them, `AuthGuard` redirects based on the route group (`useSegments()[0]`):
+- no session: `(auth)` (login / register) and `(guest)` are allowed; anything else → `/welcome`
 - session but email not confirmed → `(verification)`
-- confirmed → `(tabs)`
+- confirmed: `(auth)`, `(guest)` and `(verification)` → `(tabs)`
 
-Any new top-level route group has to be accounted for in `AuthGuard`, or users will get bounced away from it. Sign-in with Google or Apple uses `expo-auth-session` / `WebBrowser` with the redirect `animatchaura://auth/callback` (`app/auth/callback.tsx`).
+`app/index.tsx` sends signed-out users to `/welcome` too. With "Confirm email" off in Supabase, `signUp` returns a session whose user is already confirmed, so the new user goes straight to `(tabs)` and `(verification)` is never shown; with it on, `RegisterForm` shows "check your email" and `(verification)` handles unconfirmed sessions. `AuthGuard` also renders `components/quiz/GuestResultPrompt.tsx` (see Guest quiz). Any new top-level route group has to be accounted for in `AuthGuard`, or users will get bounced away from it. Route files in different groups still share one URL space (`(guest)/quiz` would clash with `(tabs)/quiz`), so guest routes have their own names. Sign-in with Google or Apple uses `expo-auth-session` / `WebBrowser` with the redirect `animatchaura://auth/callback` (`app/auth/callback.tsx`).
 
 **Supabase JS is v1 (`^1.35`), not v2.** Use the v1 API: `supabase.auth.session()`, `supabase.auth.signIn({ provider })`, and `onAuthStateChange` returning `{ data: subscription }`. Most v2 examples online won't work here.
 
@@ -52,6 +52,9 @@ Any new top-level route group has to be accounted for in `AuthGuard`, or users w
 - `lib/quizV2Session.ts` is the session reducer used by `QuizContext` (`useReducer`): main questions and their answers are shuffled on load (A-D labels follow display order), tie-breakers are appended only when needed, and changing an earlier answer drops the tie-breakers that depended on it. Data access: `lib/supabase/quizV2.ts`.
 - Results go into `user_quiz_results` with `quiz_version = 2`, `trait_scores` (jsonb, 1 decimal) and `answer_data` = `[{ question_id, option_id }]`. Then the usual `updateUserCompatibilityResults` runs.
 - **v1:** older rows have `quiz_version = 1` (the default) and keep their animal. The v1 tables (`quiz_questions`, `quiz_answer_options`, `answer_animal_mapping`) are still in the database but no longer used by the app. Users whose latest result is v1 see Home's "New, more accurate quiz" banner (`components/home/QuizV2Banner.tsx`), which opens `/retake`; it's hidden after a v2 result or once dismissed (AsyncStorage, per user and device: `lib/quizV2Banner.ts`).
+- **Guest quiz** (no account): `(guest)/welcome` ("Take the quiz" / "Log in") → `(guest)/guest-quiz` (the same `components/quiz/QuizScreen.tsx` as the Quiz tab) → `(guest)/aura-ready` (blurred silhouette via `components/quiz/AuraSilhouette.tsx`, never the animal name; Sign up / Log in). Signed in or not, `QuizContext.finishQuiz` scores with the same `getQuizV2Outcome` (`lib/quizV2Session.ts`); signed out it only stores `{ auraId, answers, traitScores, completedAt }` on the device (`lib/guestQuiz.ts`, AsyncStorage = localStorage on web), expiring after 7 days. Nothing is written to Supabase before sign-in.
+- After sign-in (email confirmed), `QuizContext` loads the latest result, then the pending guest result: no result yet → saved through the normal path (`saveQuizResult`: insert + `updateUserCompatibilityResults`) and the result screen opens; already has a result → `GuestResultPrompt` asks "Do you want to update your answers?" (Yes = saved like a retake, No = kept). The pending result is cleared after a successful save or a No; a failed save keeps it for the next sign-in.
+- **anon access** (`20261205090000_guest_quiz_anon_read.sql`): anon has no privileges in `public` except `select` on `quiz_v2_questions`, `quiz_v2_options`, `animal_trait_profiles` and `animal_auras` (RLS on, select-only policies). The migration also revokes anon's default privileges for future tables, so a new table is closed to signed-out clients unless a migration grants it. Never give anon access to user data or writes.
 - Changing questions or profiles: edit the doc, re-run the simulation, regenerate/update the seed in `supabase/migrations/20261121100100_quiz_v2_seed.sql` (upserts by id) and keep `scripts/quiz-v2-simulation.js` in sync.
 
 **Invite → compatibility flow** (some of it lives in the database, not in this repo):
@@ -99,6 +102,10 @@ The Invites tab only lists invite notifications (`invite_id` set) whose invite i
 **TODO (push and email):**
 - Push: store Expo push tokens per user (e.g. a `push_tokens` table), then have an Edge Function or cron send rows `where push_sent_at is null` through the Expo push API and set `push_sent_at`.
 - Email: same pattern with Resend for rows `where email_sent_at is null`, setting `email_sent_at`. Reuse `constants/notificationCopy.ts` for the texts.
+
+## Backlog
+
+- **Turn email confirmation back on before launch** (Supabase → Authentication → "Confirm email"). It's off for testing; the `(verification)` route and `RegisterForm`'s "check your email" message still handle it when it's on.
 
 ## Daily aura
 

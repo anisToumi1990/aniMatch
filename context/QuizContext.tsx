@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useReducer, useState, ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useReducer, useRef, useState, ReactNode } from 'react';
 import { useRouter } from 'expo-router';
 import {
   fetchAnimalAura,
@@ -6,17 +6,28 @@ import {
   updateUserCompatibilityResults,
   AnimalAura,
 } from '../lib/supabase/quiz';
-import { fetchAnimalTraitProfiles, fetchQuizV2Questions, submitQuizV2Result, QUIZ_V2_VERSION } from '../lib/supabase/quizV2';
-import { evaluateQuizV2, roundTraitScores } from '../lib/quizV2Scoring';
+import {
+  fetchAnimalTraitProfiles,
+  fetchQuizV2Questions,
+  submitQuizV2Result,
+  QUIZ_V2_VERSION,
+  QuizV2AnswerRecord,
+} from '../lib/supabase/quizV2';
+import { TraitScores } from '../lib/quizV2Scoring';
 import {
   EMPTY_QUIZ_V2_SESSION,
   QuizV2Step,
   areAllStepsAnswered,
-  getAnswerRecords,
   getMainQuestionCount,
-  getScoredAnswers,
+  getQuizV2Outcome,
   quizV2SessionReducer,
 } from '../lib/quizV2Session';
+import {
+  PendingGuestResult,
+  clearPendingGuestResult,
+  loadPendingGuestResult,
+  savePendingGuestResult,
+} from '../lib/guestQuiz';
 import { useAuth } from './AuthContext';
 
 interface QuizContextType {
@@ -48,15 +59,24 @@ interface QuizContextType {
   goToNextQuestion: () => void;
   goToPreviousQuestion: () => void;
   selectOption: (questionId: number, optionId: number) => void;
-  /** On the last step: asks a tie-breaker if needed, otherwise saves the result. */
+  /**
+   * On the last step: asks a tie-breaker if needed, otherwise saves the result.
+   * Signed out (guest quiz): keeps the result on this device and opens the teaser.
+   */
   finishQuiz: () => Promise<void>;
   resetQuiz: () => void;
+
+  // Guest result found after sign-in, while the user already has a result.
+  hasGuestResultConflict: boolean;
+  isSavingGuestResult: boolean;
+  /** Yes = save the guest result as a retake, No = keep the current one. Clears it either way. */
+  resolveGuestResultConflict: (useGuestResult: boolean) => Promise<void>;
 }
 
 const QuizContext = createContext<QuizContextType | undefined>(undefined);
 
 export function QuizProvider({ children }: { children: ReactNode }) {
-  const { session } = useAuth();
+  const { session, isEmailConfirmed } = useAuth();
   const userId = session?.user?.id;
   const router = useRouter();
 
@@ -72,6 +92,12 @@ export function QuizProvider({ children }: { children: ReactNode }) {
   // Navigation helper to enable direct navigation to quiz tab
   const [directNavigateToQuiz, setDirectNavigateToQuiz] = useState(false);
 
+  // Guest result waiting for the user's answer (they already have a result).
+  const [guestResultConflict, setGuestResultConflict] = useState<PendingGuestResult | null>(null);
+  const [isSavingGuestResult, setIsSavingGuestResult] = useState(false);
+  // The guest result being saved / asked about, so effect re-runs don't save it twice.
+  const handledGuestResultRef = useRef<string | null>(null);
+
   // Reset quiz state when user changes
   useEffect(() => {
     dispatch({ type: 'reset' });
@@ -80,6 +106,7 @@ export function QuizProvider({ children }: { children: ReactNode }) {
     setIsPreviousResult(false);
     setLatestQuizVersion(null);
     setDirectNavigateToQuiz(false);
+    setGuestResultConflict(null);
   }, [userId]);
 
   const loadQuiz = useCallback(async () => {
@@ -104,13 +131,34 @@ export function QuizProvider({ children }: { children: ReactNode }) {
     dispatch({ type: 'select', questionId, optionId });
   }, []);
 
-  // Load the user's latest quiz result when they sign in
+  /**
+   * Saves a v2 result for the signed-in user (a new row, so it replaces the current one
+   * like a retake), refreshes match scores and opens the result screen.
+   * Used by the quiz and by a guest result saved after sign-in.
+   */
+  const saveQuizResult = useCallback(
+    async (currentUserId: string, auraId: number, answers: QuizV2AnswerRecord[], traitScores: TraitScores) => {
+      await submitQuizV2Result(currentUserId, auraId, answers, traitScores);
+      const aura = await fetchAnimalAura(auraId);
+      // Same flow as before: refresh match scores (match_ready notifications come from the database).
+      await updateUserCompatibilityResults(currentUserId, auraId);
+      setAnimalAura(aura);
+      setIsQuizComplete(true);
+      setIsPreviousResult(false);
+      setLatestQuizVersion(QUIZ_V2_VERSION);
+      // Let the state updates land before navigating.
+      setTimeout(() => router.replace('/(tabs)/results'), 100);
+    },
+    [router]
+  );
+
+  // Load the user's latest quiz result when they sign in, then pick up a guest result if there is one.
   useEffect(() => {
     if (!userId) return;
     let isCancelled = false;
     setIsLoading(true);
     fetchLatestQuizResult(userId)
-      .then(latestResult => {
+      .then(async latestResult => {
         if (isCancelled) return;
         if (latestResult?.animal_aura) {
           setAnimalAura(latestResult.animal_aura);
@@ -123,6 +171,28 @@ export function QuizProvider({ children }: { children: ReactNode }) {
           setIsQuizComplete(false);
           setIsPreviousResult(false);
           setLatestQuizVersion(null);
+        }
+
+        // Wait for a confirmed email (verification screen) before saving anything.
+        if (!isEmailConfirmed) return;
+        const pending = await loadPendingGuestResult();
+        if (isCancelled || !pending) return;
+        const pendingKey = `${userId}:${pending.completedAt}`;
+        if (handledGuestResultRef.current === pendingKey) return;
+        handledGuestResultRef.current = pendingKey;
+
+        if (latestResult?.animal_aura) {
+          // Already has a result: ask before replacing it (GuestResultPrompt).
+          setGuestResultConflict(pending);
+          return;
+        }
+        try {
+          await saveQuizResult(userId, pending.auraId, pending.answers, pending.traitScores);
+          await clearPendingGuestResult();
+        } catch (err) {
+          // Kept on the device: tried again on the next sign-in or app start.
+          handledGuestResultRef.current = null;
+          console.error('Error saving guest quiz result:', err);
         }
       })
       .catch(err => {
@@ -139,46 +209,69 @@ export function QuizProvider({ children }: { children: ReactNode }) {
     return () => {
       isCancelled = true;
     };
-  }, [userId]);
+  }, [userId, isEmailConfirmed, saveQuizResult]);
+
+  const resolveGuestResultConflict = useCallback(
+    async (useGuestResult: boolean) => {
+      const pending = guestResultConflict;
+      if (!pending) return;
+      if (!useGuestResult || !userId) {
+        setGuestResultConflict(null);
+        await clearPendingGuestResult();
+        return;
+      }
+      setIsSavingGuestResult(true);
+      try {
+        await saveQuizResult(userId, pending.auraId, pending.answers, pending.traitScores);
+        setGuestResultConflict(null);
+        await clearPendingGuestResult();
+      } catch (err) {
+        console.error('Error saving guest quiz result:', err);
+        throw err;
+      } finally {
+        setIsSavingGuestResult(false);
+      }
+    },
+    [guestResultConflict, userId, saveQuizResult]
+  );
 
   const finishQuiz = async () => {
     setError(null);
-    if (!userId) {
-      setError('You must be logged in to submit the quiz');
-      return;
-    }
     if (!areAllStepsAnswered(quiz)) {
       setError('Please answer all questions before submitting');
       return;
     }
 
-    let evaluation;
+    let outcome;
     try {
-      evaluation = evaluateQuizV2(getScoredAnswers(quiz), quiz.profiles);
+      outcome = getQuizV2Outcome(quiz);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not calculate your aura');
       return;
     }
-
-    // Too close to call: one more question, if we have one for that trait.
-    if (evaluation.status === 'needsTieBreaker' && quiz.tieBreakers[evaluation.trait]) {
-      dispatch({ type: 'addTieBreaker', trait: evaluation.trait });
+    if (outcome.status === 'incomplete') {
+      setError('Please answer all questions before submitting');
+      return;
+    }
+    if (outcome.status === 'needsTieBreaker') {
+      dispatch({ type: 'addTieBreaker', trait: outcome.trait });
       return;
     }
 
-    const auraId = evaluation.ranking[0].auraId;
     setIsLoading(true);
     try {
-      await submitQuizV2Result(userId, auraId, getAnswerRecords(quiz), roundTraitScores(evaluation.traitScores));
-      const aura = await fetchAnimalAura(auraId);
-      // Same flow as before: refresh match scores (match_ready notifications come from the database).
-      await updateUserCompatibilityResults(userId, auraId);
-      setAnimalAura(aura);
-      setIsQuizComplete(true);
-      setIsPreviousResult(false);
-      setLatestQuizVersion(QUIZ_V2_VERSION);
-      // Let the state updates land before navigating.
-      setTimeout(() => router.replace('/(tabs)/results'), 100);
+      if (!userId) {
+        // Guest quiz: nothing goes to Supabase until sign-up / login.
+        await savePendingGuestResult({
+          auraId: outcome.auraId,
+          answers: outcome.answers,
+          traitScores: outcome.traitScores,
+          completedAt: new Date().toISOString(),
+        });
+        router.replace('/aura-ready');
+        return;
+      }
+      await saveQuizResult(userId, outcome.auraId, outcome.answers, outcome.traitScores);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An error occurred submitting your answers');
       console.error('Error submitting quiz:', err);
@@ -223,6 +316,9 @@ export function QuizProvider({ children }: { children: ReactNode }) {
     selectOption,
     finishQuiz,
     resetQuiz,
+    hasGuestResultConflict: guestResultConflict !== null,
+    isSavingGuestResult,
+    resolveGuestResultConflict,
   };
 
   return <QuizContext.Provider value={value}>{children}</QuizContext.Provider>;

@@ -14,8 +14,8 @@ export default function Index() {
       // User is signed in, redirect to home
       router.replace("/(tabs)");
     } else {
-      // User is not signed in, redirect to login
-      router.replace("/(auth)/login");
+      // Not signed in: the welcome screen (take the quiz as a guest, or log in)
+      router.replace("/welcome");
     }
   }, [session, isLoading, router]);
 

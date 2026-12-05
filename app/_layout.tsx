@@ -13,6 +13,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Colors } from '@/constants/Colors';
 import { NavigationTheme } from '@/constants/Theme';
+import { GuestResultPrompt } from '@/components/quiz/GuestResultPrompt';
 
 // Prevent the splash screen from auto-hiding before asset loading is complete.
 SplashScreen.preventAutoHideAsync();
@@ -55,7 +56,13 @@ export default function RootLayout() {
   );
 }
 
-// This component will handle the authentication state and redirect users accordingly
+/**
+ * Redirects by auth state (segments[0] = the route group):
+ * - signed out: (auth) and (guest) (welcome, guest quiz, teaser) are allowed, anything else → /welcome
+ * - signed in, email not confirmed: → (verification)
+ * - signed in and confirmed: (auth), (guest) and (verification) → (tabs)
+ * With "Confirm email" off in Supabase, sign-up returns a confirmed session and goes straight to (tabs).
+ */
 function AuthGuard() {
   const { session, isLoading, isEmailConfirmed } = useAuth();
   const segments = useSegments();
@@ -64,22 +71,26 @@ function AuthGuard() {
   useEffect(() => {
     if (isLoading) return;
 
-    const inAuthGroup = segments[0] === '(auth)';
-    const inVerificationGroup = segments[0] === '(verification)';
+    const group = segments[0];
+    const isSignedOutGroup = group === '(auth)' || group === '(guest)';
+    const inVerificationGroup = group === '(verification)';
 
-    if (!session && !inAuthGroup) {
-      // Redirect to login if not authenticated and not in auth group
-      router.replace('/(auth)/login');
-    } else if (session && !isEmailConfirmed && !inVerificationGroup) {
-      // Redirect to verification if authenticated but email not confirmed
-      router.replace('/(verification)');
-    } else if (session && isEmailConfirmed && (inAuthGroup || inVerificationGroup)) {
-      // Redirect to home if authenticated, email confirmed, and in auth/verification group
+    if (!session) {
+      if (!isSignedOutGroup) router.replace('/welcome');
+    } else if (!isEmailConfirmed) {
+      if (!inVerificationGroup) router.replace('/(verification)');
+    } else if (isSignedOutGroup || inVerificationGroup) {
       router.replace('/(tabs)');
     }
   }, [session, isLoading, isEmailConfirmed, segments]);
 
-  return <Slot />;
+  return (
+    <>
+      <Slot />
+      {/* Guest quiz result found after sign-in while the account already has one. */}
+      <GuestResultPrompt />
+    </>
+  );
 }
 
 // Email verification screen component

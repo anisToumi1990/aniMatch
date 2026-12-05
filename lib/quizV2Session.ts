@@ -6,7 +6,14 @@
  * Changing a main answer drops the tie-breakers; changing a tie-breaker drops the ones after it.
  * They are asked again, if still needed, when the user finishes.
  */
-import { AnimalTraitProfile, QuizV2ScoredAnswer, QuizV2Trait } from './quizV2Scoring';
+import {
+  AnimalTraitProfile,
+  QuizV2ScoredAnswer,
+  QuizV2Trait,
+  TraitScores,
+  evaluateQuizV2,
+  roundTraitScores,
+} from './quizV2Scoring';
 import { shuffle } from './shuffle';
 import type { QuizV2AnswerRecord, QuizV2Question } from './supabase/quizV2';
 
@@ -148,4 +155,29 @@ export function getAnswerRecords(state: QuizV2SessionState): QuizV2AnswerRecord[
     const optionId = state.answers[step.questionId];
     return optionId === undefined ? [] : [{ question_id: step.questionId, option_id: optionId }];
   });
+}
+
+/** What finishing the quiz leads to: a tie-breaker to ask, or the result to save. */
+export type QuizV2Outcome =
+  | { status: 'incomplete' }
+  | { status: 'needsTieBreaker'; trait: QuizV2Trait }
+  | { status: 'done'; auraId: number; answers: QuizV2AnswerRecord[]; traitScores: TraitScores };
+
+/**
+ * Scores a finished session. Used for both signed-in and guest quizzes, so they always
+ * land on the same aura. Throws if there are no profiles to match against.
+ */
+export function getQuizV2Outcome(state: QuizV2SessionState): QuizV2Outcome {
+  if (!areAllStepsAnswered(state)) return { status: 'incomplete' };
+  const evaluation = evaluateQuizV2(getScoredAnswers(state), state.profiles);
+  // Too close to call: one more question, if we have one for that trait.
+  if (evaluation.status === 'needsTieBreaker' && state.tieBreakers[evaluation.trait]) {
+    return { status: 'needsTieBreaker', trait: evaluation.trait };
+  }
+  return {
+    status: 'done',
+    auraId: evaluation.ranking[0].auraId,
+    answers: getAnswerRecords(state),
+    traitScores: roundTraitScores(evaluation.traitScores),
+  };
 }
