@@ -10,6 +10,9 @@ import { useThemeColor } from '@/hooks/useThemeColor';
 import { Colors, withAlpha } from '@/constants/Colors';
 import { InviteForm, InviteLinkRoute } from './InviteForm';
 import { getDisplayName } from '@/lib/names';
+import { AuraButton } from './AuraButton';
+import { useSubscription } from '@/context/SubscriptionContext';
+import { describeSubscription } from '@/lib/subscription';
 
 // The app is dark-only for now ("Aura glow"), so the light/dark toggle is hidden.
 // Flip this back on once light mode exists.
@@ -96,6 +99,28 @@ export function AccountModal({ visible, onClose }: AccountModalProps) {
   // Bumped when the popup closes so the invite form remounts empty.
   const [inviteFormKey, setInviteFormKey] = useState(0);
   const textColor = useThemeColor({}, 'text');
+  const { subscription, isSubscribed, openPaywall, openPortal } = useSubscription();
+  const [isOpeningPortal, setIsOpeningPortal] = useState(false);
+  const [portalError, setPortalError] = useState<string | null>(null);
+
+  async function handleManageSubscription() {
+    if (isOpeningPortal) return;
+    setIsOpeningPortal(true);
+    setPortalError(null);
+    try {
+      await openPortal();
+    } catch (error) {
+      console.error('Error opening the customer portal:', error);
+      setPortalError("Couldn't open your subscription settings. Please try again.");
+    } finally {
+      setIsOpeningPortal(false);
+    }
+  }
+
+  function handleSubscribe() {
+    handleClose();
+    openPaywall(null);
+  }
 
   const nameMessageTimeoutRef = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
@@ -307,6 +332,33 @@ export function AccountModal({ visible, onClose }: AccountModalProps) {
             )}
 
             <View style={styles.section}>
+              <ThemedText style={styles.sectionTitle}>Subscription</ThemedText>
+              <ThemedText type="secondary" style={styles.subscriptionStatus}>
+                AniMatch Coaching: {describeSubscription(subscription)}
+              </ThemedText>
+              {subscription.hasBillingAccount ? (
+                <AuraButton
+                  label="Manage subscription"
+                  variant="secondary"
+                  icon="card-outline"
+                  onPress={handleManageSubscription}
+                  isLoading={isOpeningPortal}
+                />
+              ) : null}
+              {!isSubscribed ? (
+                <AuraButton
+                  label="Get AniMatch Coaching"
+                  icon="compass-outline"
+                  onPress={handleSubscribe}
+                  style={subscription.hasBillingAccount ? styles.subscriptionButtonGap : undefined}
+                />
+              ) : null}
+              {portalError ? (
+                <ThemedText style={styles.errorText} accessibilityRole="alert">{portalError}</ThemedText>
+              ) : null}
+            </View>
+
+            <View style={styles.section}>
               <ThemedText style={styles.sectionTitle}>Invite friends</ThemedText>
               <InviteForm key={inviteFormKey} onLinkPress={handleOpenTab} />
             </View>
@@ -455,6 +507,14 @@ const styles = StyleSheet.create({
   successText: {
     color: Colors.success,
     fontSize: 14,
+  },
+  subscriptionStatus: {
+    fontSize: 14,
+    lineHeight: 20,
+    marginBottom: 12,
+  },
+  subscriptionButtonGap: {
+    marginTop: 8,
   },
   signOutButton: {
     flexDirection: 'row',
