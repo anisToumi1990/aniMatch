@@ -1,4 +1,9 @@
-# Paid match details: setup (Stripe test mode)
+# Payments setup (Stripe test mode)
+
+Two parts: paid match details (€1.99 per match, below) and the coaching subscription
+(further down).
+
+## Paid match details
 
 What runs where: `supabase/migrations/20261205100000_match_unlocks.sql` (database rules),
 `supabase/functions/create-checkout-session` and `supabase/functions/stripe-webhook`
@@ -79,3 +84,98 @@ function, so the unlock works the same way.
 
 Switch to live keys and a live webhook endpoint, set `STRIPE_ALLOW_LIVE=true`, and review
 refunds, VAT/receipts and the store rules for in-app purchases on iOS / Android.
+
+---
+
+# Coaching subscription: setup (Stripe test mode)
+
+What runs where: `supabase/migrations/20261206100000_subscriptions.sql` and
+`20261206100100_coaching.sql` (+ the generated `…100200_coaching_seed.sql` and
+`…100300_coaching_check.sql`), the Edge Functions `create-subscription-checkout`,
+`create-portal-session` and `stripe-webhook` (updated), and the app
+(`context/SubscriptionContext.tsx`, `components/coaching/`). Same rules as above: keys only
+in Supabase secrets, test mode only.
+
+## 1. Stripe (Test mode on)
+
+1. **Product catalog → Add product**: name "AniMatch Coaching", with two **recurring** prices:
+   - **€6.99 EUR, monthly**. Copy its price id (`price_…`) → `STRIPE_SUB_MONTHLY_PRICE_ID`.
+   - **€69.99 EUR, yearly**. Copy its price id → `STRIPE_SUB_YEARLY_PRICE_ID`.
+
+   Don't add a trial on the prices: the function adds the 7-day trial itself, only for users
+   who never had one.
+2. **Developers → Webhooks → your existing endpoint** (`…/functions/v1/stripe-webhook`) →
+   **Add events**, so it listens to all of these:
+   - `checkout.session.completed`, `checkout.session.async_payment_succeeded` (already there)
+   - `customer.subscription.created`, `customer.subscription.updated`,
+     `customer.subscription.deleted`, `customer.subscription.paused`,
+     `customer.subscription.resumed`
+   - `invoice.paid`, `invoice.payment_succeeded`, `invoice.payment_failed`
+
+   The signing secret doesn't change.
+3. **Settings → Billing → Customer portal** (test mode), then **Save**:
+   - Business information: a headline, and links to your terms and privacy policy.
+   - Customer information: allow updating the email and billing address.
+   - Payment methods: allow updating.
+   - Invoice history: on.
+   - Cancellations: **allow**, mode **at the end of the billing period** (the app shows "ends
+     <date>" until then), optionally ask for a reason.
+   - Subscriptions: **allow switching plans** between the monthly and yearly prices of
+     "AniMatch Coaching" (add both under the product), proration as you prefer.
+   - Default redirect link: `https://animatch-df5b1.web.app/`.
+4. **Settings → Billing → Subscriptions and emails** (optional but recommended): turn on
+   the reminder email before a free trial ends, and failed-payment emails / retries
+   (Smart Retries). While retries run the status is `past_due`, which isn't entitled: the
+   user loses coaching until the payment goes through.
+
+## 2. Database (Supabase SQL editor, in this order)
+
+1. `supabase/migrations/20261206100000_subscriptions.sql`
+2. `supabase/migrations/20261206100100_coaching.sql`
+3. `supabase/migrations/20261206100200_coaching_seed.sql`
+4. `supabase/migrations/20261206100300_coaching_check.sql` (read-only; must print
+   "coaching check: all … cases match")
+
+Each of 1 and 2 ends with a self-check that rolls the migration back if a privilege, RLS or
+`search_path` is wrong.
+
+## 3. Secrets
+
+```sh
+npx supabase secrets set --project-ref <ref> \
+  STRIPE_SUB_MONTHLY_PRICE_ID=price_... \
+  STRIPE_SUB_YEARLY_PRICE_ID=price_...
+```
+
+`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `SITE_URL` and `ALLOWED_RETURN_ORIGINS` are
+already set from the match-unlock setup. The webhook now also uses `STRIPE_SECRET_KEY` (it
+re-fetches each subscription from Stripe).
+
+## 4. Deploy the functions
+
+```sh
+npx supabase functions deploy create-subscription-checkout --project-ref <ref>
+npx supabase functions deploy create-portal-session --project-ref <ref>
+npx supabase functions deploy create-checkout-session --project-ref <ref>
+npx supabase functions deploy stripe-webhook --no-verify-jwt --project-ref <ref>
+```
+
+## 5. Test it
+
+1. Open an unlocked match → "Work on it with …" → pick a focus → "Start 2-week plan" → the
+   paywall. Yearly → "Start free trial" → Checkout shows "7 days free" → pay with
+   `4242 4242 4242 4242`.
+2. Back on `/compatibility?subscription=success`, the app waits for the webhook, then every
+   match is unlocked and "Start 2-week plan" works. `subscriptions` has a `trialing` row.
+3. Home shows "Today with … · Focus: … · Day 1/14" with Done / Skip.
+4. Account menu → "Free trial until …" → "Manage subscription" opens the portal. Cancel →
+   back in the app: "Free trial, ends …" (still entitled until then).
+5. A second Checkout for the same user gets no trial (the trial is per user).
+6. To test check-ins without waiting a week, move a plan's start back in the SQL editor:
+   `update coaching_plans set started_on = started_on - 7 where id = <id>;` (14 for the
+   end-of-plan check-in).
+7. Stripe → Webhooks → the endpoint shows `200` for the `customer.subscription.*` and
+   `invoice.*` events.
+
+To end a test subscription right away: Stripe → Customers → the customer → cancel
+immediately; the `customer.subscription.deleted` event sets the status to `canceled`.

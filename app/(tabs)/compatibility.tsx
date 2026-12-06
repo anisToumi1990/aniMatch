@@ -33,6 +33,10 @@ import { InviteLinkRoute } from '@/components/InviteForm';
 import { LockedMatchDetail } from '@/components/compatibility/LockedMatchDetail';
 import { AlreadyUnlockedError, MatchResult, createMatchCheckout, fetchMyMatches, isMatchUnlocked } from '@/lib/supabase/matches';
 import { parseCheckoutReturn, pollUntil } from '@/lib/matchUnlock';
+import { CoachingSection } from '@/components/coaching/CoachingSection';
+import { useSubscription } from '@/context/SubscriptionContext';
+import { clearPendingCoachingStart } from '@/lib/coachingPendingStart';
+import { parseSubscriptionReturn } from '@/lib/subscription';
 
 type IoniconName = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -133,9 +137,11 @@ export default function CompatibilityScreen() {
   // Set when another screen (Home's pair tips, a notification) opens a specific match:
   // resultId, else the match with withUser for relationshipType.
   // checkout: set by the Stripe Checkout return URL (success / cancel).
-  const { resultId, withUser, relationshipType, checkout } = useLocalSearchParams<
-    MatchLinkParams & { checkout?: string; session_id?: string }
+  // subscription: set by the subscription Checkout return URL (success / cancel).
+  const { resultId, withUser, relationshipType, checkout, subscription: subscriptionReturn } = useLocalSearchParams<
+    MatchLinkParams & { checkout?: string; session_id?: string; subscription?: string }
   >();
+  const { isSubscribed, openPaywall, confirmCheckout } = useSubscription();
 
   useEffect(() => () => clearTimeout(shareToastTimeoutRef.current), []);
 
@@ -201,12 +207,31 @@ export default function CompatibilityScreen() {
     }
   }, [user?.id]);
 
-  // No realtime on compatibility_results (it would broadcast scores): refresh on focus.
+  // No realtime on compatibility_results (it would broadcast scores): refresh on focus,
+  // and when the subscription changes (it unlocks every match, the open one included).
   useFocusEffect(
     useCallback(() => {
-      fetchCompatibilityResults();
-    }, [fetchCompatibilityResults])
+      fetchCompatibilityResults().then(matches => {
+        if (!matches) return;
+        setSelectedResult(current => (current ? matches.find(match => match.id === current.id) ?? current : current));
+      });
+    }, [fetchCompatibilityResults, isSubscribed])
   );
+
+
+  // Back from the subscription Checkout (web): wait for Stripe's webhook.
+  useEffect(() => {
+    const outcome = parseSubscriptionReturn(subscriptionReturn);
+    if (!outcome) return;
+    router.setParams({ subscription: undefined });
+    // A plan picked before Checkout is only started after a successful one (CoachingSection).
+    if (outcome === 'cancel') clearPendingCoachingStart();
+    const confirmation = outcome === 'cancel' ? Promise.resolve(null) : confirmCheckout();
+    confirmation.then(isActive => {
+      if (isActive === null) showShareToast('Checkout cancelled. Nothing was charged.');
+      else showShareToast(isActive ? 'Welcome to AniMatch Coaching!' : "We're still waiting for Stripe. Check again in a minute.");
+    });
+  }, [subscriptionReturn, confirmCheckout, router]);
 
   /** Replaces the open match with its fresh row (e.g. once it's unlocked). */
   const refreshSelected = useCallback(
@@ -650,6 +675,7 @@ export default function CompatibilityScreen() {
                 setUnlockMessage(null);
                 setConfirmingId(result.id);
               }}
+              onSubscribe={() => openPaywall(result.id)}
             />
           </ScrollView>
         </SafeAreaView>
@@ -704,6 +730,15 @@ export default function CompatibilityScreen() {
               </ThemedText>
             </View>
             <PersonalInsights key={result.id} resultId={result.id} />
+            <CoachingSection
+              key={`coaching-${result.id}`}
+              resultId={result.id}
+              name={getFirstName(
+                (isCurrentUserA ? result.user_b : result.user_a)?.full_name,
+                (isCurrentUserA ? result.user_b : result.user_a)?.email
+              )}
+              color={getAuraColor(leftAura?.name)}
+            />
           </View>
         </ScrollView>
       </SafeAreaView>

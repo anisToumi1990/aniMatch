@@ -8,6 +8,7 @@ import 'react-native-reanimated';
 import { AuthProvider, useAuth } from '../context/AuthContext';
 import { QuizProvider } from '../context/QuizContext';
 import { NotificationsProvider } from '../context/NotificationsContext';
+import { SubscriptionProvider } from '../context/SubscriptionContext';
 import 'react-native-url-polyfill/auto';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
@@ -45,10 +46,12 @@ export default function RootLayout() {
       <AuthProvider>
         <QuizProvider>
           <NotificationsProvider>
-            <ThemeProvider value={NavigationTheme}>
-              <StatusBar style="light" />
-              <AuthGuard />
-            </ThemeProvider>
+            <SubscriptionProvider>
+              <ThemeProvider value={NavigationTheme}>
+                <StatusBar style="light" />
+                <AuthGuard />
+              </ThemeProvider>
+            </SubscriptionProvider>
           </NotificationsProvider>
         </QuizProvider>
       </AuthProvider>

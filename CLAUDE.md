@@ -105,7 +105,7 @@ The Invites tab only lists invite notifications (`invite_id` set) whose invite i
 
 ## Backlog
 
-- **Stripe is in test mode.** Going live needs live keys, a live webhook endpoint and `STRIPE_ALLOW_LIVE=true`, plus a review of refunds, VAT and the app-store rules for in-app purchases.
+- **Stripe is in test mode** (match unlocks and the coaching subscription). Going live needs live keys, a live webhook endpoint and `STRIPE_ALLOW_LIVE=true`, plus a review of refunds, VAT and the app-store rules for in-app purchases.
 - **Turn email confirmation back on before launch** (Supabase → Authentication → "Confirm email"). It's off for testing; the `(verification)` route and `RegisterForm`'s "check your email" message still handle it when it's on.
 
 ## Daily aura
@@ -119,7 +119,7 @@ The Invites tab only lists invite notifications (`invite_id` set) whose invite i
 
 Setup and the order to deploy things in: `docs/payments-setup.md`.
 
-- **Rule:** each match costs €1.99, once, per user. Until the signed-in user has paid for a match, they see only the other person's name, the relationship type and a lock. That means no score, level, area bars, "The two of you", Strengths, Challenges or Tips. Only the payer sees the details; the other person pays separately. Home's daily pair tips stay free. No subscription.
+- **Rule:** each match costs €1.99, once, per user (or is included in the coaching subscription, see Coaching). Until the signed-in user has paid for a match, they see only the other person's name, the relationship type and a lock. That means no score, level, area bars, "The two of you", Strengths, Challenges or Tips. Only the payer sees the details; the other person pays separately. Home's daily pair tips stay free.
 - **Database** (`20261205100000_match_unlocks.sql`, enforced there and not only in the UI):
   - `match_unlocks` (one row per Stripe Checkout session, `stripe_checkout_session_id` unique). Users can only select their own rows; clients can't write it.
   - `authenticated` has no `SELECT` on `compatibility_score`, `communication_score`, `energy_score`, `conflict_score` or `values_score`. So `select *` on `compatibility_results` fails: name columns explicitly.
@@ -137,9 +137,20 @@ Setup and the order to deploy things in: `docs/payments-setup.md`.
   - Back from Checkout, the app polls `match_unlocks` (`pollUntil`, `lib/matchUnlock.ts`, about 12 s), then reloads the match.
   - Sharing a match card (it shows the score) is only offered for unlocked matches.
 
-## Premium (design only)
+## Coaching (subscription, Stripe test mode)
 
-Paid match details are live (see Payments); the rest is still design only. Since the week strip was removed nothing opens `components/PaywallModal.tsx` any more (it's kept for a future entry point). The paywall's call to action inserts into `premium_interest` (insert-only RLS, so the insert uses `returning: 'minimal'`) via `lib/supabase/premium.ts` and shows a "coming soon" message. Prices are placeholders.
+Setup (Stripe products, webhook events, portal, secrets): `docs/payments-setup.md`. Copy review: `docs/coaching-review.md`.
+
+- **Rule:** one subscription per user (€6.99/month or €69.99/year, 7 days free, one trial per user; the app's labels come from `SUBSCRIPTION_AMOUNTS` in `lib/subscription.ts`, the amount charged from the Stripe prices), covering every match. Entitled = a `subscriptions` row with status `active` or `trialing`. Subscribers get every match unlocked (no €1.99; non-subscribers keep the €1.99 option) plus coaching plans. Plans are solo: actions are things the viewer does, the other person needn't subscribe.
+- **Plan:** per match, 1 focus for 14 days (8 focuses: `lib/coaching.ts` `COACHING_FOCUSES`). One daily action (Done / Skip; streak = consecutive Done days ending today or yesterday). A check-in every 7 days ("How did {focus} go with {name} this week?" 1-5 → keep / switch); every 2nd one ends the cycle: keep (another 14 days), switch (new plan) or stop. Same day = same action: a per-plan affine permutation of the pool (`coaching_action_position`), no repeats until the pool is used.
+- **Suggestions (3):** strongest pair challenge (trait gap ≥ 20, or both < 40 on organization / kindness / chill), then the weakest area, then other challenges, then a default order per relationship type. Only for unlocked matches; never returns traits.
+- **Database:**
+  - `20261206100000_subscriptions.sql`: `billing_customers`, `subscriptions` (select own, no client writes), `has_coaching_subscription()` (internal), `record_billing_customer()` / `record_subscription()` (service role), `get_my_subscription()`. `match_is_unlocked()` now also returns true for subscribers, which is how `get_my_matches()` and `get_personal_insights()` unlock every match.
+  - `20261206100100_coaching.sql`: content tables (`coaching_focuses`, `coaching_actions`, `coaching_texts`, no client access: paid) and user tables (`coaching_plans`, `coaching_action_log`, `coaching_checkins`, select own, writes through RPCs only). RPCs: `get_coaching_overview`, `start_coaching_plan`, `log_coaching_action`, `submit_coaching_checkin`, `stop_coaching_plan`, `get_coaching_today`; they take the client's local date (`p_today`, accepted within ±1 day of the server). The rules are pure SQL functions with no client execute. Both migrations end with a self-check.
+  - Then run the generated `…100200_coaching_seed.sql` and `…100300_coaching_check.sql`.
+- **Content:** `supabase/content/coaching/library.json` (focuses, 14 actions × 3 relationship types each, `[action, why]`, check-in and end texts). After editing it, or the rules (keep `lib/coaching.ts`, `scripts/coaching-build.js` and the SQL functions in sync), run `node scripts/coaching-build.js`: it validates the tone (no he/she, "together", signs/fate, therapy/medical words, emoji; length limits) and regenerates the seed, the SQL check, `lib/__tests__/fixtures/coaching-fixture.json` and `docs/coaching-review.md`. Then Jest and the seed + check SQL. A rule change also needs a new migration replacing the SQL function. Don't delete or reorder actions of a focus that live plans use (the day's action is picked by position).
+- **Edge Functions:** `create-subscription-checkout` (user JWT; 409 if already subscribed; creates the Stripe customer once; trial only if never used; returns to `/compatibility?subscription=success|cancel[&resultId=…]`), `create-portal-session` (Stripe Customer Portal), and `stripe-webhook` now also handles `customer.subscription.*`, `invoice.*` and subscription Checkout: it re-fetches the subscription from Stripe (so out-of-order events can't store an old state) and calls `record_subscription`. Pure mapping in `_shared/subscriptionSync.ts` (Jest). `create-checkout-session` refuses (409) for subscribers.
+- **App:** `context/SubscriptionContext.tsx` (provider inside `NotificationsProvider`) holds the status, the single `PaywallModal` (`openPaywall(resultId?)`), Checkout (web: same tab; native: in-app browser then poll) and `openPortal()`. Match detail (unlocked): `components/coaching/CoachingSection.tsx` ("Work on it with {name}", today's card, check-in, progress with `RatingsChart`, Stop plan). "Start 2-week plan" without a subscription saves the match + focus on the device (`lib/coachingPendingStart.ts`, 1 h) and opens the paywall; once the subscription is active `CoachingSection` starts that plan by itself (cleared on dismiss, cancel or start). Progress hides the ratings chart until the first check-in ("Your first check-in is on day 7"). Home, top to bottom: aura, today's aura card, one `CoachingTodayCard` per active plan (`hooks/useCoachingToday.ts`, hidden matches left out), then "Today with your matches" (no match selected until tapped; tap again hides the tip). Account menu: status + "Manage subscription". Locked matches also offer "Or unlock every match with Coaching". `premium_interest` is no longer written by the app.
 
 ## Roadmap docs
 

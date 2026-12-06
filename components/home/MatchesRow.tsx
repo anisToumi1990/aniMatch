@@ -16,13 +16,14 @@ interface MatchesRowProps {
 
 /**
  * "Today with your matches": a horizontal row of round avatars (aura-colored
- * rings) ending with "+ Invite". Tapping an avatar shows that match's tip below.
+ * rings) ending with "+ Invite". Nothing is selected at first: tapping an avatar shows
+ * that match's tip below, tapping it again hides it.
  */
 export function MatchesRow({ state, onRetry, onInvite, onSeeAll, onOpenMatch }: MatchesRowProps) {
   const items = state.status === 'ready' ? state.items : [];
   const [chosenId, setChosenId] = useState<string | null>(null);
-  // The tapped match while it's still in the list, else the first one.
-  const selectedId = items.some(item => item.otherUserId === chosenId) ? chosenId : items[0]?.otherUserId ?? null;
+  // The tapped match while it's still in the list, else none.
+  const selectedId = items.some(item => item.otherUserId === chosenId) ? chosenId : null;
   const selected = items.find(item => item.otherUserId === selectedId) ?? null;
 
   return (
@@ -60,9 +61,9 @@ export function MatchesRow({ state, onRetry, onInvite, onSeeAll, onOpenMatch }: 
               return (
                 <Pressable
                   key={item.otherUserId}
-                  onPress={() => setChosenId(item.otherUserId)}
+                  onPress={() => setChosenId(isSelected ? null : item.otherUserId)}
                   accessibilityRole="button"
-                  accessibilityLabel={`${item.displayName}${item.animalName ? `, ${item.animalName}` : ''}. Show today's tip`}
+                  accessibilityLabel={`${item.displayName}${item.animalName ? `, ${item.animalName}` : ''}. ${isSelected ? "Hide" : "Show"} today's tip`}
                   aria-selected={isSelected}
                   style={({ pressed }) => [styles.person, pressed && { opacity: 0.8 }]}
                 >
@@ -112,9 +113,9 @@ export function MatchesRow({ state, onRetry, onInvite, onSeeAll, onOpenMatch }: 
               </View>
               <ThemedText type="secondary" style={styles.tipText}>{selected.tip ?? 'No tip today. Just be nice.'}</ThemedText>
             </Pressable>
-          ) : (
+          ) : items.length === 0 ? (
             <ThemedText type="secondary" style={styles.emptyText}>Invite someone to unlock daily pair tips 💞</ThemedText>
-          )}
+          ) : null}
         </>
       ) : null}
     </View>

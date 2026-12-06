@@ -1,80 +1,68 @@
 import React, { useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { ThemedText } from '@/components/ThemedText';
-import { AuraAvatar } from '@/components/AuraAvatar';
 import { AuraButton } from '@/components/AuraButton';
-import { Colors, getAuraColor, withAlpha } from '@/constants/Colors';
-import { useAuth } from '@/context/AuthContext';
-import { weekdayName } from '@/lib/dateLabels';
-import { PremiumPlan, PremiumSource, recordPremiumInterest } from '@/lib/supabase/premium';
+import { Colors, withAlpha } from '@/constants/Colors';
+import { SUBSCRIPTION_PRICES, SUBSCRIPTION_TRIAL_DAYS, SubscriptionPlan } from '@/lib/subscription';
 
 interface PaywallModalProps {
   visible: boolean;
-  /** The locked day that was tapped ("YYYY-MM-DD"), for the title. */
-  lockedDate: string | null;
-  animalName: string | null;
-  source: PremiumSource;
+  /** One free trial per user (the server decides; this only changes the copy). */
+  isTrialAvailable: boolean;
+  isStartingCheckout: boolean;
+  /** Back from Checkout (native), waiting for Stripe's confirmation. */
+  isConfirming: boolean;
+  message: string | null;
+  onSubscribe: (plan: SubscriptionPlan) => void;
   onClose: () => void;
 }
 
 type IoniconName = React.ComponentProps<typeof Ionicons>['name'];
 
+const ACCENT = '#7F77DD';
+
 const BENEFITS: { icon: IoniconName; title: string; text: string }[] = [
-  { icon: 'calendar-outline', title: 'Tomorrow, today', text: 'See the week ahead before it happens.' },
-  { icon: 'heart-outline', title: 'Love, Work and Friends readings', text: 'A daily reading for every part of your life.' },
-  { icon: 'git-compare-outline', title: 'Deep compatibility report', text: 'Go far beyond the score with every match.' },
+  { icon: 'checkmark-done-outline', title: 'A daily action per match', text: 'One small, concrete step a day, picked for the two of you.' },
+  { icon: 'stats-chart-outline', title: 'Weekly check-in', text: 'Rate how it went, then keep your focus or switch.' },
+  { icon: 'lock-open-outline', title: 'All match details unlocked', text: 'Every score, area and insight, for every match.' },
 ];
 
-const PLANS: { id: PremiumPlan; title: string; price: string; note?: string; badge?: string }[] = [
-  { id: 'yearly', title: 'Yearly', price: '€X.XX / year', note: '7 days free', badge: 'BEST VALUE' },
-  { id: 'monthly', title: 'Monthly', price: '€X.XX / month' },
+const PLANS: { id: SubscriptionPlan; title: string; badge?: string }[] = [
+  { id: 'yearly', title: 'Yearly', badge: 'BEST VALUE' },
+  { id: 'monthly', title: 'Monthly' },
 ];
 
 const TRIAL_STEPS: { day: string; text: string }[] = [
   { day: 'Today', text: 'Everything unlocked' },
-  { day: 'Day 5', text: "We'll remind you before the trial ends" },
-  { day: 'Day 7', text: 'Billing starts. Cancel anytime before' },
+  { day: 'Day 5', text: 'Stripe reminds you before the trial ends' },
+  { day: `Day ${SUBSCRIPTION_TRIAL_DAYS}`, text: 'Billing starts. Cancel anytime before' },
 ];
 
 /**
- * Premium paywall, design only: no payment. The call to action records the
- * interest in premium_interest and shows an inline "coming soon" message.
+ * The coaching subscription paywall. Opened through useSubscription().openPaywall(),
+ * which also runs Checkout (context/SubscriptionContext.tsx).
  */
-export function PaywallModal({ visible, lockedDate, animalName, source, onClose }: PaywallModalProps) {
-  const { user } = useAuth();
-  const [plan, setPlan] = useState<PremiumPlan>('yearly');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [hasSubmitted, setHasSubmitted] = useState(false);
+export function PaywallModal({
+  visible,
+  isTrialAvailable,
+  isStartingCheckout,
+  isConfirming,
+  message,
+  onSubscribe,
+  onClose,
+}: PaywallModalProps) {
+  const [plan, setPlan] = useState<SubscriptionPlan>('yearly');
 
   // Fresh state each time it opens (adjusted during render, not in an effect).
   const [wasVisible, setWasVisible] = useState(visible);
   if (visible !== wasVisible) {
     setWasVisible(visible);
-    if (visible) {
-      setPlan('yearly');
-      setIsSubmitting(false);
-      setHasSubmitted(false);
-    }
+    if (visible) setPlan('yearly');
   }
 
-  const auraColor = getAuraColor(animalName);
-  const dayName = lockedDate ? weekdayName(lockedDate) : 'next';
-
-  async function handleStart() {
-    if (isSubmitting || hasSubmitted) return;
-    setIsSubmitting(true);
-    try {
-      if (user?.id) await recordPremiumInterest(user.id, source, plan);
-    } catch (error) {
-      // The message is the same either way: there is nothing to buy yet.
-      console.error('Error recording premium interest:', error);
-    } finally {
-      setIsSubmitting(false);
-      setHasSubmitted(true);
-    }
-  }
+  const ctaLabel = isTrialAvailable ? 'Start free trial' : `Subscribe for ${SUBSCRIPTION_PRICES[plan].perLabel}`;
 
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onClose} presentationStyle="fullScreen">
@@ -91,19 +79,19 @@ export function PaywallModal({ visible, lockedDate, animalName, source, onClose 
               <Ionicons name="close" size={24} color={Colors.textSecondary} />
             </Pressable>
 
-            <View style={[styles.avatarGlow, { shadowColor: auraColor }]}>
-              {animalName ? <AuraAvatar animalName={animalName} size="medium" /> : null}
+            <View style={[styles.avatarGlow, styles.iconCircle, { shadowColor: ACCENT, backgroundColor: withAlpha(ACCENT, 0.16) }]}>
+              <Ionicons name="compass-outline" size={34} color={ACCENT} />
             </View>
-            <ThemedText style={[styles.eyebrow, { color: auraColor }]}>ANIMATCH PREMIUM</ThemedText>
+            <ThemedText style={[styles.eyebrow, { color: ACCENT }]}>ANIMATCH COACHING</ThemedText>
             <ThemedText style={styles.title} accessibilityRole="header">
-              Your {dayName} aura is already written.
+              Your coach for every relationship
             </ThemedText>
 
             <View style={styles.benefits}>
               {BENEFITS.map(benefit => (
                 <View key={benefit.title} style={styles.benefit}>
-                  <View style={[styles.benefitIcon, { backgroundColor: withAlpha(auraColor, 0.14) }]}>
-                    <Ionicons name={benefit.icon} size={18} color={auraColor} />
+                  <View style={[styles.benefitIcon, { backgroundColor: withAlpha(ACCENT, 0.14) }]}>
+                    <Ionicons name={benefit.icon} size={18} color={ACCENT} />
                   </View>
                   <View style={styles.benefitText}>
                     <ThemedText style={styles.benefitTitle}>{benefit.title}</ThemedText>
@@ -116,43 +104,45 @@ export function PaywallModal({ visible, lockedDate, animalName, source, onClose 
             <View style={styles.plans} accessibilityRole="radiogroup">
               {PLANS.map(option => {
                 const isSelected = option.id === plan;
+                const price = SUBSCRIPTION_PRICES[option.id].perLabel;
+                const note = isTrialAvailable ? `${SUBSCRIPTION_TRIAL_DAYS} days free` : undefined;
                 return (
                   <Pressable
                     key={option.id}
                     onPress={() => setPlan(option.id)}
                     accessibilityRole="radio"
                     aria-checked={isSelected}
-                    accessibilityLabel={`${option.title}, ${option.price}${option.note ? `, ${option.note}` : ''}`}
+                    accessibilityLabel={`${option.title}, ${price}${note ? `, ${note}` : ''}`}
                     style={({ pressed }) => [
                       styles.plan,
-                      isSelected && { borderColor: auraColor, backgroundColor: withAlpha(auraColor, 0.1) },
+                      isSelected && { borderColor: ACCENT, backgroundColor: withAlpha(ACCENT, 0.1) },
                       pressed && { opacity: 0.85 },
                     ]}
                   >
                     {option.badge ? (
-                      <View style={[styles.badge, { backgroundColor: auraColor }]}>
+                      <View style={[styles.badge, { backgroundColor: ACCENT }]}>
                         <ThemedText style={styles.badgeText}>{option.badge}</ThemedText>
                       </View>
                     ) : null}
-                    <View style={[styles.radio, isSelected && { borderColor: auraColor }]}>
-                      {isSelected ? <View style={[styles.radioDot, { backgroundColor: auraColor }]} /> : null}
+                    <View style={[styles.radio, isSelected && { borderColor: ACCENT }]}>
+                      {isSelected ? <View style={[styles.radioDot, { backgroundColor: ACCENT }]} /> : null}
                     </View>
                     <View style={styles.planText}>
                       <ThemedText style={styles.planTitle}>{option.title}</ThemedText>
-                      {option.note ? <ThemedText style={[styles.planNote, { color: auraColor }]}>{option.note}</ThemedText> : null}
+                      {note ? <ThemedText style={[styles.planNote, { color: ACCENT }]}>{note}</ThemedText> : null}
                     </View>
-                    <ThemedText style={styles.planPrice}>{option.price}</ThemedText>
+                    <ThemedText style={styles.planPrice}>{price}</ThemedText>
                   </Pressable>
                 );
               })}
             </View>
 
-            {plan === 'yearly' ? (
+            {isTrialAvailable ? (
               <View style={styles.timeline}>
                 {TRIAL_STEPS.map((step, index) => (
                   <View key={step.day} style={styles.step}>
                     <View style={styles.stepRail}>
-                      <View style={[styles.stepDot, index === 0 && { backgroundColor: auraColor, borderColor: auraColor }]} />
+                      <View style={[styles.stepDot, index === 0 && { backgroundColor: ACCENT, borderColor: ACCENT }]} />
                       {index < TRIAL_STEPS.length - 1 ? <View style={styles.stepLine} /> : null}
                     </View>
                     <View style={styles.stepText}>
@@ -164,19 +154,29 @@ export function PaywallModal({ visible, lockedDate, animalName, source, onClose 
               </View>
             ) : null}
 
-            <AuraButton
-              label={plan === 'yearly' ? 'Start 7-day free trial' : 'Continue with monthly'}
-              onPress={handleStart}
-              isLoading={isSubmitting}
-              disabled={hasSubmitted}
-              size="large"
-              style={[styles.cta, { shadowColor: auraColor }]}
-            />
-            {hasSubmitted ? (
-              <ThemedText style={styles.comingSoon} accessibilityLiveRegion="polite">
-                Premium is coming soon. We&apos;ll let you know!
-              </ThemedText>
+            {isConfirming ? (
+              <View style={styles.confirming} accessibilityLiveRegion="polite">
+                <ActivityIndicator color={Colors.text} />
+                <ThemedText type="secondary">Confirming your subscription…</ThemedText>
+              </View>
+            ) : (
+              <AuraButton
+                label={ctaLabel}
+                onPress={() => onSubscribe(plan)}
+                isLoading={isStartingCheckout}
+                size="large"
+                style={[styles.cta, { shadowColor: ACCENT }]}
+              />
+            )}
+            {message ? (
+              <ThemedText style={styles.message} accessibilityLiveRegion="polite">{message}</ThemedText>
             ) : null}
+            <ThemedText type="muted" style={styles.legal}>
+              {isTrialAvailable
+                ? `Free for ${SUBSCRIPTION_TRIAL_DAYS} days, then ${SUBSCRIPTION_PRICES[plan].perLabel}. `
+                : ''}
+              Cancel anytime in Account → Manage subscription.
+            </ThemedText>
             <Pressable onPress={onClose} accessibilityRole="button" style={({ pressed }) => [styles.notNow, pressed && { opacity: 0.7 }]}>
               <ThemedText type="secondary" style={styles.notNowText}>Not now</ThemedText>
             </Pressable>
@@ -370,12 +370,30 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.45,
     shadowRadius: 20,
   },
-  comingSoon: {
+  iconCircle: {
+    width: 72,
+    height: 72,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  confirming: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingVertical: 14,
+  },
+  message: {
     marginTop: 12,
     fontSize: 15,
     lineHeight: 21,
     textAlign: 'center',
-    color: Colors.success,
+    color: Colors.danger,
+  },
+  legal: {
+    marginTop: 12,
+    fontSize: 13,
+    lineHeight: 18,
+    textAlign: 'center',
   },
   notNow: {
     marginTop: 12,
