@@ -19,6 +19,8 @@ interface LockedMatchDetailProps {
   /** Shown under the button (checkout failed, payment still pending…). */
   message: string | null;
   onCheckAgain?: () => void;
+  /** Opens the coaching subscription paywall (every match unlocked). */
+  onSubscribe?: () => void;
 }
 
 const BAR_WIDTHS = ['72%', '58%', '84%', '64%'] as const;
@@ -36,6 +38,7 @@ export function LockedMatchDetail({
   isConfirming,
   message,
   onCheckAgain,
+  onSubscribe,
 }: LockedMatchDetailProps) {
   return (
     <View style={styles.container}>
@@ -106,6 +109,15 @@ export function LockedMatchDetail({
           <ThemedText type="muted" style={styles.note}>
             One-time payment for this match. Only you will see it: {name} unlocks it on their side.
           </ThemedText>
+          {onSubscribe && !isConfirming ? (
+            <AuraButton
+              label="Or unlock every match with Coaching"
+              variant="secondary"
+              icon="compass-outline"
+              onPress={onSubscribe}
+              style={styles.button}
+            />
+          ) : null}
         </View>
       </View>
     </View>

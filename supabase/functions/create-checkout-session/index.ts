@@ -75,6 +75,10 @@ Deno.serve(async request => {
       .eq('compatibility_result_id', resultId);
     if (unlockError) throw unlockError;
     if ((count ?? 0) > 0) return json({ error: 'already_unlocked' }, 409, corsHeaders);
+    // Subscribers have every match unlocked: nothing to buy.
+    const { data: isSubscribed, error: subError } = await admin.rpc('has_coaching_subscription', { p_user_id: user.id });
+    if (subError) throw subError;
+    if (isSubscribed === true) return json({ error: 'already_unlocked' }, 409, corsHeaders);
 
     // 4. The Checkout Session.
     const origin = pickReturnOrigin(body?.returnOrigin);
