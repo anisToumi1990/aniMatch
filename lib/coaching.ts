@@ -263,7 +263,7 @@ function isText(value: unknown): value is string {
   return typeof value === 'string' && value.trim() !== '';
 }
 
-function isFocus(value: unknown): value is CoachingFocus {
+export function isCoachingFocus(value: unknown): value is CoachingFocus {
   return typeof value === 'string' && (COACHING_FOCUSES as readonly string[]).includes(value);
 }
 
@@ -274,7 +274,7 @@ function toInt(value: unknown): number | null {
 
 function parseFocusOption(value: unknown): CoachingFocusOption | null {
   const item = asObject(value);
-  if (!item || !isFocus(item.focus) || !isText(item.label) || !isText(item.blurb)) return null;
+  if (!item || !isCoachingFocus(item.focus) || !isText(item.label) || !isText(item.blurb)) return null;
   return { focus: item.focus, label: item.label, blurb: item.blurb };
 }
 
@@ -329,7 +329,7 @@ export function parseCoachingPlanState(value: unknown): CoachingPlanState | null
   const doneInCycle = toInt(item.done_in_cycle);
   if (planId === null || resultId === null || day === null || cycle === null || planDays === null) return null;
   if (streak === null || doneInCycle === null) return null;
-  if (!isText(item.name) || !isFocus(item.focus) || !isText(item.focus_label) || !isText(item.started_on)) return null;
+  if (!isText(item.name) || !isCoachingFocus(item.focus) || !isText(item.focus_label) || !isText(item.started_on)) return null;
   const relationshipType = item.relationship_type;
   if (relationshipType !== 'lover' && relationshipType !== 'business_partner' && relationshipType !== 'family') return null;
   if (!isText(action.id) || !isText(action.text) || !isText(action.why)) return null;

@@ -145,28 +145,9 @@ export default function HomeScreen() {
     }
 
     const coachingColor = getAuraColor(aura.name);
+    // Top to bottom: aura, today's aura card, coaching (one card per active plan), matches.
     return (
       <>
-        {coaching.plans.map(plan => (
-          <CoachingTodayCard
-            key={plan.planId}
-            plan={plan}
-            color={coachingColor}
-            onLog={outcome => coaching.log(plan, outcome)}
-            isSaving={coaching.savingId === plan.planId}
-            onOpenMatch={() => router.navigate({ pathname: '/compatibility', params: { resultId: String(plan.resultId) } })}
-          >
-            {plan.checkin ? (
-              <CheckinCard
-                key={`${plan.planId}-${plan.checkin.week}`}
-                plan={plan}
-                color={coachingColor}
-                onDone={next => coaching.replacePlan(plan.planId, next)}
-              />
-            ) : null}
-          </CoachingTodayCard>
-        ))}
-        {coaching.error ? <ThemedText style={styles.errorText}>{coaching.error}</ThemedText> : null}
         {showQuizV2Banner ? (
           <QuizV2Banner
             auraColor={getAuraColor(aura.name)}
@@ -184,6 +165,30 @@ export default function HomeScreen() {
           isSharing={isSharing}
           shareFeedback={shareFeedback}
         />
+        {coaching.plans.length > 0 ? (
+          <View style={styles.coaching}>
+            {coaching.plans.map(plan => (
+              <CoachingTodayCard
+                key={plan.planId}
+                plan={plan}
+                color={coachingColor}
+                onLog={outcome => coaching.log(plan, outcome)}
+                isSaving={coaching.savingId === plan.planId}
+                onOpenMatch={() => router.navigate({ pathname: '/compatibility', params: { resultId: String(plan.resultId) } })}
+              >
+                {plan.checkin ? (
+                  <CheckinCard
+                    key={`${plan.planId}-${plan.checkin.week}`}
+                    plan={plan}
+                    color={coachingColor}
+                    onDone={next => coaching.replacePlan(plan.planId, next)}
+                  />
+                ) : null}
+              </CoachingTodayCard>
+            ))}
+          </View>
+        ) : null}
+        {coaching.error ? <ThemedText style={styles.errorText}>{coaching.error}</ThemedText> : null}
         <MatchesRow
           state={pairTips}
           onRetry={retryPairTips}
@@ -241,6 +246,9 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: CONTENT_MAX_WIDTH,
     alignSelf: 'center',
+  },
+  coaching: {
+    marginBottom: 18,
   },
   center: {
     minHeight: 320,

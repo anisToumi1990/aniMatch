@@ -4,6 +4,8 @@ import * as WebBrowser from 'expo-web-browser';
 import { useAuth } from './AuthContext';
 import { PaywallModal } from '@/components/PaywallModal';
 import { pollUntil } from '@/lib/matchUnlock';
+import { CoachingFocus } from '@/lib/coaching';
+import { clearPendingCoachingStart, savePendingCoachingStart } from '@/lib/coachingPendingStart';
 import { MySubscription, NO_SUBSCRIPTION, SubscriptionPlan } from '@/lib/subscription';
 import {
   AlreadySubscribedError,
@@ -81,7 +83,11 @@ interface SubscriptionContextValue {
   /** Waiting for Stripe's webhook after Checkout. */
   isConfirming: boolean;
   refresh: () => Promise<MySubscription | null>;
-  openPaywall: (resultId?: string | number | null) => void;
+  /**
+   * Opens the paywall. With `coachingFocus` (from "Start 2-week plan"), that plan is
+   * remembered and CoachingSection starts it once the subscription is active.
+   */
+  openPaywall: (resultId?: string | number | null, options?: { coachingFocus?: CoachingFocus }) => void;
   /** Back from Checkout: polls until the subscription shows up. Resolves to whether it did. */
   confirmCheckout: () => Promise<boolean>;
   openPortal: () => Promise<void>;
@@ -168,8 +174,23 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
     await refresh();
   }, [refresh]);
 
-  const openPaywall = useCallback((resultId?: string | number | null) => {
-    dispatch({ type: 'OPEN_PAYWALL', resultId: resultId == null ? null : String(resultId) });
+  const openPaywall = useCallback(
+    (resultId?: string | number | null, options?: { coachingFocus?: CoachingFocus }) => {
+      const id = resultId == null ? null : String(resultId);
+      if (id && userId && options?.coachingFocus) {
+        savePendingCoachingStart({ userId, resultId: id, focus: options.coachingFocus, savedAt: new Date().toISOString() });
+      } else {
+        // Opened for something else: don't auto-start an older pick after this Checkout.
+        clearPendingCoachingStart();
+      }
+      dispatch({ type: 'OPEN_PAYWALL', resultId: id });
+    },
+    [userId]
+  );
+
+  const dismissPaywall = useCallback(() => {
+    clearPendingCoachingStart();
+    dispatch({ type: 'CLOSE_PAYWALL' });
   }, []);
 
   const value = useMemo<SubscriptionContextValue>(
@@ -196,7 +217,7 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
         isConfirming={state.isConfirming}
         message={state.message}
         onSubscribe={handleSubscribe}
-        onClose={() => dispatch({ type: 'CLOSE_PAYWALL' })}
+        onClose={dismissPaywall}
       />
     </SubscriptionContext.Provider>
   );

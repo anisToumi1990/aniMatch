@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { ThemedText } from '@/components/ThemedText';
@@ -8,6 +8,7 @@ import { CoachingTodayCard } from '@/components/coaching/CoachingTodayCard';
 import { CheckinCard } from '@/components/coaching/CheckinCard';
 import { RatingsChart } from '@/components/coaching/RatingsChart';
 import { Colors } from '@/constants/Colors';
+import { useAuth } from '@/context/AuthContext';
 import { useSubscription } from '@/context/SubscriptionContext';
 import { ActionOutcome, CoachingFocus, CoachingOverview, CoachingPlanState, COACHING_PLAN_DAYS } from '@/lib/coaching';
 import {
@@ -17,6 +18,7 @@ import {
   startCoachingPlan,
   stopCoachingPlan,
 } from '@/lib/supabase/coaching';
+import { clearPendingCoachingStart, loadPendingCoachingStart, matchPendingCoachingStart } from '@/lib/coachingPendingStart';
 
 interface CoachingSectionProps {
   /** compatibility_results.id of the open (unlocked) match. */
@@ -32,8 +34,12 @@ type LoadState = { status: 'loading' } | { status: 'error' } | { status: 'ready'
  * Match detail: "Work on it with {name}" (3 suggested focuses + other, "Start 2-week
  * plan", paywall for non-subscribers), or the running plan: today's action, the weekly
  * check-in when due, progress and "Stop plan".
+ * "Start 2-week plan" without a subscription opens the paywall and remembers the focus;
+ * once the subscription is active (back from Checkout) that plan starts by itself.
  */
 export function CoachingSection({ resultId, name, color }: CoachingSectionProps) {
+  const { user } = useAuth();
+  const userId = user?.id ?? null;
   const { isSubscribed, openPaywall } = useSubscription();
   const [state, setState] = useState<LoadState>({ status: 'loading' });
   const [reloadCount, setReloadCount] = useState(0);
@@ -42,6 +48,7 @@ export function CoachingSection({ resultId, name, color }: CoachingSectionProps)
   const [isBusy, setIsBusy] = useState(false);
   const [isConfirmingStop, setIsConfirmingStop] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const hasAutoStartedRef = useRef(false);
 
   // Loads again when the subscription changes (e.g. back from Checkout) and on retry.
   useEffect(() => {
@@ -65,18 +72,22 @@ export function CoachingSection({ resultId, name, color }: CoachingSectionProps)
     setState(current => (current.status === 'ready' ? { status: 'ready', overview: { ...current.overview, plan } } : current));
   }
 
-  async function handleStart() {
+  function handleStart() {
     if (!selected || isBusy) return;
     if (!isSubscribed) {
-      openPaywall(resultId);
+      openPaywall(resultId, { coachingFocus: selected });
       return;
     }
+    startPlan(selected);
+  }
+
+  async function startPlan(focus: CoachingFocus) {
     setIsBusy(true);
     setMessage(null);
     try {
-      setPlan(await startCoachingPlan(resultId, selected));
+      setPlan(await startCoachingPlan(resultId, focus));
     } catch (error) {
-      if (error instanceof SubscriptionRequiredError) openPaywall(resultId);
+      if (error instanceof SubscriptionRequiredError) openPaywall(resultId, { coachingFocus: focus });
       else {
         console.error('Error starting plan:', error);
         setMessage("Couldn't start the plan. Please try again.");
@@ -85,6 +96,27 @@ export function CoachingSection({ resultId, name, color }: CoachingSectionProps)
       setIsBusy(false);
     }
   }
+
+  // Back from the subscription Checkout: start the plan picked before it, once.
+  useEffect(() => {
+    if (state.status !== 'ready' || hasAutoStartedRef.current) return;
+    const { overview } = state;
+    if (!overview.isUnlocked || !overview.isSubscribed || overview.plan) return;
+    let isCancelled = false;
+    loadPendingCoachingStart().then(stored => {
+      const pending = matchPendingCoachingStart(stored, userId, resultId);
+      if (!pending || isCancelled || hasAutoStartedRef.current) return;
+      hasAutoStartedRef.current = true;
+      clearPendingCoachingStart();
+      setSelected(pending.focus);
+      startPlan(pending.focus);
+    });
+    return () => {
+      isCancelled = true;
+    };
+    // startPlan only uses setters and props already listed.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state, userId, resultId]);
 
   async function handleLog(plan: CoachingPlanState, outcome: ActionOutcome) {
     setIsBusy(true);
@@ -162,7 +194,11 @@ export function CoachingSection({ resultId, name, color }: CoachingSectionProps)
             Actions done: {plan.doneInCycle}/{COACHING_PLAN_DAYS}
           </ThemedText>
           <ThemedText type="muted" style={styles.chartLabel}>Weekly check-ins</ThemedText>
-          <RatingsChart ratings={plan.ratings} weeks={plan.cycle * 2} color={color} />
+          {plan.ratings.length > 0 ? (
+            <RatingsChart ratings={plan.ratings} weeks={plan.cycle * 2} color={color} />
+          ) : (
+            <ThemedText type="secondary" style={styles.progressLine}>Your first check-in is on day 7</ThemedText>
+          )}
           {isConfirmingStop ? (
             <View style={styles.stopConfirm}>
               <ThemedText type="secondary" style={styles.progressLine}>Stop this plan? Your progress stays saved.</ThemedText>

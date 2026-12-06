@@ -35,6 +35,7 @@ import { AlreadyUnlockedError, MatchResult, createMatchCheckout, fetchMyMatches,
 import { parseCheckoutReturn, pollUntil } from '@/lib/matchUnlock';
 import { CoachingSection } from '@/components/coaching/CoachingSection';
 import { useSubscription } from '@/context/SubscriptionContext';
+import { clearPendingCoachingStart } from '@/lib/coachingPendingStart';
 import { parseSubscriptionReturn } from '@/lib/subscription';
 
 type IoniconName = React.ComponentProps<typeof Ionicons>['name'];
@@ -223,6 +224,8 @@ export default function CompatibilityScreen() {
     const outcome = parseSubscriptionReturn(subscriptionReturn);
     if (!outcome) return;
     router.setParams({ subscription: undefined });
+    // A plan picked before Checkout is only started after a successful one (CoachingSection).
+    if (outcome === 'cancel') clearPendingCoachingStart();
     const confirmation = outcome === 'cancel' ? Promise.resolve(null) : confirmCheckout();
     confirmation.then(isActive => {
       if (isActive === null) showShareToast('Checkout cancelled. Nothing was charged.');
