@@ -6,9 +6,20 @@
 
 export type SubscriptionPlan = 'monthly' | 'yearly';
 
+/** Change the prices here only (and the Stripe prices, see docs/payments-setup.md). */
+const SUBSCRIPTION_AMOUNTS: Record<SubscriptionPlan, string> = {
+  monthly: '€6.99',
+  yearly: '€69.99',
+};
+
+function priceLabels(plan: SubscriptionPlan, period: string): { label: string; perLabel: string } {
+  const label = SUBSCRIPTION_AMOUNTS[plan];
+  return { label, perLabel: `${label} / ${period}` };
+}
+
 export const SUBSCRIPTION_PRICES: Record<SubscriptionPlan, { label: string; perLabel: string }> = {
-  monthly: { label: '€4.99', perLabel: '€4.99 / month' },
-  yearly: { label: '€29.99', perLabel: '€29.99 / year' },
+  monthly: priceLabels('monthly', 'month'),
+  yearly: priceLabels('yearly', 'year'),
 };
 export const SUBSCRIPTION_TRIAL_DAYS = 7;
 

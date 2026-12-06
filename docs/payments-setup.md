@@ -99,8 +99,8 @@ in Supabase secrets, test mode only.
 ## 1. Stripe (Test mode on)
 
 1. **Product catalog → Add product**: name "AniMatch Coaching", with two **recurring** prices:
-   - **€4.99 EUR, monthly**. Copy its price id (`price_…`) → `STRIPE_SUB_MONTHLY_PRICE_ID`.
-   - **€29.99 EUR, yearly**. Copy its price id → `STRIPE_SUB_YEARLY_PRICE_ID`.
+   - **€6.99 EUR, monthly**. Copy its price id (`price_…`) → `STRIPE_SUB_MONTHLY_PRICE_ID`.
+   - **€69.99 EUR, yearly**. Copy its price id → `STRIPE_SUB_YEARLY_PRICE_ID`.
 
    Don't add a trial on the prices: the function adds the 7-day trial itself, only for users
    who never had one.
