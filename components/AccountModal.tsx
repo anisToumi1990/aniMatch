@@ -9,6 +9,7 @@ import { ThemedText } from './ThemedText';
 import { useThemeColor } from '@/hooks/useThemeColor';
 import { Colors, withAlpha } from '@/constants/Colors';
 import { InviteForm, InviteLinkRoute } from './InviteForm';
+import { ShareInviteLink } from './invite/ShareInviteLink';
 import { getDisplayName } from '@/lib/names';
 import { AuraButton } from './AuraButton';
 import { useSubscription } from '@/context/SubscriptionContext';
@@ -361,6 +362,7 @@ export function AccountModal({ visible, onClose }: AccountModalProps) {
             <View style={styles.section}>
               <ThemedText style={styles.sectionTitle}>Invite friends</ThemedText>
               <InviteForm key={inviteFormKey} onLinkPress={handleOpenTab} />
+              <ShareInviteLink key={`link-${inviteFormKey}`} />
             </View>
 
             <TouchableOpacity

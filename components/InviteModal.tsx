@@ -3,6 +3,7 @@ import { View, StyleSheet, TouchableOpacity, Modal, Keyboard, TouchableWithoutFe
 import { Ionicons } from '@expo/vector-icons';
 import { ThemedText } from './ThemedText';
 import { InviteForm, InviteLinkRoute } from './InviteForm';
+import { ShareInviteLink } from './invite/ShareInviteLink';
 import { Colors } from '@/constants/Colors';
 
 interface InviteModalProps {
@@ -53,6 +54,7 @@ export function InviteModal({ visible, onClose, onLinkPress }: InviteModalProps)
             </ThemedText>
             {/* Only mounted while visible, so it opens empty every time. */}
             {visible ? <InviteForm autoFocus onLinkPress={handleLinkPress} /> : null}
+            {visible ? <ShareInviteLink /> : null}
           </View>
         </View>
       </TouchableWithoutFeedback>
