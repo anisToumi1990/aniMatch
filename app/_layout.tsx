@@ -15,6 +15,7 @@ import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Colors } from '@/constants/Colors';
 import { NavigationTheme } from '@/constants/Theme';
 import { GuestResultPrompt } from '@/components/quiz/GuestResultPrompt';
+import { PendingInviteClaimer } from '@/components/invite/PendingInviteClaimer';
 
 // Prevent the splash screen from auto-hiding before asset loading is complete.
 SplashScreen.preventAutoHideAsync();
@@ -65,6 +66,8 @@ export default function RootLayout() {
  * - signed in, email not confirmed: → (verification)
  * - signed in and confirmed: (auth), (guest) and (verification) → (tabs)
  * With "Confirm email" off in Supabase, sign-up returns a confirmed session and goes straight to (tabs).
+ * The invite link screen (app/invite.tsx, segment 'invite') is open to everyone: it handles each
+ * state itself (preview when signed out, claim when signed in, verification when unconfirmed).
  */
 function AuthGuard() {
   const { session, isLoading, isEmailConfirmed } = useAuth();
@@ -77,6 +80,7 @@ function AuthGuard() {
     const group = segments[0];
     const isSignedOutGroup = group === '(auth)' || group === '(guest)';
     const inVerificationGroup = group === '(verification)';
+    if (group === 'invite') return;
 
     if (!session) {
       if (!isSignedOutGroup) router.replace('/welcome');
@@ -92,6 +96,8 @@ function AuthGuard() {
       <Slot />
       {/* Guest quiz result found after sign-in while the account already has one. */}
       <GuestResultPrompt />
+      {/* Invite link opened while signed out: claimed after sign-in. */}
+      <PendingInviteClaimer />
     </>
   );
 }
