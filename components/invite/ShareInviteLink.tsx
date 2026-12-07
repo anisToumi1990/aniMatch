@@ -32,7 +32,7 @@ function canUseWebShare(): boolean {
 
 /**
  * "Share invite link": pick the relationship type, create a single-use link (14 days),
- * then share it (share sheet / Web Share API) or copy it. The share button is a separate
+ * then share it with a short message (share sheet / Web Share API) or copy just the URL. The share button is a separate
  * tap after the link exists, because browsers only open the share sheet straight from a tap.
  */
 export function ShareInviteLink() {
@@ -90,8 +90,9 @@ export function ShareInviteLink() {
     setNotice(null);
     try {
       if (typeof navigator === 'undefined' || !navigator.clipboard) throw new Error('No clipboard');
-      await navigator.clipboard.writeText(message);
-      setNotice('Copied. Paste it in any chat.');
+      // Only the URL; the full message is for the share sheet.
+      await navigator.clipboard.writeText(url);
+      setNotice('Link copied. Paste it in any chat.');
     } catch {
       setNotice('Copy the link above to share it.');
     }
