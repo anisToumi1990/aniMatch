@@ -1,0 +1,877 @@
+{
+  "slots": [
+    {
+      "name": "all neutral: balanced",
+      "traits": {
+        "social": 50,
+        "curiosity": 50,
+        "organization": 50,
+        "kindness": 50,
+        "chill": 50
+      },
+      "expected": [
+        "balanced"
+      ]
+    },
+    {
+      "name": "one standout high: it + balanced",
+      "traits": {
+        "social": 85,
+        "curiosity": 50,
+        "organization": 50,
+        "kindness": 50,
+        "chill": 50
+      },
+      "expected": [
+        "social.high",
+        "balanced"
+      ]
+    },
+    {
+      "name": "one standout low: it + balanced",
+      "traits": {
+        "social": 50,
+        "curiosity": 50,
+        "organization": 50,
+        "kindness": 50,
+        "chill": 12
+      },
+      "expected": [
+        "chill.low",
+        "balanced"
+      ]
+    },
+    {
+      "name": "exactly 60 counts",
+      "traits": {
+        "social": 50,
+        "curiosity": 60,
+        "organization": 50,
+        "kindness": 50,
+        "chill": 50
+      },
+      "expected": [
+        "curiosity.high",
+        "balanced"
+      ]
+    },
+    {
+      "name": "exactly 40 counts (low)",
+      "traits": {
+        "social": 50,
+        "curiosity": 50,
+        "organization": 50,
+        "kindness": 40,
+        "chill": 50
+      },
+      "expected": [
+        "kindness.low",
+        "balanced"
+      ]
+    },
+    {
+      "name": "59.9 does not count",
+      "traits": {
+        "social": 50,
+        "curiosity": 59.9,
+        "organization": 50,
+        "kindness": 50,
+        "chill": 50
+      },
+      "expected": [
+        "balanced"
+      ]
+    },
+    {
+      "name": "40.1 does not count",
+      "traits": {
+        "social": 50,
+        "curiosity": 50,
+        "organization": 40.1,
+        "kindness": 50,
+        "chill": 50
+      },
+      "expected": [
+        "balanced"
+      ]
+    },
+    {
+      "name": "two standouts: biggest first",
+      "traits": {
+        "social": 70,
+        "curiosity": 50,
+        "organization": 5,
+        "kindness": 50,
+        "chill": 50
+      },
+      "expected": [
+        "organization.low",
+        "social.high"
+      ]
+    },
+    {
+      "name": "three standouts: top 2",
+      "traits": {
+        "social": 90,
+        "curiosity": 20,
+        "organization": 50,
+        "kindness": 99,
+        "chill": 50
+      },
+      "expected": [
+        "kindness.high",
+        "social.high"
+      ]
+    },
+    {
+      "name": "ties: trait order",
+      "traits": {
+        "social": 50,
+        "curiosity": 20,
+        "organization": 50,
+        "kindness": 50,
+        "chill": 80
+      },
+      "expected": [
+        "curiosity.low",
+        "chill.high"
+      ]
+    },
+    {
+      "name": "high and low tie: trait order",
+      "traits": {
+        "social": 25,
+        "curiosity": 50,
+        "organization": 50,
+        "kindness": 75,
+        "chill": 50
+      },
+      "expected": [
+        "social.low",
+        "kindness.high"
+      ]
+    },
+    {
+      "name": "extremes 0 and 100",
+      "traits": {
+        "social": 0,
+        "curiosity": 100,
+        "organization": 0,
+        "kindness": 100,
+        "chill": 0
+      },
+      "expected": [
+        "social.low",
+        "curiosity.high"
+      ]
+    },
+    {
+      "name": "50.1 is not high, 49.9 not low (balanced)",
+      "traits": {
+        "social": 50.1,
+        "curiosity": 50,
+        "organization": 50,
+        "kindness": 50,
+        "chill": 49.9
+      },
+      "expected": [
+        "balanced"
+      ]
+    },
+    {
+      "name": "random 1",
+      "traits": {
+        "social": 51.6,
+        "curiosity": 13.1,
+        "organization": 54.5,
+        "kindness": 95.7,
+        "chill": 85.8
+      },
+      "expected": [
+        "kindness.high",
+        "curiosity.low"
+      ]
+    },
+    {
+      "name": "random 2",
+      "traits": {
+        "social": 2.4,
+        "curiosity": 31,
+        "organization": 35.9,
+        "kindness": 63.9,
+        "chill": 45.9
+      },
+      "expected": [
+        "social.low",
+        "curiosity.low"
+      ]
+    },
+    {
+      "name": "random 3",
+      "traits": {
+        "social": 53.3,
+        "curiosity": 55,
+        "organization": 34,
+        "kindness": 71.6,
+        "chill": 35.1
+      },
+      "expected": [
+        "kindness.high",
+        "organization.low"
+      ]
+    },
+    {
+      "name": "random 4",
+      "traits": {
+        "social": 80.1,
+        "curiosity": 5.9,
+        "organization": 98.6,
+        "kindness": 22.5,
+        "chill": 42.3
+      },
+      "expected": [
+        "organization.high",
+        "curiosity.low"
+      ]
+    },
+    {
+      "name": "random 5",
+      "traits": {
+        "social": 66.3,
+        "curiosity": 68.1,
+        "organization": 38.2,
+        "kindness": 66.1,
+        "chill": 66
+      },
+      "expected": [
+        "curiosity.high",
+        "social.high"
+      ]
+    },
+    {
+      "name": "random 6",
+      "traits": {
+        "social": 59.3,
+        "curiosity": 89.8,
+        "organization": 33.6,
+        "kindness": 17.4,
+        "chill": 99.3
+      },
+      "expected": [
+        "chill.high",
+        "curiosity.high"
+      ]
+    },
+    {
+      "name": "random 7",
+      "traits": {
+        "social": 42.5,
+        "curiosity": 41.4,
+        "organization": 68.7,
+        "kindness": 99.1,
+        "chill": 83.8
+      },
+      "expected": [
+        "kindness.high",
+        "chill.high"
+      ]
+    },
+    {
+      "name": "random 8",
+      "traits": {
+        "social": 98.8,
+        "curiosity": 40.4,
+        "organization": 73.4,
+        "kindness": 30.7,
+        "chill": 34.5
+      },
+      "expected": [
+        "social.high",
+        "organization.high"
+      ]
+    }
+  ],
+  "hashes": [
+    {
+      "key": "",
+      "expected": 2166136261
+    },
+    {
+      "key": "a",
+      "expected": 3826002220
+    },
+    {
+      "key": "abc",
+      "expected": 440920331
+    },
+    {
+      "key": "3f2b1c9e-6f4a-4d7e-9b1a-0c5e7d2a8b41",
+      "expected": 937711552
+    },
+    {
+      "key": "ffffffff-ffff-ffff-ffff-ffffffffffff",
+      "expected": 654879633
+    },
+    {
+      "key": "64910368-d4ac-4cf1-828d-12a96f5b3af8",
+      "expected": 4211661124
+    },
+    {
+      "key": "a8830f83-8184-4ade-8d83-0862adfd288e",
+      "expected": 4061811418
+    },
+    {
+      "key": "e623905f-a917-4ab2-8247-b5dead1e1702",
+      "expected": 3041564108
+    },
+    {
+      "key": "71f197b3-4124-4e1f-8b39-cadd570e0059",
+      "expected": 966775891
+    },
+    {
+      "key": "0cc48004-1804-4b5c-8a7f-accf5bb7347c",
+      "expected": 3543685028
+    }
+  ],
+  "offsets": [
+    {
+      "name": "same group: different offsets",
+      "items": [
+        {
+          "key": "u1",
+          "group": "lover|social.high,balanced",
+          "count": 20
+        },
+        {
+          "key": "u2",
+          "group": "lover|social.high,balanced",
+          "count": 20
+        },
+        {
+          "key": "u3",
+          "group": "lover|social.high,balanced",
+          "count": 20
+        },
+        {
+          "key": "u4",
+          "group": "lover|social.high,balanced",
+          "count": 20
+        }
+      ],
+      "expected": {
+        "u1": 15,
+        "u2": 14,
+        "u3": 13,
+        "u4": 12
+      }
+    },
+    {
+      "name": "collisions wrap around a tiny pool",
+      "items": [
+        {
+          "key": "a",
+          "group": "family|balanced",
+          "count": 2
+        },
+        {
+          "key": "b",
+          "group": "family|balanced",
+          "count": 2
+        },
+        {
+          "key": "c",
+          "group": "family|balanced",
+          "count": 2
+        }
+      ],
+      "expected": {
+        "a": 0,
+        "b": 1,
+        "c": 0
+      }
+    },
+    {
+      "name": "different groups are independent",
+      "items": [
+        {
+          "key": "u1",
+          "group": "lover|chill.low,balanced",
+          "count": 30
+        },
+        {
+          "key": "u2",
+          "group": "family|chill.low,balanced",
+          "count": 30
+        },
+        {
+          "key": "u3",
+          "group": "lover|chill.low,balanced",
+          "count": 30
+        }
+      ],
+      "expected": {
+        "u1": 15,
+        "u2": 14,
+        "u3": 13
+      }
+    },
+    {
+      "name": "order of input does not matter",
+      "items": [
+        {
+          "key": "zz",
+          "group": "lover|social.high,balanced",
+          "count": 30
+        },
+        {
+          "key": "aa",
+          "group": "lover|social.high,balanced",
+          "count": 30
+        },
+        {
+          "key": "mm",
+          "group": "lover|social.high,balanced",
+          "count": 30
+        }
+      ],
+      "expected": {
+        "aa": 7,
+        "mm": 8,
+        "zz": 3
+      }
+    },
+    {
+      "name": "zero count is skipped",
+      "items": [
+        {
+          "key": "u1",
+          "group": "x",
+          "count": 0
+        }
+      ],
+      "expected": {}
+    },
+    {
+      "name": "random uuids",
+      "items": [
+        {
+          "key": "d690f155-9567-4183-83d2-882d199fc43a",
+          "group": "lover|social.high,balanced",
+          "count": 20
+        },
+        {
+          "key": "6d757e6a-eda4-4378-8178-1fa05807446f",
+          "group": "lover|social.high,balanced",
+          "count": 20
+        },
+        {
+          "key": "5002a181-6df1-498e-8092-20fcb6b18414",
+          "group": "lover|social.high,balanced",
+          "count": 20
+        },
+        {
+          "key": "fd864d7c-064f-4f60-8389-1f3ab9c3b8f5",
+          "group": "lover|social.high,balanced",
+          "count": 20
+        },
+        {
+          "key": "05afdd44-ce76-40dc-89a8-072f791c33a2",
+          "group": "lover|social.high,balanced",
+          "count": 20
+        },
+        {
+          "key": "4b0c78f9-3fe2-49e9-81d6-55ef39c4afae",
+          "group": "lover|social.high,balanced",
+          "count": 20
+        }
+      ],
+      "expected": {
+        "05afdd44-ce76-40dc-89a8-072f791c33a2": 5,
+        "4b0c78f9-3fe2-49e9-81d6-55ef39c4afae": 11,
+        "5002a181-6df1-498e-8092-20fcb6b18414": 2,
+        "6d757e6a-eda4-4378-8178-1fa05807446f": 10,
+        "d690f155-9567-4183-83d2-882d199fc43a": 1,
+        "fd864d7c-064f-4f60-8389-1f3ab9c3b8f5": 14
+      }
+    }
+  ],
+  "choices": [
+    {
+      "day": 0,
+      "slotCount": 1,
+      "offset": 0,
+      "poolSize": 20,
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "day": 10,
+      "slotCount": 2,
+      "offset": 3,
+      "poolSize": 30,
+      "expected": [
+        0,
+        8
+      ]
+    },
+    {
+      "day": 11,
+      "slotCount": 2,
+      "offset": 3,
+      "poolSize": 30,
+      "expected": [
+        1,
+        8
+      ]
+    },
+    {
+      "day": 20795,
+      "slotCount": 2,
+      "offset": 17,
+      "poolSize": 30,
+      "expected": [
+        1,
+        4
+      ]
+    },
+    {
+      "day": 20796,
+      "slotCount": 2,
+      "offset": 17,
+      "poolSize": 30,
+      "expected": [
+        0,
+        5
+      ]
+    },
+    {
+      "day": 20795,
+      "slotCount": 1,
+      "offset": 5,
+      "poolSize": 20,
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "day": 59,
+      "slotCount": 2,
+      "offset": 29,
+      "poolSize": 30,
+      "expected": [
+        1,
+        28
+      ]
+    },
+    {
+      "day": 12,
+      "slotCount": 2,
+      "offset": 0,
+      "poolSize": 0,
+      "expected": null
+    }
+  ],
+  "days": [
+    {
+      "date": "1970-01-01",
+      "expected": 0
+    },
+    {
+      "date": "2026-01-01",
+      "expected": 20454
+    },
+    {
+      "date": "2026-12-07",
+      "expected": 20794
+    },
+    {
+      "date": "2026-12-08",
+      "expected": 20795
+    },
+    {
+      "date": "2028-02-29",
+      "expected": 21243
+    }
+  ],
+  "poolSizes": {
+    "social.high": {
+      "lover": 30,
+      "business_partner": 30,
+      "family": 30
+    },
+    "social.low": {
+      "lover": 30,
+      "business_partner": 30,
+      "family": 30
+    },
+    "curiosity.high": {
+      "lover": 30,
+      "business_partner": 30,
+      "family": 30
+    },
+    "curiosity.low": {
+      "lover": 30,
+      "business_partner": 30,
+      "family": 30
+    },
+    "organization.high": {
+      "lover": 30,
+      "business_partner": 30,
+      "family": 30
+    },
+    "organization.low": {
+      "lover": 30,
+      "business_partner": 30,
+      "family": 30
+    },
+    "kindness.high": {
+      "lover": 30,
+      "business_partner": 30,
+      "family": 30
+    },
+    "kindness.low": {
+      "lover": 30,
+      "business_partner": 30,
+      "family": 30
+    },
+    "chill.high": {
+      "lover": 30,
+      "business_partner": 30,
+      "family": 30
+    },
+    "chill.low": {
+      "lover": 30,
+      "business_partner": 30,
+      "family": 30
+    },
+    "balanced": {
+      "lover": 20,
+      "business_partner": 20,
+      "family": 20
+    }
+  },
+  "picks": [
+    {
+      "date": "2026-12-07",
+      "matches": [
+        {
+          "key": "u-1",
+          "relationshipType": "lover",
+          "traits": {
+            "social": 90,
+            "curiosity": 50,
+            "organization": 50,
+            "kindness": 50,
+            "chill": 10
+          }
+        },
+        {
+          "key": "u-2",
+          "relationshipType": "lover",
+          "traits": {
+            "social": 90,
+            "curiosity": 50,
+            "organization": 50,
+            "kindness": 50,
+            "chill": 10
+          }
+        },
+        {
+          "key": "u-3",
+          "relationshipType": "family",
+          "traits": {
+            "social": 50,
+            "curiosity": 50,
+            "organization": 50,
+            "kindness": 50,
+            "chill": 50
+          }
+        },
+        {
+          "key": "u-4",
+          "relationshipType": "business_partner",
+          "traits": {
+            "social": 50,
+            "curiosity": 50,
+            "organization": 75,
+            "kindness": 50,
+            "chill": 50
+          }
+        },
+        {
+          "key": "u-5",
+          "relationshipType": "lover",
+          "traits": null
+        }
+      ],
+      "expected": {
+        "u-1": {
+          "pool": "social.high",
+          "position": 13
+        },
+        "u-2": {
+          "pool": "social.high",
+          "position": 14
+        },
+        "u-3": {
+          "pool": "balanced",
+          "position": 2
+        },
+        "u-4": {
+          "pool": "organization.high",
+          "position": 26
+        },
+        "u-5": null
+      }
+    },
+    {
+      "date": "2026-12-08",
+      "matches": [
+        {
+          "key": "u-1",
+          "relationshipType": "lover",
+          "traits": {
+            "social": 90,
+            "curiosity": 50,
+            "organization": 50,
+            "kindness": 50,
+            "chill": 10
+          }
+        },
+        {
+          "key": "u-2",
+          "relationshipType": "lover",
+          "traits": {
+            "social": 90,
+            "curiosity": 50,
+            "organization": 50,
+            "kindness": 50,
+            "chill": 10
+          }
+        },
+        {
+          "key": "u-3",
+          "relationshipType": "family",
+          "traits": {
+            "social": 50,
+            "curiosity": 50,
+            "organization": 50,
+            "kindness": 50,
+            "chill": 50
+          }
+        },
+        {
+          "key": "u-4",
+          "relationshipType": "business_partner",
+          "traits": {
+            "social": 50,
+            "curiosity": 50,
+            "organization": 75,
+            "kindness": 50,
+            "chill": 50
+          }
+        },
+        {
+          "key": "u-5",
+          "relationshipType": "lover",
+          "traits": null
+        }
+      ],
+      "expected": {
+        "u-1": {
+          "pool": "chill.low",
+          "position": 13
+        },
+        "u-2": {
+          "pool": "chill.low",
+          "position": 14
+        },
+        "u-3": {
+          "pool": "balanced",
+          "position": 3
+        },
+        "u-4": {
+          "pool": "balanced",
+          "position": 6
+        },
+        "u-5": null
+      }
+    },
+    {
+      "date": "2027-01-15",
+      "matches": [
+        {
+          "key": "u-1",
+          "relationshipType": "lover",
+          "traits": {
+            "social": 90,
+            "curiosity": 50,
+            "organization": 50,
+            "kindness": 50,
+            "chill": 10
+          }
+        },
+        {
+          "key": "u-2",
+          "relationshipType": "lover",
+          "traits": {
+            "social": 90,
+            "curiosity": 50,
+            "organization": 50,
+            "kindness": 50,
+            "chill": 10
+          }
+        },
+        {
+          "key": "u-3",
+          "relationshipType": "family",
+          "traits": {
+            "social": 50,
+            "curiosity": 50,
+            "organization": 50,
+            "kindness": 50,
+            "chill": 50
+          }
+        },
+        {
+          "key": "u-4",
+          "relationshipType": "business_partner",
+          "traits": {
+            "social": 50,
+            "curiosity": 50,
+            "organization": 75,
+            "kindness": 50,
+            "chill": 50
+          }
+        },
+        {
+          "key": "u-5",
+          "relationshipType": "lover",
+          "traits": null
+        }
+      ],
+      "expected": {
+        "u-1": {
+          "pool": "chill.low",
+          "position": 2
+        },
+        "u-2": {
+          "pool": "chill.low",
+          "position": 3
+        },
+        "u-3": {
+          "pool": "balanced",
+          "position": 1
+        },
+        "u-4": {
+          "pool": "balanced",
+          "position": 5
+        },
+        "u-5": null
+      }
+    }
+  ]
+}
