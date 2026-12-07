@@ -2,11 +2,11 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { useAuth } from '@/context/AuthContext';
-import { PairMatch, fetchPairMatches, fetchTodayPairTips, fillTipName } from '@/lib/supabase/dailyPairTips';
+import { PairMatch, fetchDailyPairTips, fetchPairMatches } from '@/lib/supabase/dailyPairTips';
 import { onHiddenMatchesChange } from '@/lib/supabase/hiddenMatches';
 import { msUntilNextLocalMidnight, toLocalDateString } from '@/lib/dailyAuraSchedule';
 
-/** A match with today's tip, {name} already filled in (null when there's no tip). */
+/** A match with today's tip, finished text from get_daily_pair_tips (null when there's none). */
 export interface PairTipItem extends PairMatch {
   tip: string | null;
 }
@@ -42,9 +42,9 @@ function getFreshItems(userId: string | null): PairTipItem[] | null {
 }
 
 /**
- * Today's pair tips for the signed-in user's matches. Tips are cached per day
- * (lib/supabase/dailyPairTips.ts); the match list is re-checked on focus,
- * on foreground and at local midnight.
+ * Today's pair tips for the signed-in user's matches (pair tips v2: picked server-side
+ * from the other person's traits + the relationship type). Re-checked on focus (at most
+ * once a minute), on foreground and at local midnight.
  */
 export function useDailyPairTips(isEnabled: boolean = true) {
   const { user } = useAuth();
@@ -67,12 +67,8 @@ export function useDailyPairTips(isEnabled: boolean = true) {
     const requestId = ++requestIdRef.current;
     setState(current => (current.status === 'ready' ? current : { status: 'loading' }));
     try {
-      const matches = await fetchPairMatches(userId);
-      const tips = await fetchTodayPairTips(matches);
-      const items = matches.map(match => {
-        const template = tips.get(match.otherUserId) ?? null;
-        return { ...match, tip: template ? fillTipName(template, match.firstName) : null };
-      });
+      const [matches, tips] = await Promise.all([fetchPairMatches(userId), fetchDailyPairTips()]);
+      const items = matches.map(match => ({ ...match, tip: tips.get(match.otherUserId) ?? null }));
       lastLoaded = { userId, localDate, at: Date.now(), items };
       if (requestId !== requestIdRef.current) return;
       setState({ status: 'ready', items });
