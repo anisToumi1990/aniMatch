@@ -15,6 +15,8 @@ import { Colors, getAuraColor, withAlpha } from '@/constants/Colors';
 import { formatRelationshipType, getMatchLevel } from '@/lib/compatibility';
 import { getStoredAreaScores } from '@/lib/compatibilityV2';
 import { AreaBreakdown } from '@/components/compatibility/AreaBreakdown';
+import { ScoreInfoButton, ScoreWeightingNote } from '@/components/compatibility/ScoreWeightingInfo';
+import { getScoreWeightingNote } from '@/constants/compatibilityCopy';
 import { PersonalInsights } from '@/components/compatibility/PersonalInsights';
 import { getDisplayName, getFirstName } from '@/lib/names';
 import { ShareCardHost, ShareCardRef } from '@/components/share/ShareCardHost';
@@ -65,29 +67,54 @@ interface LayoutPoint {
   y: number;
 }
 
+/** Where the score's ⓘ goes: `slot` in the score row, plus the layouts of the row and its container. */
+interface MatchCardInfoSlot {
+  slot: React.ReactNode;
+  onContainerLayout: (event: LayoutChangeEvent) => void;
+  onRowLayout: (event: LayoutChangeEvent) => void;
+}
+
 interface MatchCardProps {
   onPress: () => void;
   accessibilityLabel: string;
   /** Secondary button (share). Rendered next to the card, not inside it. */
   action: React.ReactNode;
+  /** Optional ⓘ next to the score. Rendered next to the card too, over `infoSlot.slot`. */
+  info?: React.ReactNode;
   /** Renders the card content; put `actionSlot` where the action should appear and pass `onHeaderLayout` to its row. */
-  children: (actionSlot: React.ReactNode, onHeaderLayout: (event: LayoutChangeEvent) => void) => React.ReactNode;
+  children: (
+    actionSlot: React.ReactNode,
+    onHeaderLayout: (event: LayoutChangeEvent) => void,
+    infoSlot: MatchCardInfoSlot
+  ) => React.ReactNode;
+}
+
+function toPoint(event: LayoutChangeEvent): LayoutPoint {
+  return { x: event.nativeEvent.layout.x, y: event.nativeEvent.layout.y };
 }
 
 /**
- * A pressable match card with a share button on top of it. On web a button
- * can't contain another button, so the share button is a sibling of the card,
- * positioned over an empty slot measured inside the card's header row.
+ * A pressable match card with a share button (and the score's ⓘ) on top of it. On web a
+ * button can't contain another button, so they are siblings of the card, positioned over
+ * empty slots measured inside the card.
  */
-function MatchCard({ onPress, accessibilityLabel, action, children }: MatchCardProps) {
+function MatchCard({ onPress, accessibilityLabel, action, info, children }: MatchCardProps) {
   const [header, setHeader] = useState<LayoutPoint | null>(null);
   const [slot, setSlot] = useState<LayoutPoint | null>(null);
+  const [infoContainer, setInfoContainer] = useState<LayoutPoint | null>(null);
+  const [infoRow, setInfoRow] = useState<LayoutPoint | null>(null);
+  const [infoPoint, setInfoPoint] = useState<LayoutPoint | null>(null);
   const actionSlot = (
     <View
       style={styles.shareIconSlot}
       onLayout={event => setSlot({ x: event.nativeEvent.layout.x, y: event.nativeEvent.layout.y })}
     />
   );
+  const infoSlot: MatchCardInfoSlot = {
+    slot: info ? <View style={styles.scoreInfoSlot} onLayout={event => setInfoPoint(toPoint(event))} /> : null,
+    onContainerLayout: event => setInfoContainer(toPoint(event)),
+    onRowLayout: event => setInfoRow(toPoint(event)),
+  };
   return (
     <View style={styles.resultCardWrapper}>
       <Pressable
@@ -96,10 +123,20 @@ function MatchCard({ onPress, accessibilityLabel, action, children }: MatchCardP
         accessibilityLabel={accessibilityLabel}
         style={({ pressed }) => [styles.resultCard, pressed && { opacity: 0.85 }]}
       >
-        {children(actionSlot, event => setHeader({ x: event.nativeEvent.layout.x, y: event.nativeEvent.layout.y }))}
+        {children(actionSlot, event => setHeader({ x: event.nativeEvent.layout.x, y: event.nativeEvent.layout.y }), infoSlot)}
       </Pressable>
       {header && slot ? (
         <View style={[styles.shareIconOverlay, { left: header.x + slot.x, top: header.y + slot.y }]}>{action}</View>
+      ) : null}
+      {info && infoContainer && infoRow && infoPoint ? (
+        <View
+          style={[
+            styles.shareIconOverlay,
+            { left: infoContainer.x + infoRow.x + infoPoint.x, top: infoContainer.y + infoRow.y + infoPoint.y },
+          ]}
+        >
+          {info}
+        </View>
       ) : null}
     </View>
   );
@@ -123,6 +160,8 @@ export default function CompatibilityScreen() {
   const [hiddenIds, setHiddenIds] = useState<Set<number>>(() => new Set());
   const [isShowingHidden, setIsShowingHidden] = useState(false);
   const [hideTarget, setHideTarget] = useState<CompatibilityResult | null>(null);
+  // Which result's score ⓘ is open (card or detail): one at a time.
+  const [openScoreInfoId, setOpenScoreInfoId] = useState<string | null>(null);
   const [isHiding, setIsHiding] = useState(false);
   const [unhidingId, setUnhidingId] = useState<string | null>(null);
   // Opened from a link (e.g. a notification) to a match the user has hidden.
@@ -528,14 +567,17 @@ export default function CompatibilityScreen() {
     const level = getMatchLevel(score);
     const otherName = getOtherUserName(item);
     const areaScores = getStoredAreaScores(item);
+    const hasScoreInfo = getScoreWeightingNote(item.relationship_type) !== null;
+    const isScoreInfoOpen = hasScoreInfo && openScoreInfoId === item.id;
 
     return (
       <MatchCard
         onPress={() => handleResultPress(item)}
         accessibilityLabel={`View details for match with ${otherName}`}
         action={renderCardActions(item)}
+        info={hasScoreInfo ? renderScoreInfoButton(item.id) : undefined}
       >
-        {(actionSlot, onHeaderLayout) => (
+        {(actionSlot, onHeaderLayout, infoSlot) => (
         <>
         <View style={styles.resultCardHeader} onLayout={onHeaderLayout}>
           <View style={styles.avatarPair}>
@@ -566,11 +608,15 @@ export default function CompatibilityScreen() {
           {actionSlot}
           <Ionicons name="chevron-forward" size={18} color={Colors.textMuted} />
         </View>
-        <View style={styles.scoreContainer}>
-          <View style={styles.scoreRow}>
-            <ThemedText style={[styles.scoreValue, { color: level.color }]}>{score}%</ThemedText>
+        <View style={styles.scoreContainer} onLayout={infoSlot.onContainerLayout}>
+          <View style={styles.scoreRow} onLayout={infoSlot.onRowLayout}>
+            <View style={styles.scoreValueRow}>
+              <ThemedText style={[styles.scoreValue, { color: level.color }]}>{score}%</ThemedText>
+              {infoSlot.slot}
+            </View>
             <ThemedText style={[styles.scoreLevel, { color: level.color }]}>{level.label}</ThemedText>
           </View>
+          {isScoreInfoOpen ? <ScoreWeightingNote relationshipType={item.relationship_type} /> : null}
           <View style={styles.scoreTrack}>
             <View
               style={[
@@ -587,6 +633,15 @@ export default function CompatibilityScreen() {
     );
   };
 
+
+  function renderScoreInfoButton(resultId: string) {
+    return (
+      <ScoreInfoButton
+        isOpen={openScoreInfoId === resultId}
+        onToggle={() => setOpenScoreInfoId(current => (current === resultId ? null : resultId))}
+      />
+    );
+  }
 
   function renderShowAgainButton(result: CompatibilityResult, openAfter = false) {
     const isUnhidingThis = unhidingId === result.id;
@@ -683,6 +738,8 @@ export default function CompatibilityScreen() {
     }
     const score = Math.round(result.compatibility_score);
     const level = getMatchLevel(score);
+    const hasScoreInfo = getScoreWeightingNote(result.relationship_type) !== null;
+    const areaScores = getStoredAreaScores(result);
     const isCurrentUserA = user?.id === result.user_a_id;
     // auraA belongs to user_a, auraB to user_b.
     const leftAura = isCurrentUserA ? auraB : auraA; // connected user
@@ -716,12 +773,18 @@ export default function CompatibilityScreen() {
               </View>
             </View>
             <View style={styles.detailSummary}>
-              <ThemedText style={[styles.detailScoreValue, { color: level.color }]}>
-                {score}%
-              </ThemedText>
+              <View style={styles.scoreValueRow}>
+                <ThemedText style={[styles.detailScoreValue, { color: level.color }]}>
+                  {score}%
+                </ThemedText>
+                {hasScoreInfo ? renderScoreInfoButton(result.id) : null}
+              </View>
               <ThemedText style={[styles.detailScoreLevel, { color: level.color }]}>
                 {level.label}
               </ThemedText>
+              {hasScoreInfo && openScoreInfoId === result.id ? (
+                <ScoreWeightingNote relationshipType={result.relationship_type} isCentered />
+              ) : null}
               <ThemedText type="secondary" style={styles.detailUserName}>
                 Match with {getOtherUserName(result)}
               </ThemedText>
@@ -729,6 +792,11 @@ export default function CompatibilityScreen() {
                 {formatRelationshipType(result.relationship_type)}
               </ThemedText>
             </View>
+            {areaScores ? (
+              <View style={styles.detailAreas}>
+                <AreaBreakdown areas={areaScores} showTypicalCaptions />
+              </View>
+            ) : null}
             <PersonalInsights key={result.id} resultId={result.id} />
             <CoachingSection
               key={`coaching-${result.id}`}
@@ -999,6 +1067,15 @@ const styles = StyleSheet.create({
     lineHeight: 38,
     fontWeight: '500',
   },
+  scoreValueRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  scoreInfoSlot: {
+    width: 20,
+    height: 20,
+  },
   scoreLevel: {
     fontSize: 14,
     fontWeight: '500',
@@ -1174,6 +1251,13 @@ const styles = StyleSheet.create({
   detailSummary: {
     alignSelf: 'stretch',
     alignItems: 'center',
+    paddingBottom: 24,
+    marginBottom: 24,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.border,
+  },
+  detailAreas: {
+    alignSelf: 'stretch',
     paddingBottom: 24,
     marginBottom: 24,
     borderBottomWidth: 1,

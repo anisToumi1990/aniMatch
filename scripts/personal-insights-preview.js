@@ -259,7 +259,7 @@ function planInsights(lib, { me, them, areas }) {
   }
   let challenges = challengeTraits.map(trait => ({ kind: 'trait', trait, combo: combo[trait] }));
   if (!challenges.length) {
-    if (areas) challenges = [{ kind: 'area', area: rank(AREAS, area => tenths(areas[area]), 'asc')[0].key }];
+    if (areas) challenges = [{ kind: 'area', area: rank(AREAS, area => areaRankKey(area, areas[area]), 'asc')[0].key }];
     else challenges = [{ kind: 'generic' }];
   }
 
@@ -399,8 +399,9 @@ function isSymmetric(lib, a, b, areas) {
 }
 
 // ---------------------------------------------------------------------------
-// Area scores for the profile-only examples (same formula as lib/compatibilityV2.ts,
-// checked against its fixture below so the copy can't drift silently).
+// Area scores for the profile-only examples (same formula as lib/compatibilityV2.ts: raw
+// area scores, no stretching; checked against its fixture below so the copy can't drift silently).
+// Weakest area = furthest below its typical score (areaRankKey in lib/compatibilityV2.ts).
 // ---------------------------------------------------------------------------
 
 const AREA_TERMS = {
@@ -409,12 +410,11 @@ const AREA_TERMS = {
   conflict: [['both', 'chill', 0.4], ['both', 'kindness', 0.35], ['sim', 'organization', 0.25]],
   values: [['both', 'organization', 0.35], ['sim', 'organization', 0.2], ['sim', 'curiosity', 0.25], ['sim', 'kindness', 0.2]],
 };
-const AREA_CALIBRATION = {
-  communication: { center: 65, stretch: 1.88 },
-  energy: { center: 78, stretch: 1.77 },
-  conflict: { center: 54, stretch: 2.08 },
-  values: { center: 66, stretch: 2.08 },
-};
+const AREA_TYPICAL = { communication: 65, energy: 78, conflict: 54, values: 66 };
+
+function areaRankKey(area, score) {
+  return tenths(score) - AREA_TYPICAL[area] * 10;
+}
 
 function areaScores(a, b) {
   const result = {};
@@ -425,8 +425,7 @@ function areaScores(a, b) {
       const y = b[trait];
       raw += weight * (kind === 'sim' ? 100 - Math.abs(x - y) : 0.5 * ((x + y) / 2) + 0.5 * Math.min(x, y));
     }
-    const { center, stretch } = AREA_CALIBRATION[area];
-    result[area] = Math.round(Math.min(100, Math.max(0, 62 + (raw - center) * stretch)));
+    result[area] = Math.round(Number(Math.min(100, Math.max(0, raw)).toPrecision(15)));
   }
   return result;
 }

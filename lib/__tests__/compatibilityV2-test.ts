@@ -2,15 +2,21 @@ import fixture from './fixtures/compatibilityV2-fixture.json';
 import {
   AreaScores,
   COMPATIBILITY_AREAS,
+  DEFAULT_COMPATIBILITY_V2_SETTINGS,
   RELATIONSHIP_TYPES,
   computeCompatibilityV2,
+  areaRankKey,
   getAreaLevel,
   getClickAndClash,
   getStoredAreaScores,
+  getWeakestArea,
   isRelationshipType,
+  rawAreaScore,
+  roundScore,
 } from '../compatibilityV2';
 import type { TraitScores } from '../quizV2Scoring';
-import { AREA_COPY, AREA_LABELS } from '../../constants/compatibilityCopy';
+import { AREA_COPY, AREA_LABELS, getScoreWeightingNote, getTopWeightedAreas } from '../../constants/compatibilityCopy';
+import { getMatchLevel } from '../compatibility';
 
 interface FixtureCase {
   name: string;
@@ -58,7 +64,37 @@ describe('computeCompatibilityV2 behaviour', () => {
     }
   });
 
-  it('keeps every score between 0 and 100, and the overall strictly inside', () => {
+  it('uses the raw area scores and their weighted average, with no stretching', () => {
+    for (const type of RELATIONSHIP_TYPES) {
+      const result = computeCompatibilityV2(a, b, type);
+      let average = 0;
+      for (const area of COMPATIBILITY_AREAS) {
+        expect(result.areas[area]).toBeCloseTo(rawAreaScore(area, a, b), 10);
+        average += DEFAULT_COMPATIBILITY_V2_SETTINGS[type].weights[area] * result.areas[area];
+      }
+      expect(result.overall).toBeCloseTo(average, 10);
+    }
+  });
+
+  it('gives identical kind, calm, organized people 100', () => {
+    const best = traits(50, 50, 100, 100, 100);
+    for (const type of RELATIONSHIP_TYPES) expect(computeCompatibilityV2(best, best, type).rounded.overall).toBe(100);
+  });
+
+  it('has weights that sum to 1 for every relationship type', () => {
+    for (const type of RELATIONSHIP_TYPES) {
+      const sum = COMPATIBILITY_AREAS.reduce((total, area) => total + DEFAULT_COMPATIBILITY_V2_SETTINGS[type].weights[area], 0);
+      expect(sum).toBeCloseTo(1, 10);
+    }
+  });
+
+  it('rounds like round(x::numeric) in SQL (15 significant digits)', () => {
+    expect(roundScore(66.49999999999999)).toBe(67);
+    expect(roundScore(66.4999)).toBe(66);
+    expect(roundScore(66.5)).toBe(67);
+  });
+
+  it('keeps every score between 0 and 100', () => {
     const extremes = [traits(0, 0, 0, 0, 0), traits(100, 100, 100, 100, 100), traits(0, 100, 0, 100, 0)];
     for (const x of extremes) {
       for (const y of extremes) {
@@ -67,8 +103,8 @@ describe('computeCompatibilityV2 behaviour', () => {
           expect(result.areas[area]).toBeGreaterThanOrEqual(0);
           expect(result.areas[area]).toBeLessThanOrEqual(100);
         }
-        expect(result.overall).toBeGreaterThan(0);
-        expect(result.overall).toBeLessThan(100);
+        expect(result.overall).toBeGreaterThanOrEqual(0);
+        expect(result.overall).toBeLessThanOrEqual(100);
       }
     }
   });
@@ -94,24 +130,42 @@ describe('computeCompatibilityV2 behaviour', () => {
 });
 
 describe('levels and click / clash', () => {
-  it('maps scores to levels at 70 and 45', () => {
-    expect(getAreaLevel(70)).toBe('high');
-    expect(getAreaLevel(69)).toBe('medium');
-    expect(getAreaLevel(45)).toBe('medium');
-    expect(getAreaLevel(44)).toBe('low');
+  it('maps scores to levels relative to each area\'s typical score (+-7)', () => {
+    expect(getAreaLevel('energy', 85)).toBe('high');
+    expect(getAreaLevel('energy', 84)).toBe('medium');
+    expect(getAreaLevel('energy', 71)).toBe('medium');
+    expect(getAreaLevel('energy', 70)).toBe('low');
+    expect(getAreaLevel('conflict', 61)).toBe('high');
+    expect(getAreaLevel('conflict', 60)).toBe('medium');
+    expect(getAreaLevel('conflict', 47)).toBe('medium');
+    expect(getAreaLevel('conflict', 46)).toBe('low');
+    expect(getAreaLevel('communication', 72)).toBe('high');
+    expect(getAreaLevel('values', 58)).toBe('low');
   });
 
-  it('picks the highest area to click and the lowest to clash', () => {
-    const result = getClickAndClash({ communication: 60, energy: 88, conflict: 30, values: 55 });
-    expect(result.click).toEqual({ area: 'energy', score: 88, level: 'high' });
-    expect(result.clash).toEqual({ area: 'conflict', score: 30, level: 'low' });
+  it('ranks areas by how far they are from their typical score', () => {
+    expect(areaRankKey('conflict', 54)).toBe(0);
+    expect(areaRankKey('energy', 70)).toBe(-80);
+    expect(areaRankKey('values', 66.4)).toBe(4);
+  });
+
+  it('picks the area furthest above its typical score to click and the one furthest below to clash', () => {
+    // Energy has the highest number but is below typical; conflict is lower but well above typical.
+    const result = getClickAndClash({ communication: 64, energy: 72, conflict: 62, values: 66 });
+    expect(result.click).toEqual({ area: 'conflict', score: 62, level: 'high' });
+    expect(result.clash).toEqual({ area: 'energy', score: 72, level: 'medium' });
+    expect(getWeakestArea({ communication: 64, energy: 72, conflict: 62, values: 66 })).toBe('energy');
   });
 
   it('has no clash when every area is high, and breaks ties in area order', () => {
-    const result = getClickAndClash({ communication: 80, energy: 80, conflict: 75, values: 90 });
-    expect(result.click.area).toBe('values');
+    const allHigh = { communication: 80, energy: 90, conflict: 70, values: 80 };
+    const result = getClickAndClash(allHigh);
+    expect(result.click.area).toBe('conflict');
     expect(result.clash).toBeNull();
-    expect(getClickAndClash({ communication: 50, energy: 50, conflict: 50, values: 50 }).click.area).toBe('communication');
+    const typical = { communication: 65, energy: 78, conflict: 54, values: 66 };
+    expect(getClickAndClash(typical).click.area).toBe('communication');
+    expect(getClickAndClash(typical).clash?.area).toBe('communication');
+    expect(getWeakestArea(typical)).toBe('communication');
   });
 
   it('reads area scores only from v2 rows', () => {
@@ -139,5 +193,35 @@ describe('copy', () => {
         expect(text.length).toBeLessThanOrEqual(110);
       }
     }
+  });
+});
+
+describe('overall labels', () => {
+  it('uses Strong >= 70, Good >= 55, Needs effort below', () => {
+    expect(getMatchLevel(70).label).toBe('Strong match');
+    expect(getMatchLevel(69).label).toBe('Good match');
+    expect(getMatchLevel(55).label).toBe('Good match');
+    expect(getMatchLevel(54).label).toBe('Needs effort');
+  });
+});
+
+describe('score weighting note', () => {
+  it('names the 2 biggest weights per relationship type', () => {
+    expect(getTopWeightedAreas('lover')).toEqual(['communication', 'energy']);
+    expect(getTopWeightedAreas('business_partner')).toEqual(['values', 'communication']);
+    expect(getTopWeightedAreas('family')).toEqual(['conflict', 'values']);
+  });
+
+  it('reads as one sentence, and is null for an unknown type', () => {
+    expect(getScoreWeightingNote('lover')).toBe(
+      'Weighted for your relationship type: for lovers, communication and energy count most.'
+    );
+    expect(getScoreWeightingNote('business_partner')).toBe(
+      'Weighted for your relationship type: for business partners, shared values and communication count most.'
+    );
+    expect(getScoreWeightingNote('family')).toBe(
+      'Weighted for your relationship type: for family, handling conflict and shared values count most.'
+    );
+    expect(getScoreWeightingNote('friend')).toBeNull();
   });
 });

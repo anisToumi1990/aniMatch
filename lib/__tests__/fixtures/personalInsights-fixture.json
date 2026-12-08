@@ -21,10 +21,10 @@
         "chill": 48
       },
       "areas": {
-        "communication": 58,
-        "energy": 49,
-        "conflict": 75,
-        "values": 72
+        "communication": 63,
+        "energy": 71,
+        "conflict": 60,
+        "values": 71
       },
       "picks": {
         "them": [
@@ -99,10 +99,10 @@
         "chill": 48
       },
       "areas": {
-        "communication": 58,
-        "energy": 49,
-        "conflict": 75,
-        "values": 72
+        "communication": 63,
+        "energy": 71,
+        "conflict": 60,
+        "values": 71
       },
       "picks": {
         "them": [
@@ -177,10 +177,10 @@
         "chill": 48
       },
       "areas": {
-        "communication": 58,
-        "energy": 49,
-        "conflict": 75,
-        "values": 72
+        "communication": 63,
+        "energy": 71,
+        "conflict": 60,
+        "values": 71
       },
       "picks": {
         "them": [
@@ -255,10 +255,10 @@
         "chill": 34
       },
       "areas": {
-        "communication": 60,
-        "energy": 73,
-        "conflict": 58,
-        "values": 76
+        "communication": 64,
+        "energy": 84,
+        "conflict": 52,
+        "values": 73
       },
       "picks": {
         "them": [
@@ -335,10 +335,10 @@
         "chill": 34
       },
       "areas": {
-        "communication": 60,
-        "energy": 73,
-        "conflict": 58,
-        "values": 76
+        "communication": 64,
+        "energy": 84,
+        "conflict": 52,
+        "values": 73
       },
       "picks": {
         "them": [
@@ -415,10 +415,10 @@
         "chill": 34
       },
       "areas": {
-        "communication": 60,
-        "energy": 73,
-        "conflict": 58,
-        "values": 76
+        "communication": 64,
+        "energy": 84,
+        "conflict": 52,
+        "values": 73
       },
       "picks": {
         "them": [
@@ -495,10 +495,10 @@
         "chill": 58
       },
       "areas": {
-        "communication": 57,
-        "energy": 59,
-        "conflict": 87,
-        "values": 100
+        "communication": 62,
+        "energy": 76,
+        "conflict": 66,
+        "values": 85
       },
       "picks": {
         "them": [
@@ -571,10 +571,10 @@
         "chill": 58
       },
       "areas": {
-        "communication": 57,
-        "energy": 59,
-        "conflict": 87,
-        "values": 100
+        "communication": 62,
+        "energy": 76,
+        "conflict": 66,
+        "values": 85
       },
       "picks": {
         "them": [
@@ -647,10 +647,10 @@
         "chill": 58
       },
       "areas": {
-        "communication": 57,
-        "energy": 59,
-        "conflict": 87,
-        "values": 100
+        "communication": 62,
+        "energy": 76,
+        "conflict": 66,
+        "values": 85
       },
       "picks": {
         "them": [
@@ -723,10 +723,10 @@
         "chill": 52
       },
       "areas": {
-        "communication": 74,
-        "energy": 88,
-        "conflict": 72,
-        "values": 68
+        "communication": 71,
+        "energy": 93,
+        "conflict": 59,
+        "values": 69
       },
       "picks": {
         "them": [
@@ -799,10 +799,10 @@
         "chill": 52
       },
       "areas": {
-        "communication": 74,
-        "energy": 88,
-        "conflict": 72,
-        "values": 68
+        "communication": 71,
+        "energy": 93,
+        "conflict": 59,
+        "values": 69
       },
       "picks": {
         "them": [
@@ -875,10 +875,10 @@
         "chill": 52
       },
       "areas": {
-        "communication": 74,
-        "energy": 88,
-        "conflict": 72,
-        "values": 68
+        "communication": 71,
+        "energy": 93,
+        "conflict": 59,
+        "values": 69
       },
       "picks": {
         "them": [
@@ -952,9 +952,9 @@
       },
       "areas": {
         "communication": 68,
-        "energy": 51,
-        "conflict": 63,
-        "values": 52
+        "energy": 72,
+        "conflict": 54,
+        "values": 61
       },
       "picks": {
         "them": [
@@ -1032,9 +1032,9 @@
       },
       "areas": {
         "communication": 68,
-        "energy": 51,
-        "conflict": 63,
-        "values": 52
+        "energy": 72,
+        "conflict": 54,
+        "values": 61
       },
       "picks": {
         "them": [
@@ -1112,9 +1112,9 @@
       },
       "areas": {
         "communication": 68,
-        "energy": 51,
-        "conflict": 63,
-        "values": 52
+        "energy": 72,
+        "conflict": 54,
+        "values": 61
       },
       "picks": {
         "them": [
@@ -1191,10 +1191,10 @@
         "chill": 68
       },
       "areas": {
-        "communication": 77,
-        "energy": 97,
-        "conflict": 76,
-        "values": 86
+        "communication": 73,
+        "energy": 98,
+        "conflict": 61,
+        "values": 78
       },
       "picks": {
         "them": [
@@ -1269,10 +1269,10 @@
         "chill": 68
       },
       "areas": {
-        "communication": 77,
-        "energy": 97,
-        "conflict": 76,
-        "values": 86
+        "communication": 73,
+        "energy": 98,
+        "conflict": 61,
+        "values": 78
       },
       "picks": {
         "them": [
@@ -1347,10 +1347,10 @@
         "chill": 68
       },
       "areas": {
-        "communication": 77,
-        "energy": 97,
-        "conflict": 76,
-        "values": 86
+        "communication": 73,
+        "energy": 98,
+        "conflict": 61,
+        "values": 78
       },
       "picks": {
         "them": [
@@ -1425,10 +1425,10 @@
         "chill": 34
       },
       "areas": {
-        "communication": 50,
-        "energy": 50,
-        "conflict": 51,
-        "values": 44
+        "communication": 59,
+        "energy": 71,
+        "conflict": 49,
+        "values": 57
       },
       "picks": {
         "them": [
@@ -1503,10 +1503,10 @@
         "chill": 34
       },
       "areas": {
-        "communication": 50,
-        "energy": 50,
-        "conflict": 51,
-        "values": 44
+        "communication": 59,
+        "energy": 71,
+        "conflict": 49,
+        "values": 57
       },
       "picks": {
         "them": [
@@ -1581,10 +1581,10 @@
         "chill": 34
       },
       "areas": {
-        "communication": 50,
-        "energy": 50,
-        "conflict": 51,
-        "values": 44
+        "communication": 59,
+        "energy": 71,
+        "conflict": 49,
+        "values": 57
       },
       "picks": {
         "them": [
@@ -1659,10 +1659,10 @@
         "chill": 70
       },
       "areas": {
-        "communication": 61,
-        "energy": 69,
-        "conflict": 66,
-        "values": 87
+        "communication": 65,
+        "energy": 82,
+        "conflict": 56,
+        "values": 78
       },
       "picks": {
         "them": [
@@ -1735,10 +1735,10 @@
         "chill": 70
       },
       "areas": {
-        "communication": 61,
-        "energy": 69,
-        "conflict": 66,
-        "values": 87
+        "communication": 65,
+        "energy": 82,
+        "conflict": 56,
+        "values": 78
       },
       "picks": {
         "them": [
@@ -1811,10 +1811,10 @@
         "chill": 70
       },
       "areas": {
-        "communication": 61,
-        "energy": 69,
-        "conflict": 66,
-        "values": 87
+        "communication": 65,
+        "energy": 82,
+        "conflict": 56,
+        "values": 78
       },
       "picks": {
         "them": [
@@ -1887,10 +1887,10 @@
         "chill": 50
       },
       "areas": {
-        "communication": 78,
-        "energy": 63,
-        "conflict": 82,
-        "values": 60
+        "communication": 73,
+        "energy": 78,
+        "conflict": 64,
+        "values": 65
       },
       "picks": {
         "them": [
@@ -1963,10 +1963,10 @@
         "chill": 50
       },
       "areas": {
-        "communication": 78,
-        "energy": 63,
-        "conflict": 82,
-        "values": 60
+        "communication": 73,
+        "energy": 78,
+        "conflict": 64,
+        "values": 65
       },
       "picks": {
         "them": [
@@ -2039,10 +2039,10 @@
         "chill": 50
       },
       "areas": {
-        "communication": 78,
-        "energy": 63,
-        "conflict": 82,
-        "values": 60
+        "communication": 73,
+        "energy": 78,
+        "conflict": 64,
+        "values": 65
       },
       "picks": {
         "them": [
@@ -2115,10 +2115,10 @@
         "chill": 70
       },
       "areas": {
-        "communication": 81,
-        "energy": 76,
-        "conflict": 89,
-        "values": 57
+        "communication": 75,
+        "energy": 86,
+        "conflict": 67,
+        "values": 64
       },
       "picks": {
         "them": [
@@ -2191,10 +2191,10 @@
         "chill": 70
       },
       "areas": {
-        "communication": 81,
-        "energy": 76,
-        "conflict": 89,
-        "values": 57
+        "communication": 75,
+        "energy": 86,
+        "conflict": 67,
+        "values": 64
       },
       "picks": {
         "them": [
@@ -2267,10 +2267,10 @@
         "chill": 70
       },
       "areas": {
-        "communication": 81,
-        "energy": 76,
-        "conflict": 89,
-        "values": 57
+        "communication": 75,
+        "energy": 86,
+        "conflict": 67,
+        "values": 64
       },
       "picks": {
         "them": [
@@ -2343,10 +2343,10 @@
         "chill": 64
       },
       "areas": {
-        "communication": 48,
-        "energy": 53,
-        "conflict": 68,
-        "values": 68
+        "communication": 58,
+        "energy": 73,
+        "conflict": 57,
+        "values": 69
       },
       "picks": {
         "them": [
@@ -2419,10 +2419,10 @@
         "chill": 64
       },
       "areas": {
-        "communication": 48,
-        "energy": 53,
-        "conflict": 68,
-        "values": 68
+        "communication": 58,
+        "energy": 73,
+        "conflict": 57,
+        "values": 69
       },
       "picks": {
         "them": [
@@ -2495,10 +2495,10 @@
         "chill": 64
       },
       "areas": {
-        "communication": 48,
-        "energy": 53,
-        "conflict": 68,
-        "values": 68
+        "communication": 58,
+        "energy": 73,
+        "conflict": 57,
+        "values": 69
       },
       "picks": {
         "them": [
@@ -2571,10 +2571,10 @@
         "chill": 46
       },
       "areas": {
-        "communication": 36,
-        "energy": 46,
-        "conflict": 42,
-        "values": 65
+        "communication": 51,
+        "energy": 69,
+        "conflict": 45,
+        "values": 67
       },
       "picks": {
         "them": [
@@ -2649,10 +2649,10 @@
         "chill": 46
       },
       "areas": {
-        "communication": 36,
-        "energy": 46,
-        "conflict": 42,
-        "values": 65
+        "communication": 51,
+        "energy": 69,
+        "conflict": 45,
+        "values": 67
       },
       "picks": {
         "them": [
@@ -2727,10 +2727,10 @@
         "chill": 46
       },
       "areas": {
-        "communication": 36,
-        "energy": 46,
-        "conflict": 42,
-        "values": 65
+        "communication": 51,
+        "energy": 69,
+        "conflict": 45,
+        "values": 67
       },
       "picks": {
         "them": [
@@ -2805,10 +2805,10 @@
         "chill": 46
       },
       "areas": {
-        "communication": 53,
-        "energy": 66,
-        "conflict": 62,
-        "values": 94
+        "communication": 60,
+        "energy": 80,
+        "conflict": 54,
+        "values": 81
       },
       "picks": {
         "them": [
@@ -2881,10 +2881,10 @@
         "chill": 46
       },
       "areas": {
-        "communication": 53,
-        "energy": 66,
-        "conflict": 62,
-        "values": 94
+        "communication": 60,
+        "energy": 80,
+        "conflict": 54,
+        "values": 81
       },
       "picks": {
         "them": [
@@ -2957,10 +2957,10 @@
         "chill": 46
       },
       "areas": {
-        "communication": 53,
-        "energy": 66,
-        "conflict": 62,
-        "values": 94
+        "communication": 60,
+        "energy": 80,
+        "conflict": 54,
+        "values": 81
       },
       "picks": {
         "them": [
@@ -3033,10 +3033,10 @@
         "chill": 38
       },
       "areas": {
-        "communication": 51,
-        "energy": 52,
-        "conflict": 67,
-        "values": 51
+        "communication": 59,
+        "energy": 72,
+        "conflict": 56,
+        "values": 61
       },
       "picks": {
         "them": [
@@ -3109,10 +3109,10 @@
         "chill": 38
       },
       "areas": {
-        "communication": 51,
-        "energy": 52,
-        "conflict": 67,
-        "values": 51
+        "communication": 59,
+        "energy": 72,
+        "conflict": 56,
+        "values": 61
       },
       "picks": {
         "them": [
@@ -3185,10 +3185,10 @@
         "chill": 38
       },
       "areas": {
-        "communication": 51,
-        "energy": 52,
-        "conflict": 67,
-        "values": 51
+        "communication": 59,
+        "energy": 72,
+        "conflict": 56,
+        "values": 61
       },
       "picks": {
         "them": [
@@ -3261,10 +3261,10 @@
         "chill": 72
       },
       "areas": {
-        "communication": 84,
-        "energy": 74,
-        "conflict": 77,
-        "values": 76
+        "communication": 77,
+        "energy": 85,
+        "conflict": 61,
+        "values": 73
       },
       "picks": {
         "them": [
@@ -3337,10 +3337,10 @@
         "chill": 72
       },
       "areas": {
-        "communication": 84,
-        "energy": 74,
-        "conflict": 77,
-        "values": 76
+        "communication": 77,
+        "energy": 85,
+        "conflict": 61,
+        "values": 73
       },
       "picks": {
         "them": [
@@ -3413,10 +3413,10 @@
         "chill": 72
       },
       "areas": {
-        "communication": 84,
-        "energy": 74,
-        "conflict": 77,
-        "values": 76
+        "communication": 77,
+        "energy": 85,
+        "conflict": 61,
+        "values": 73
       },
       "picks": {
         "them": [
@@ -3489,10 +3489,10 @@
         "chill": 50
       },
       "areas": {
-        "communication": 76,
-        "energy": 60,
-        "conflict": 66,
-        "values": 51
+        "communication": 73,
+        "energy": 77,
+        "conflict": 56,
+        "values": 61
       },
       "picks": {
         "them": [
@@ -3565,10 +3565,10 @@
         "chill": 34
       },
       "areas": {
-        "communication": 76,
-        "energy": 60,
-        "conflict": 66,
-        "values": 51
+        "communication": 73,
+        "energy": 77,
+        "conflict": 56,
+        "values": 61
       },
       "picks": {
         "them": [
@@ -3641,10 +3641,10 @@
         "chill": 32
       },
       "areas": {
-        "communication": 70,
-        "energy": 68,
-        "conflict": 48,
-        "values": 53
+        "communication": 69,
+        "energy": 82,
+        "conflict": 47,
+        "values": 62
       },
       "picks": {
         "them": [
@@ -3719,10 +3719,10 @@
         "chill": 58
       },
       "areas": {
-        "communication": 70,
-        "energy": 68,
-        "conflict": 48,
-        "values": 53
+        "communication": 69,
+        "energy": 82,
+        "conflict": 47,
+        "values": 62
       },
       "picks": {
         "them": [
@@ -3797,10 +3797,10 @@
         "chill": 32
       },
       "areas": {
-        "communication": 45,
-        "energy": 27,
-        "conflict": 56,
-        "values": 54
+        "communication": 56,
+        "energy": 58,
+        "conflict": 51,
+        "values": 62
       },
       "picks": {
         "them": [
@@ -3875,10 +3875,10 @@
         "chill": 70
       },
       "areas": {
-        "communication": 45,
-        "energy": 27,
-        "conflict": 56,
-        "values": 54
+        "communication": 56,
+        "energy": 58,
+        "conflict": 51,
+        "values": 62
       },
       "picks": {
         "them": [
@@ -3953,10 +3953,10 @@
         "chill": 70
       },
       "areas": {
-        "communication": 64,
-        "energy": 66,
-        "conflict": 68,
-        "values": 45
+        "communication": 66,
+        "energy": 80,
+        "conflict": 57,
+        "values": 58
       },
       "picks": {
         "them": [
@@ -4031,10 +4031,10 @@
         "chill": 52
       },
       "areas": {
-        "communication": 64,
-        "energy": 66,
-        "conflict": 68,
-        "values": 45
+        "communication": 66,
+        "energy": 80,
+        "conflict": 57,
+        "values": 58
       },
       "picks": {
         "them": [
@@ -4109,10 +4109,10 @@
         "chill": 70
       },
       "areas": {
-        "communication": 60,
-        "energy": 74,
-        "conflict": 24,
-        "values": 48
+        "communication": 64,
+        "energy": 85,
+        "conflict": 36,
+        "values": 59
       },
       "picks": {
         "them": [
@@ -4185,10 +4185,10 @@
         "chill": 72.7
       },
       "areas": {
-        "communication": 80,
-        "energy": 78,
-        "conflict": 87,
-        "values": 47
+        "communication": 74,
+        "energy": 87,
+        "conflict": 66,
+        "values": 59
       },
       "picks": {
         "them": [
@@ -4263,10 +4263,10 @@
         "chill": 47
       },
       "areas": {
-        "communication": 77,
-        "energy": 76,
-        "conflict": 50,
-        "values": 49
+        "communication": 73,
+        "energy": 86,
+        "conflict": 48,
+        "values": 60
       },
       "picks": {
         "them": [
@@ -4339,10 +4339,10 @@
         "chill": 93.3
       },
       "areas": {
-        "communication": 70,
-        "energy": 56,
-        "conflict": 100,
-        "values": 59
+        "communication": 69,
+        "energy": 74,
+        "conflict": 73,
+        "values": 64
       },
       "picks": {
         "them": [
@@ -4488,10 +4488,10 @@
         "chill": 41.5
       },
       "areas": {
-        "communication": 52,
-        "energy": 66,
-        "conflict": 28,
-        "values": 82
+        "communication": 60,
+        "energy": 80,
+        "conflict": 38,
+        "values": 76
       },
       "picks": {
         "them": [
@@ -4564,10 +4564,10 @@
         "chill": 74.6
       },
       "areas": {
-        "communication": 49,
-        "energy": 23,
-        "conflict": 56,
-        "values": 20
+        "communication": 58,
+        "energy": 56,
+        "conflict": 51,
+        "values": 46
       },
       "picks": {
         "them": [
@@ -4644,10 +4644,10 @@
         "chill": 59.1
       },
       "areas": {
-        "communication": 71,
-        "energy": 68,
-        "conflict": 44,
-        "values": 39
+        "communication": 70,
+        "energy": 81,
+        "conflict": 45,
+        "values": 55
       },
       "picks": {
         "them": [
@@ -4722,10 +4722,10 @@
         "chill": 89.8
       },
       "areas": {
-        "communication": 54,
-        "energy": 64,
-        "conflict": 45,
-        "values": 37
+        "communication": 61,
+        "energy": 79,
+        "conflict": 46,
+        "values": 54
       },
       "picks": {
         "them": [
@@ -4871,10 +4871,10 @@
         "chill": 44.8
       },
       "areas": {
-        "communication": 39,
-        "energy": 49,
+        "communication": 53,
+        "energy": 71,
         "conflict": 46,
-        "values": 33
+        "values": 52
       },
       "picks": {
         "them": [
@@ -4949,10 +4949,10 @@
         "chill": 92.3
       },
       "areas": {
-        "communication": 59,
-        "energy": 77,
-        "conflict": 57,
-        "values": 39
+        "communication": 63,
+        "energy": 87,
+        "conflict": 52,
+        "values": 55
       },
       "picks": {
         "them": [
@@ -5025,10 +5025,10 @@
         "chill": 68.4
       },
       "areas": {
-        "communication": 42,
-        "energy": 44,
-        "conflict": 79,
-        "values": 68
+        "communication": 54,
+        "energy": 68,
+        "conflict": 62,
+        "values": 69
       },
       "picks": {
         "them": [
@@ -5103,9 +5103,9 @@
         "chill": 31.4
       },
       "areas": {
-        "communication": 60,
-        "energy": 61,
-        "conflict": 59,
+        "communication": 64,
+        "energy": 78,
+        "conflict": 53,
         "values": 69
       },
       "picks": {
@@ -5249,10 +5249,10 @@
         "chill": 46.3
       },
       "areas": {
-        "communication": 30,
-        "energy": 15,
-        "conflict": 73,
-        "values": 67
+        "communication": 48,
+        "energy": 52,
+        "conflict": 59,
+        "values": 68
       },
       "picks": {
         "them": [
@@ -5325,10 +5325,10 @@
         "chill": 42.8
       },
       "areas": {
-        "communication": 0,
-        "energy": 21,
-        "conflict": 23,
-        "values": 23
+        "communication": 31,
+        "energy": 55,
+        "conflict": 35,
+        "values": 47
       },
       "picks": {
         "them": [
@@ -5403,10 +5403,10 @@
         "chill": 51.7
       },
       "areas": {
-        "communication": 91,
-        "energy": 73,
-        "conflict": 56,
-        "values": 77
+        "communication": 80,
+        "energy": 84,
+        "conflict": 51,
+        "values": 73
       },
       "picks": {
         "them": [
@@ -5481,10 +5481,10 @@
         "chill": 80.4
       },
       "areas": {
-        "communication": 85,
-        "energy": 85,
-        "conflict": 100,
-        "values": 100
+        "communication": 77,
+        "energy": 91,
+        "conflict": 78,
+        "values": 88
       },
       "picks": {
         "them": [
@@ -5630,10 +5630,10 @@
         "chill": 54.4
       },
       "areas": {
-        "communication": 43,
-        "energy": 35,
-        "conflict": 60,
-        "values": 65
+        "communication": 55,
+        "energy": 63,
+        "conflict": 53,
+        "values": 67
       },
       "picks": {
         "them": [
@@ -5707,10 +5707,10 @@
         "chill": 73.1
       },
       "areas": {
-        "communication": 46,
-        "energy": 53,
-        "conflict": 52,
-        "values": 51
+        "communication": 57,
+        "energy": 73,
+        "conflict": 49,
+        "values": 61
       },
       "picks": {
         "them": [
@@ -5785,10 +5785,10 @@
         "chill": 56.6
       },
       "areas": {
-        "communication": 32,
-        "energy": 61,
-        "conflict": 45,
-        "values": 88
+        "communication": 49,
+        "energy": 77,
+        "conflict": 46,
+        "values": 78
       },
       "picks": {
         "them": [
@@ -5861,10 +5861,10 @@
         "chill": 49
       },
       "areas": {
-        "communication": 37,
-        "energy": 50,
-        "conflict": 50,
-        "values": 60
+        "communication": 52,
+        "energy": 71,
+        "conflict": 48,
+        "values": 65
       },
       "picks": {
         "them": [
@@ -6012,10 +6012,10 @@
         "chill": 22.6
       },
       "areas": {
-        "communication": 55,
-        "energy": 34,
-        "conflict": 65,
-        "values": 44
+        "communication": 61,
+        "energy": 62,
+        "conflict": 55,
+        "values": 58
       },
       "picks": {
         "them": [
@@ -6090,10 +6090,10 @@
         "chill": 9.3
       },
       "areas": {
-        "communication": 59,
-        "energy": 19,
-        "conflict": 71,
-        "values": 45
+        "communication": 63,
+        "energy": 54,
+        "conflict": 59,
+        "values": 58
       },
       "picks": {
         "them": [
@@ -6168,10 +6168,10 @@
         "chill": 83.2
       },
       "areas": {
-        "communication": 63,
-        "energy": 64,
-        "conflict": 95,
-        "values": 63
+        "communication": 65,
+        "energy": 79,
+        "conflict": 70,
+        "values": 66
       },
       "picks": {
         "them": [
@@ -6246,10 +6246,10 @@
         "chill": 58.1
       },
       "areas": {
-        "communication": 40,
-        "energy": 60,
-        "conflict": 52,
-        "values": 59
+        "communication": 53,
+        "energy": 77,
+        "conflict": 49,
+        "values": 65
       },
       "picks": {
         "them": [
@@ -8118,7 +8118,7 @@
           "curiosity both_low"
         ],
         "challenges": [
-          "area communication weak"
+          "area energy weak"
         ],
         "tips": [
           "social low",
@@ -8148,7 +8148,7 @@
           "You both like what already works, so there's no pressure to keep changing things."
         ],
         "challenges": [
-          "Communication is where you need the most care: check what the other meant before reacting."
+          "Your energy levels differ the most, so take turns choosing how you spend your time."
         ],
         "tips": [
           "Plan quiet time for just the two of you, not just events. If you go to a party, agree on a time to leave so Sam can relax and enjoy it.",

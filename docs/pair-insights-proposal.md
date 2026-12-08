@@ -144,7 +144,7 @@ Animal profiles with made-up names (what two v1 users would see), with the area 
 <!-- generated:examples -->
 #### Lover: you are a Wolf, Bibo is a Unicorn
 
-Input: you (Wolf) Social 54 · Curiosity 30 · Organization 62 · Kindness 70 · Chill 34; Bibo (Unicorn) Social 46 · Curiosity 76 · Organization 32 · Kindness 66 · Chill 50; areas communication 76, energy 60, conflict 66, values 51.
+Input: you (Wolf) Social 54 · Curiosity 30 · Organization 62 · Kindness 70 · Chill 34; Bibo (Unicorn) Social 46 · Curiosity 76 · Organization 32 · Kindness 66 · Chill 50; areas communication 73, energy 77, conflict 56, values 61.
 
 **The two of you**
 
@@ -172,7 +172,7 @@ Input: you (Wolf) Social 54 · Curiosity 30 · Organization 62 · Kindness 70 ·
 
 #### Lover, the other side: you are the Unicorn, Sam is the Wolf
 
-Input: you (Unicorn) Social 46 · Curiosity 76 · Organization 32 · Kindness 66 · Chill 50; Sam (Wolf) Social 54 · Curiosity 30 · Organization 62 · Kindness 70 · Chill 34; areas communication 76, energy 60, conflict 66, values 51.
+Input: you (Unicorn) Social 46 · Curiosity 76 · Organization 32 · Kindness 66 · Chill 50; Sam (Wolf) Social 54 · Curiosity 30 · Organization 62 · Kindness 70 · Chill 34; areas communication 73, energy 77, conflict 56, values 61.
 
 **The two of you**
 
@@ -200,7 +200,7 @@ Input: you (Unicorn) Social 46 · Curiosity 76 · Organization 32 · Kindness 66
 
 #### Business partner: you are a Lion, Alex is a Parrot
 
-Input: you (Lion) Social 70 · Curiosity 36 · Organization 68 · Kindness 44 · Chill 58; Alex (Parrot) Social 76 · Curiosity 66 · Organization 30 · Kindness 54 · Chill 32; areas communication 70, energy 68, conflict 48, values 53.
+Input: you (Lion) Social 70 · Curiosity 36 · Organization 68 · Kindness 44 · Chill 58; Alex (Parrot) Social 76 · Curiosity 66 · Organization 30 · Kindness 54 · Chill 32; areas communication 69, energy 82, conflict 47, values 62.
 
 **The two of you**
 
@@ -229,7 +229,7 @@ Input: you (Lion) Social 70 · Curiosity 36 · Organization 68 · Kindness 44 ·
 
 #### Family: you are a Bear, Noor is a Parrot
 
-Input: you (Bear) Social 26 · Curiosity 32 · Organization 68 · Kindness 56 · Chill 70; Noor (Parrot) Social 76 · Curiosity 66 · Organization 30 · Kindness 54 · Chill 32; areas communication 45, energy 27, conflict 56, values 54.
+Input: you (Bear) Social 26 · Curiosity 32 · Organization 68 · Kindness 56 · Chill 70; Noor (Parrot) Social 76 · Curiosity 66 · Organization 30 · Kindness 54 · Chill 32; areas communication 56, energy 58, conflict 51, values 62.
 
 **The two of you**
 
@@ -258,7 +258,7 @@ Input: you (Bear) Social 26 · Curiosity 32 · Organization 68 · Kindness 56 ·
 
 #### Family, with a cross-trait strength: you are a Fox, Kai is an Elephant
 
-Input: you (Fox) Social 60 · Curiosity 74 · Organization 36 · Kindness 34 · Chill 52; Kai (Elephant) Social 50 · Curiosity 40 · Organization 62 · Kindness 76 · Chill 70; areas communication 64, energy 66, conflict 68, values 45.
+Input: you (Fox) Social 60 · Curiosity 74 · Organization 36 · Kindness 34 · Chill 52; Kai (Elephant) Social 50 · Curiosity 40 · Organization 62 · Kindness 76 · Chill 70; areas communication 66, energy 80, conflict 57, values 58.
 
 **The two of you**
 

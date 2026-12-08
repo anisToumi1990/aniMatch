@@ -3,6 +3,30 @@
 Status: **built (phase 2)**. Decision: users without a v2 result use their animal's profile as-is (no expected-score table). Implementation notes are at the end.
 Simulation: `scripts/compatibility-v2-simulation.js`. Builds on quiz v2 (`docs/quiz-v2-proposal.md`).
 
+> **Update: honest scores** (`20261209090000_compatibility_honest_scores.sql`). The stretching described below is gone:
+> - **Area** = the raw area score (section 2's formulas), no `center` / `stretch`.
+> - **Overall** = the weighted average of the 4 areas (section 3's weights), no S-curve.
+> - Labels: **Strong ≥ 70**, **Good 55–69**, **Needs effort < 55** (`lib/compatibility.ts`).
+> - **Area levels are relative to each area's typical score** (median of simulated pairs): Communication 65, Energy 78, Handling conflict 54, Shared values 66. High = typical + 7 or more, low = under typical − 7. The bars still show the raw number. "Where you click / clash" and the weakest area (coaching, personal insights) pick the area furthest above / below its typical score. Without this, Energy (pure similarity) would be "Where you click" for 79% of pairs and Handling conflict (the lower person counts double) "Where you clash" for 75%.
+> - The ⓘ next to the overall score says which 2 areas weigh most for the relationship type.
+> - **UI wording:** "Where you click / clash" became titles by level: high "Better than most pairs", medium "Close to most pairs", low "Below most pairs" (so the best area of a pair with no standout one isn't called better than most). Each bar has a marker at its typical score; the match detail adds a "typical {n}" caption.
+>
+> New distribution (20,000 pairs, seed 42, noise 12):
+>
+> | Score | sd | p5 | p25 | median | p75 | p95 |
+> |---|---|---|---|---|---|---|
+> | Communication | 9.6 | 48 | 58 | 65 | 71 | 80 |
+> | Energy | 10.4 | 58 | 70 | 78 | 85 | 92 |
+> | Handling conflict | 8.7 | 40 | 48 | 54 | 60 | 69 |
+> | Shared values | 8.7 | 52 | 60 | 66 | 72 | 80 |
+> | **Lover** | 7.1 | 54 | 61 | 66 | 71 | 77 |
+> | **Business partner** | 6.6 | 53 | 60 | 64 | 69 | 75 |
+> | **Family** | 6.7 | 50 | 57 | 61 | 66 | 72 |
+>
+> Labels: Lover 31% strong / 63% good / 6% needs effort, Business partner 22 / 71 / 7, Family 10 / 73 / 17. Area levels: high 23–26%, low 18–27% per area. Click: 20–30% per area; clash: 21–28% per area, none for 3% of pairs.
+>
+> Sections 2–5 below describe the original (stretched) version and are kept for history.
+
 ## 1. Inputs
 
 - Each person's 5 trait scores (0–100): **social**, **curiosity**, **organization**, **kindness**, **chill**.

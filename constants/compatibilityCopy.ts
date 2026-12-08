@@ -1,4 +1,11 @@
-import type { AreaLevel, CompatibilityArea } from '@/lib/compatibilityV2';
+import {
+  COMPATIBILITY_AREAS,
+  DEFAULT_COMPATIBILITY_V2_SETTINGS,
+  isRelationshipType,
+  type AreaLevel,
+  type CompatibilityArea,
+  type RelationshipType,
+} from '@/lib/compatibilityV2';
 
 /**
  * Compatibility v2 texts (docs/compatibility-v2-proposal.md, section 4).
@@ -37,5 +44,44 @@ export const AREA_COPY: Record<CompatibilityArea, Record<AreaLevel, string>> = {
   },
 };
 
-export const CLICK_TITLE = 'Where you click';
-export const CLASH_TITLE = 'Where you clash';
+/**
+ * Title of a highlighted area, from its level (= how it compares with that area's typical score).
+ * The top area is usually "Better than most pairs" and the weakest "Below most pairs", but a pair
+ * with no standout area gets the honest title instead (e.g. its best area can still be below most pairs).
+ */
+export const AREA_COMPARISON_TITLES: Record<AreaLevel, string> = {
+  high: 'Better than most pairs',
+  medium: 'Close to most pairs',
+  low: 'Below most pairs',
+};
+
+/** Caption under the marker on an area bar (match detail). */
+export function getTypicalScoreCaption(typicalScore: number): string {
+  return `typical ${typicalScore}`;
+}
+
+/** "for lovers, ..." in the score's weighting note. */
+const RELATIONSHIP_TYPE_PHRASES: Record<RelationshipType, string> = {
+  lover: 'lovers',
+  business_partner: 'business partners',
+  family: 'family',
+};
+
+/** The 2 areas with the biggest weight in the overall score for a relationship type (ties: area order). */
+export function getTopWeightedAreas(relationshipType: RelationshipType): CompatibilityArea[] {
+  const weights = DEFAULT_COMPATIBILITY_V2_SETTINGS[relationshipType].weights;
+  return COMPATIBILITY_AREAS.map((area, index) => ({ area, index }))
+    .sort((x, y) => weights[y.area] - weights[x.area] || x.index - y.index)
+    .slice(0, 2)
+    .map(item => item.area);
+}
+
+/**
+ * The ⓘ next to the overall score: the overall is the weighted average of the 4 areas, with
+ * weights per relationship type. Null for an unknown type (nothing worth explaining).
+ */
+export function getScoreWeightingNote(relationshipType: string): string | null {
+  if (!isRelationshipType(relationshipType)) return null;
+  const [first, second] = getTopWeightedAreas(relationshipType).map(area => AREA_LABELS[area].toLowerCase());
+  return `Weighted for your relationship type: for ${RELATIONSHIP_TYPE_PHRASES[relationshipType]}, ${first} and ${second} count most.`;
+}

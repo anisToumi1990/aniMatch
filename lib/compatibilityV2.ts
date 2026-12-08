@@ -3,10 +3,11 @@
  *
  * The real scores are computed in the database (compatibility_v2_scores(), which reads
  * compatibility_v2_settings), because they need both people's traits. This file is the
- * reference implementation with the same default settings, checked against the shared
+ * reference implementation with the same default settings (area = raw score, overall = weighted
+ * average of the areas: no stretching since 20261209090000_compatibility_honest_scores.sql), checked against the shared
  * fixture (lib/__tests__/fixtures/compatibilityV2-fixture.json) in Jest and in SQL
  * (supabase/migrations/20261122100100_compatibility_v2_check.sql). It also picks the
- * "Where you click" / "Where you clash" areas for the UI.
+ * "Better than most pairs" / "Below most pairs" areas for the UI.
  *
  * Keep in sync with scripts/compatibility-v2-simulation.js, which generates the fixture.
  */
@@ -47,57 +48,16 @@ const AREA_TERMS: Record<CompatibilityArea, AreaTerm[]> = {
   ],
 };
 
-export interface AreaCalibration {
-  center: number;
-  stretch: number;
-}
-
 export interface CompatibilityV2Settings {
-  areaTarget: number;
-  areas: Record<CompatibilityArea, AreaCalibration>;
+  /** Area weights in the overall score (sum to 1). */
   weights: Record<CompatibilityArea, number>;
-  overallCenter: number;
-  overallSlope: number;
-  overallP5: number;
-  overallP95: number;
 }
 
-const DEFAULT_AREA_CALIBRATION: Record<CompatibilityArea, AreaCalibration> = {
-  communication: { center: 65, stretch: 1.88 },
-  energy: { center: 78, stretch: 1.77 },
-  conflict: { center: 54, stretch: 2.08 },
-  values: { center: 66, stretch: 2.08 },
-};
-
-/** Same values as the seed rows of compatibility_v2_settings. */
+/** Same values as the rows of compatibility_v2_settings. */
 export const DEFAULT_COMPATIBILITY_V2_SETTINGS: Record<RelationshipType, CompatibilityV2Settings> = {
-  lover: {
-    areaTarget: 62,
-    areas: DEFAULT_AREA_CALIBRATION,
-    weights: { communication: 0.3, energy: 0.3, conflict: 0.25, values: 0.15 },
-    overallCenter: 61.5,
-    overallSlope: 0.072,
-    overallP5: 28,
-    overallP95: 90,
-  },
-  business_partner: {
-    areaTarget: 62,
-    areas: DEFAULT_AREA_CALIBRATION,
-    weights: { communication: 0.25, energy: 0.1, conflict: 0.2, values: 0.45 },
-    overallCenter: 61.8,
-    overallSlope: 0.073,
-    overallP5: 28,
-    overallP95: 90,
-  },
-  family: {
-    areaTarget: 62,
-    areas: DEFAULT_AREA_CALIBRATION,
-    weights: { communication: 0.2, energy: 0.05, conflict: 0.45, values: 0.3 },
-    overallCenter: 62.0,
-    overallSlope: 0.071,
-    overallP5: 28,
-    overallP95: 90,
-  },
+  lover: { weights: { communication: 0.3, energy: 0.3, conflict: 0.25, values: 0.15 } },
+  business_partner: { weights: { communication: 0.25, energy: 0.1, conflict: 0.2, values: 0.45 } },
+  family: { weights: { communication: 0.2, energy: 0.05, conflict: 0.45, values: 0.3 } },
 };
 
 export interface CompatibilityV2Result {
@@ -116,8 +76,12 @@ function clamp(value: number, min = 0, max = 100): number {
   return Math.min(max, Math.max(min, value));
 }
 
-function logit(p: number): number {
-  return Math.log(p / (1 - p));
+/**
+ * Stored scores are round(x::numeric) in SQL, and float8 -> numeric keeps 15 significant digits,
+ * so 66.49999999999999 is stored as 67. Same here (scores are never negative).
+ */
+export function roundScore(value: number): number {
+  return Math.round(Number(value.toPrecision(15)));
 }
 
 export function rawAreaScore(area: CompatibilityArea, a: TraitScores, b: TraitScores): number {
@@ -141,33 +105,61 @@ export function computeCompatibilityV2(
     if (!Number.isFinite(a[trait]) || !Number.isFinite(b[trait])) throw new Error(`Missing trait score: ${trait}`);
   }
 
+  // Honest scores: each area is its raw score, the overall is the weighted average. No stretching.
   const areas = {} as AreaScores;
-  for (const area of COMPATIBILITY_AREAS) {
-    const { center, stretch } = settings.areas[area];
-    areas[area] = clamp(settings.areaTarget + (rawAreaScore(area, a, b) - center) * stretch);
-  }
-
-  const average = COMPATIBILITY_AREAS.reduce((sum, area) => sum + settings.weights[area] * areas[area], 0);
-  const mid = (logit(settings.overallP5 / 100) + logit(settings.overallP95 / 100)) / 2;
-  const overall = 100 / (1 + Math.exp(-(mid + settings.overallSlope * (average - settings.overallCenter))));
+  for (const area of COMPATIBILITY_AREAS) areas[area] = clamp(rawAreaScore(area, a, b));
+  const overall = COMPATIBILITY_AREAS.reduce((sum, area) => sum + settings.weights[area] * areas[area], 0);
 
   const roundedAreas = {} as AreaScores;
-  for (const area of COMPATIBILITY_AREAS) roundedAreas[area] = Math.round(areas[area]);
-  return { areas, overall, rounded: { areas: roundedAreas, overall: Math.round(overall) } };
+  for (const area of COMPATIBILITY_AREAS) roundedAreas[area] = roundScore(areas[area]);
+  return { areas, overall, rounded: { areas: roundedAreas, overall: roundScore(overall) } };
 }
 
 // ---------------------------------------------------------------------------
-// UI helpers: levels and "Where you click" / "Where you clash"
+// UI helpers: levels and the "Better than most pairs" / "Below most pairs" highlights
 // ---------------------------------------------------------------------------
 
 export type AreaLevel = 'high' | 'medium' | 'low';
 
-export const AREA_LEVEL_THRESHOLDS = { high: 70, low: 45 };
+/**
+ * The areas don't sit at the same level by construction: energy is pure similarity (most pairs
+ * score 70-85), handling conflict needs both people kind and calm, the lower one counting double
+ * (most pairs score 48-60). So levels compare a score with what's typical for that area: the
+ * median of simulated pairs (scripts/compatibility-v2-simulation.js), +-AREA_LEVEL_BAND.
+ * The number shown is always the raw score.
+ */
+export const AREA_TYPICAL_SCORES: AreaScores = { communication: 65, energy: 78, conflict: 54, values: 66 };
+export const AREA_LEVEL_BAND = 7;
 
-export function getAreaLevel(score: number): AreaLevel {
-  if (score >= AREA_LEVEL_THRESHOLDS.high) return 'high';
-  if (score >= AREA_LEVEL_THRESHOLDS.low) return 'medium';
+/**
+ * How far a score is above (or below) what's typical for its area, in tenths of a point
+ * (an integer, so ties are exact and the SQL rules rank the same way). Used for levels,
+ * the highlights ("Better than most pairs" / "Below most pairs") and the weakest area (coaching, personal insights).
+ */
+export function areaRankKey(area: CompatibilityArea, score: number): number {
+  return Math.round(score * 10) - AREA_TYPICAL_SCORES[area] * 10;
+}
+
+/** high: at least typical + 7, low: under typical - 7, medium in between. */
+export function getAreaLevel(area: CompatibilityArea, score: number): AreaLevel {
+  const key = areaRankKey(area, score);
+  if (key >= AREA_LEVEL_BAND * 10) return 'high';
+  if (key >= -AREA_LEVEL_BAND * 10) return 'medium';
   return 'low';
+}
+
+/** The area furthest below its typical score. Ties: COMPATIBILITY_AREAS order. */
+export function getWeakestArea(areas: AreaScores): CompatibilityArea {
+  return COMPATIBILITY_AREAS.map((area, index) => ({ area, index, key: areaRankKey(area, areas[area]) })).sort(
+    (x, y) => x.key - y.key || x.index - y.index
+  )[0].area;
+}
+
+/** Areas from furthest above their typical score to furthest below. Ties: COMPATIBILITY_AREAS order. */
+function rankAreas(areas: AreaScores): { area: CompatibilityArea; score: number }[] {
+  return COMPATIBILITY_AREAS.map((area, index) => ({ area, index, score: areas[area], key: areaRankKey(area, areas[area]) }))
+    .sort((x, y) => y.key - x.key || x.index - y.index)
+    .map(({ area, score }) => ({ area, score }));
 }
 
 export interface AreaHighlight {
@@ -182,16 +174,17 @@ export interface ClickAndClash {
   clash: AreaHighlight | null;
 }
 
-/** Click = the highest area, clash = the lowest one unless it's high. Ties: COMPATIBILITY_AREAS order. */
+/**
+ * Click = the area furthest above its typical score, clash = the one furthest below, unless it's
+ * high. Ties: COMPATIBILITY_AREAS order (the clash tie goes to the first area too).
+ */
 export function getClickAndClash(areas: AreaScores): ClickAndClash {
-  const sorted = COMPATIBILITY_AREAS.map((area, index) => ({ area, index, score: areas[area] })).sort(
-    (x, y) => y.score - x.score || x.index - y.index
-  );
-  const top = sorted[0];
-  const bottom = sorted[sorted.length - 1];
-  const click: AreaHighlight = { area: top.area, score: top.score, level: getAreaLevel(top.score) };
-  const bottomLevel = getAreaLevel(bottom.score);
-  const clash = bottomLevel === 'high' ? null : { area: bottom.area, score: bottom.score, level: bottomLevel };
+  const ranked = rankAreas(areas);
+  const top = ranked[0];
+  const weakest = getWeakestArea(areas);
+  const click: AreaHighlight = { area: top.area, score: top.score, level: getAreaLevel(top.area, top.score) };
+  const bottomLevel = getAreaLevel(weakest, areas[weakest]);
+  const clash = bottomLevel === 'high' ? null : { area: weakest, score: areas[weakest], level: bottomLevel };
   return { click, clash };
 }
 

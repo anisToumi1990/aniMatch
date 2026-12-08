@@ -52,6 +52,10 @@ function focusForTrait(trait, gap) {
   return { curiosity: 'routine_change', organization: 'planning', kindness: 'appreciation', chill: 'conflict' }[trait];
 }
 
+// Typical area scores (AREA_TYPICAL_SCORES in lib/compatibilityV2.ts, compatibility_area_rank_key() in SQL).
+const AREA_TYPICAL = { communication: 65, energy: 78, conflict: 54, values: 66 };
+const areaRankKey = (area, score) => tenths(score) - AREA_TYPICAL[area] * 10;
+
 function suggest(me, them, areas, type) {
   const candidates = [];
   TRAITS.forEach((trait, index) => {
@@ -70,7 +74,8 @@ function suggest(me, them, areas, type) {
   };
   add(challenges[0], 'challenge');
   if (areas) {
-    const weakest = AREAS.map((area, index) => ({ area, index, value: tenths(areas[area]) })).sort((a, b) => a.value - b.value || a.index - b.index)[0];
+    // Weakest = furthest below the area's typical score (getWeakestArea in lib/compatibilityV2.ts).
+    const weakest = AREAS.map((area, index) => ({ area, index, value: areaRankKey(area, areas[area]) })).sort((a, b) => a.value - b.value || a.index - b.index)[0];
     add(AREA_FOCUS[weakest.area], 'area');
   }
   challenges.slice(1).forEach(focus => add(focus, 'challenge'));

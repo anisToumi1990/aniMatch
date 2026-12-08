@@ -1,24 +1,22 @@
 #!/usr/bin/env node
 /**
- * Compatibility v2 simulation. Proposal only: nothing in the app uses this yet.
- * See docs/compatibility-v2-proposal.md.
+ * Compatibility v2 simulation and reference model. See docs/compatibility-v2-proposal.md.
  *
  * Model (0-100 everywhere):
  *   sim(t)  = 100 - |a.t - b.t|                       similarity on trait t
  *   both(t) = 0.5 * mean(a.t, b.t) + 0.5 * min(a.t, b.t)   "both high" (the lower one counts double)
- *   Area raw scores = weighted sums of sim/both terms (AREAS below).
- *   Area score = clamp(target + (raw - center) * stretch), per area (CALIBRATION), so area
- *   scores spread out instead of all landing around 70.
- *   Overall = weighted average of the 4 areas (RELATIONSHIP_WEIGHTS), then an S-curve
- *   (OVERALL_CALIBRATION) because averaging pulls scores back to the middle. The S-curve
- *   never reaches 0 or 100, so near-identical pairs land in the high 90s instead of piling up at 100.
+ *   Area score = weighted sum of sim/both terms (AREAS below), as is: no stretching.
+ *   Overall = weighted average of the 4 areas (RELATIONSHIP_WEIGHTS), as is: no S-curve.
+ *   (Until 20261209090000_compatibility_honest_scores.sql both were stretched to spread pairs out.)
+ *   Levels compare an area with what's typical for it (AREA_TYPICAL +- AREA_LEVEL_BAND), because
+ *   the areas don't sit at the same level by construction (energy ~78, conflict ~54).
  *
  * Usage:
  *   node scripts/compatibility-v2-simulation.js                       # 20,000 pairs, seed 42
  *   node scripts/compatibility-v2-simulation.js 50000 7               # pairs, seed
  *   node scripts/compatibility-v2-simulation.js --noise=15            # trait noise (sd) around each animal
  *   node scripts/compatibility-v2-simulation.js --current=<file.json> # compare with animal_compatibility
- *   node scripts/compatibility-v2-simulation.js --calibrate           # print suggested calibration
+ *   node scripts/compatibility-v2-simulation.js --calibrate           # print suggested AREA_TYPICAL
  *   node scripts/compatibility-v2-simulation.js --fixture             # write the shared test fixture
  *
  * --fixture writes lib/__tests__/fixtures/compatibilityV2-fixture.json (checked by Jest against
@@ -79,17 +77,6 @@ const AREAS = {
 };
 const AREA_NAMES = Object.keys(AREAS);
 
-// raw -> target + (raw - center) * stretch, clamped to 0-100. Tuned with --calibrate:
-// center = median raw score of simulated pairs, stretch so p5-p95 spans AREA_SPAN.
-const AREA_TARGET = 62;
-const AREA_SPAN = 60; // p5 ~32, p95 ~92
-const CALIBRATION = {
-  communication: { center: 65, stretch: 1.88, target: AREA_TARGET },
-  energy: { center: 78, stretch: 1.77, target: AREA_TARGET },
-  conflict: { center: 54, stretch: 2.08, target: AREA_TARGET },
-  values: { center: 66, stretch: 2.08, target: AREA_TARGET },
-};
-
 const RELATIONSHIP_WEIGHTS = {
   lover: { communication: 0.3, energy: 0.3, conflict: 0.25, values: 0.15 },
   business_partner: { communication: 0.25, energy: 0.1, conflict: 0.2, values: 0.45 },
@@ -97,36 +84,33 @@ const RELATIONSHIP_WEIGHTS = {
 };
 const RELATIONSHIP_TYPES = Object.keys(RELATIONSHIP_WEIGHTS);
 
-// Overall S-curve per relationship type: 100 / (1 + e^-(OVERALL_MID + slope * (average - center))).
-// Tuned with --calibrate so simulated pairs land at p5 ~OVERALL_P5, median ~65, p95 ~OVERALL_P95.
-const OVERALL_P5 = 28;
-const OVERALL_P95 = 90;
-const OVERALL_CALIBRATION = {
-  lover: { center: 61.5, slope: 0.072 },
-  business_partner: { center: 61.8, slope: 0.073 },
-  family: { center: 62.0, slope: 0.071 },
-};
+// Area levels: high >= typical + band, low < typical - band, medium in between. typical = median
+// area score of simulated pairs (--calibrate). Same as AREA_TYPICAL_SCORES in lib/compatibilityV2.ts.
+const AREA_TYPICAL = { communication: 65, energy: 78, conflict: 54, values: 66 };
+const AREA_LEVEL_BAND = 7;
 
-function logit(p) {
-  return Math.log(p / (1 - p));
-}
-const OVERALL_MID = (logit(OVERALL_P5 / 100) + logit(OVERALL_P95 / 100)) / 2;
+// Overall labels (lib/compatibility.ts getMatchLevel): Strong >= 70, Good >= 55, Needs effort < 55.
+const OVERALL_LABELS = { strong: 70, good: 55 };
 
-function overallCurve(average, { center, slope }) {
-  return 100 / (1 + Math.exp(-(OVERALL_MID + slope * (average - center))));
+/** Integer rank key: tenths above the area's typical score (same as areaRankKey in lib/compatibilityV2.ts). */
+function areaRankKey(area, score) {
+  return Math.round(score * 10) - AREA_TYPICAL[area] * 10;
 }
 
-// Area text levels: high (where you click) >= HIGH, low (where you clash) < LOW, medium in between.
-const LEVELS = { high: 70, low: 45 };
+function areaLevel(area, score) {
+  const key = areaRankKey(area, score);
+  if (key >= AREA_LEVEL_BAND * 10) return 'high';
+  if (key >= -AREA_LEVEL_BAND * 10) return 'medium';
+  return 'low';
+}
 
-const GOAL = { p5Max: 40, p95Min: 85, sdMin: 13 }; // overall scores of simulated pairs
+/** Same as roundScore in lib/compatibilityV2.ts: SQL stores round(x::numeric), 15 significant digits. */
+function roundScore(value) {
+  return Math.round(Number(value.toPrecision(15)));
+}
 
 function clamp(value, min = 0, max = 100) {
   return Math.min(max, Math.max(min, value));
-}
-
-function stretch(raw, { center, stretch: factor, target }) {
-  return clamp(target + (raw - center) * factor);
 }
 
 function toTraits(scores) {
@@ -144,16 +128,15 @@ function rawArea(area, a, b) {
   return total;
 }
 
-/** Area scores (calibrated) and overall per relationship type. */
-function compatibility(a, b, calibration = CALIBRATION, overallCalibration = OVERALL_CALIBRATION, isRounded = true) {
+/** Area scores (raw) and overall per relationship type (weighted average). */
+function compatibility(a, b, isRounded = true) {
   const areas = {};
-  for (const area of AREA_NAMES) areas[area] = stretch(rawArea(area, a, b), calibration[area]);
+  for (const area of AREA_NAMES) areas[area] = clamp(rawArea(area, a, b));
   const overall = {};
   for (const type of RELATIONSHIP_TYPES) {
     const weights = RELATIONSHIP_WEIGHTS[type];
     const average = AREA_NAMES.reduce((sum, area) => sum + weights[area] * areas[area], 0);
-    const score = overallCalibration ? overallCurve(average, overallCalibration[type]) : average;
-    overall[type] = isRounded ? Math.round(score) : score;
+    overall[type] = isRounded ? roundScore(average) : average;
   }
   return { areas, overall };
 }
@@ -241,20 +224,12 @@ function simulatePairs({ pairs, seed, noise }) {
   return results;
 }
 
-/** Suggests area center/stretch (p5-p95 spans AREA_SPAN) and overall center/slope (p5/p95 -> OVERALL_P5/OVERALL_P95). */
+/** Suggests AREA_TYPICAL: the median area score of simulated pairs. */
 function printCalibration(pairList) {
-  console.log('Suggested CALIBRATION (area raw scores):');
+  console.log('Suggested AREA_TYPICAL (median area score of simulated pairs):');
   for (const area of AREA_NAMES) {
-    const raw = stats(pairList.map(([a, b]) => rawArea(area, a, b)));
-    const factor = AREA_SPAN / (raw.p95 - raw.p5);
-    console.log(`  ${area}: { center: ${raw.p50.toFixed(0)}, stretch: ${factor.toFixed(2)}, target: AREA_TARGET }   raw p5 ${raw.p5.toFixed(1)}, p50 ${raw.p50.toFixed(1)}, p95 ${raw.p95.toFixed(1)}`);
-  }
-
-  console.log('Suggested OVERALL_CALIBRATION (with the current area calibration):');
-  for (const type of RELATIONSHIP_TYPES) {
-    const values = stats(pairList.map(([a, b]) => compatibility(a, b, CALIBRATION, null, false).overall[type]));
-    const slope = (logit(OVERALL_P95 / 100) - logit(OVERALL_P5 / 100)) / (values.p95 - values.p5);
-    console.log(`  ${type}: { center: ${values.p50.toFixed(1)}, slope: ${slope.toFixed(3)} }   p5 ${values.p5.toFixed(1)}, p50 ${values.p50.toFixed(1)}, p95 ${values.p95.toFixed(1)}`);
+    const raw = stats(pairList.map(([a, b]) => roundScore(rawArea(area, a, b))));
+    console.log(`  ${area}: ${raw.p50}   p5 ${raw.p5}, p25 ${raw.p25}, p75 ${raw.p75}, p95 ${raw.p95}`);
   }
 }
 
@@ -371,15 +346,15 @@ function fixtureCases() {
   return cases.map(([name, a, b]) => {
     const ra = roundTraits(a);
     const rb = roundTraits(b);
-    const { areas, overall } = compatibility(ra, rb, CALIBRATION, OVERALL_CALIBRATION, false);
+    const { areas, overall } = compatibility(ra, rb, false);
     return {
       name,
       a: ra,
       b: rb,
       areas,
-      areasRounded: Object.fromEntries(AREA_NAMES.map(area => [area, Math.round(areas[area])])),
+      areasRounded: Object.fromEntries(AREA_NAMES.map(area => [area, roundScore(areas[area])])),
       overall,
-      overallRounded: Object.fromEntries(RELATIONSHIP_TYPES.map(type => [type, Math.round(overall[type])])),
+      overallRounded: Object.fromEntries(RELATIONSHIP_TYPES.map(type => [type, roundScore(overall[type])])),
     };
   });
 }
@@ -399,7 +374,8 @@ function writeFixture() {
   const rows = cases.flatMap(c =>
     RELATIONSHIP_TYPES.map(type =>
       `    (${sqlString(c.name)}, ${sqlString(type)}, ${sqlString(JSON.stringify(c.a))}::jsonb, ${sqlString(JSON.stringify(c.b))}::jsonb, ` +
-      `${c.areas.communication}, ${c.areas.energy}, ${c.areas.conflict}, ${c.areas.values}, ${c.overall[type]})`
+      `${c.areas.communication}, ${c.areas.energy}, ${c.areas.conflict}, ${c.areas.values}, ${c.overall[type]}, ` +
+      `${c.areasRounded.communication}, ${c.areasRounded.energy}, ${c.areasRounded.conflict}, ${c.areasRounded.values}, ${c.overallRounded[type]})`
     )
   );
   const sql = `-- Compatibility v2: checks compatibility_v2_scores() against the shared fixture.
@@ -407,10 +383,10 @@ function writeFixture() {
 -- ${FIXTURE_JSON}, which Jest checks against lib/compatibilityV2.ts). Don't edit by hand.
 --
 -- Read-only: raises an exception (and changes nothing) if any score differs by more than 0.0001
--- or rounds differently. Valid for the default compatibility_v2_settings values.
+-- or is stored (round(x::numeric)) differently from the fixture's rounded value. Valid for the default compatibility_v2_settings values.
 --
--- Run in the Supabase SQL editor, after 20261122100000_compatibility_v2.sql and before
--- 20261122100200_compatibility_v2_rollout.sql.
+-- Run in the Supabase SQL editor after 20261209090000_compatibility_honest_scores.sql
+-- (honest scores: area = raw score, overall = weighted average, no stretching).
 
 do $$
 declare
@@ -422,7 +398,8 @@ begin
   for c in
     select * from (values
 ${rows.join(',\n')}
-    ) as t (name, relationship_type, a, b, communication, energy, conflict, values_area, overall)
+    ) as t (name, relationship_type, a, b, communication, energy, conflict, values_area, overall,
+            communication_rounded, energy_rounded, conflict_rounded, values_rounded, overall_rounded)
   loop
     select * into s from public.compatibility_v2_scores(c.a, c.b, c.relationship_type);
     checked := checked + 1;
@@ -436,7 +413,11 @@ ${rows.join(',\n')}
       or abs(s.out_conflict - c.conflict) > 0.0001
       or abs(s.out_values - c.values_area) > 0.0001
       or abs(s.out_overall - c.overall) > 0.0001
-      or round(s.out_overall::numeric) <> round(c.overall::numeric)
+      or round(s.out_overall::numeric) <> c.overall_rounded
+      or round(s.out_communication::numeric) <> c.communication_rounded
+      or round(s.out_energy::numeric) <> c.energy_rounded
+      or round(s.out_conflict::numeric) <> c.conflict_rounded
+      or round(s.out_values::numeric) <> c.values_rounded
     then
       failures := failures || format('%s / %s: got overall %s (communication %s, energy %s, conflict %s, values %s), expected %s',
         c.name, c.relationship_type, s.out_overall, s.out_communication, s.out_energy, s.out_conflict, s.out_values, c.overall);
@@ -472,22 +453,47 @@ function main() {
   const results = pairList.map(([a, b]) => compatibility(a, b));
   console.log('| Score | mean | sd | p5 | p25 | median | p75 | p95 | min-max |');
   console.log('|---|---|---|---|---|---|---|---|---|');
-  const failures = [];
   for (const area of AREA_NAMES) {
-    const s = stats(results.map(r => r.areas[area]));
-    console.log(`| ${area} (area) | ${s.mean.toFixed(0)} | ${s.sd.toFixed(1)} | ${s.p5.toFixed(0)} | ${s.p25.toFixed(0)} | ${s.p50.toFixed(0)} | ${s.p75.toFixed(0)} | ${s.p95.toFixed(0)} | ${s.min.toFixed(0)}-${s.max.toFixed(0)} |`);
+    const s = stats(results.map(r => roundScore(r.areas[area])));
+    console.log(`| ${area} (area) | ${s.mean.toFixed(0)} | ${s.sd.toFixed(1)} | ${s.p5} | ${s.p25} | ${s.p50} | ${s.p75} | ${s.p95} | ${s.min}-${s.max} |`);
   }
   for (const type of RELATIONSHIP_TYPES) {
-    const values = results.map(r => r.overall[type]);
-    const s = stats(values);
+    const s = stats(results.map(r => r.overall[type]));
     console.log(`| **${type}** | ${s.mean.toFixed(0)} | ${s.sd.toFixed(1)} | ${s.p5} | ${s.p25} | ${s.p50} | ${s.p75} | ${s.p95} | ${s.min}-${s.max} |`);
-    if (s.p5 > GOAL.p5Max || s.p95 < GOAL.p95Min || s.sd < GOAL.sdMin) failures.push(type);
   }
-  console.log('\nArea text levels (high >= ' + LEVELS.high + ', low < ' + LEVELS.low + '):');
+
+  const pct = (count, total) => `${((count / total) * 100).toFixed(0)}%`;
+  console.log(`\nArea levels (typical +- ${AREA_LEVEL_BAND}: high >= typical + ${AREA_LEVEL_BAND}, low < typical - ${AREA_LEVEL_BAND}):`);
   for (const area of AREA_NAMES) {
-    const values = results.map(r => r.areas[area]);
-    const share = test => ((values.filter(test).length / values.length) * 100).toFixed(0) + '%';
-    console.log(`  ${area}: high ${share(v => v >= LEVELS.high)} | medium ${share(v => v >= LEVELS.low && v < LEVELS.high)} | low ${share(v => v < LEVELS.low)}`);
+    const levels = results.map(r => areaLevel(area, roundScore(r.areas[area])));
+    const share = level => pct(levels.filter(l => l === level).length, levels.length);
+    const high = AREA_TYPICAL[area] + AREA_LEVEL_BAND;
+    const low = AREA_TYPICAL[area] - AREA_LEVEL_BAND;
+    console.log(`  ${area} (typical ${AREA_TYPICAL[area]}: high >= ${high}, low < ${low}): high ${share('high')} | medium ${share('medium')} | low ${share('low')}`);
+  }
+
+  // Where you click / clash: furthest above / below the area's typical score (ties: area order).
+  const click = Object.fromEntries(AREA_NAMES.map(area => [area, 0]));
+  const clash = Object.fromEntries(AREA_NAMES.map(area => [area, 0]));
+  let noClash = 0;
+  for (const r of results) {
+    const keys = AREA_NAMES.map((area, index) => ({ area, index, score: roundScore(r.areas[area]) }))
+      .map(item => ({ ...item, key: areaRankKey(item.area, item.score) }));
+    const top = [...keys].sort((x, y) => y.key - x.key || x.index - y.index)[0];
+    const bottom = [...keys].sort((x, y) => x.key - y.key || x.index - y.index)[0];
+    click[top.area] += 1;
+    if (areaLevel(bottom.area, bottom.score) === 'high') noClash += 1;
+    else clash[bottom.area] += 1;
+  }
+  console.log('\nWhere you click: ' + AREA_NAMES.map(area => `${area} ${pct(click[area], results.length)}`).join(' | '));
+  console.log('Where you clash: ' + AREA_NAMES.map(area => `${area} ${pct(clash[area], results.length)}`).join(' | ') + ` | none (all high) ${pct(noClash, results.length)}`);
+
+  console.log(`\nOverall labels (Strong >= ${OVERALL_LABELS.strong}, Good >= ${OVERALL_LABELS.good}, Needs effort < ${OVERALL_LABELS.good}):`);
+  for (const type of RELATIONSHIP_TYPES) {
+    const values = results.map(r => r.overall[type]);
+    const strong = values.filter(v => v >= OVERALL_LABELS.strong).length;
+    const effort = values.filter(v => v < OVERALL_LABELS.good).length;
+    console.log(`  ${type}: strong ${pct(strong, values.length)} | good ${pct(values.length - strong - effort, values.length)} | needs effort ${pct(effort, values.length)}`);
   }
   console.log('\nOverall score buckets:');
   for (const type of RELATIONSHIP_TYPES) console.log(`  ${type}: ${histogram(results.map(r => r.overall[type]))}`);
@@ -495,11 +501,6 @@ function main() {
   const current = args.current ? loadCurrentScores(args.current) : null;
   for (const type of RELATIONSHIP_TYPES) printAnimalTable(type, current);
   if (current) for (const type of RELATIONSHIP_TYPES) printComparison(type, current);
-
-  if (failures.length > 0) {
-    console.error(`\nSpread goal missed (p5 <= ${GOAL.p5Max}, p95 >= ${GOAL.p95Min}, sd >= ${GOAL.sdMin}): ${failures.join(', ')}`);
-    process.exit(1);
-  }
 }
 
 main();

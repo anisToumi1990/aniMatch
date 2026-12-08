@@ -5,10 +5,15 @@ export interface MatchLevel {
   color: string;
 }
 
-/** 75-100: strong, 50-74: good, under 50: needs effort. */
+/**
+ * 70-100: strong, 55-69: good, under 55: needs effort. Scores are honest weighted averages
+ * (no stretching), so most pairs land between 50 and 77; see scripts/compatibility-v2-simulation.js.
+ */
+export const MATCH_LEVEL_THRESHOLDS = { strong: 70, good: 55 };
+
 export function getMatchLevel(score: number): MatchLevel {
-  if (score >= 75) return { label: 'Strong match', color: MatchLevelColors.strong };
-  if (score >= 50) return { label: 'Good match', color: MatchLevelColors.good };
+  if (score >= MATCH_LEVEL_THRESHOLDS.strong) return { label: 'Strong match', color: MatchLevelColors.strong };
+  if (score >= MATCH_LEVEL_THRESHOLDS.good) return { label: 'Good match', color: MatchLevelColors.good };
   return { label: 'Needs effort', color: MatchLevelColors.needsEffort };
 }
 
