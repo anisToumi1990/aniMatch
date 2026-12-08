@@ -7,7 +7,7 @@
  * average of the areas: no stretching since 20261209090000_compatibility_honest_scores.sql), checked against the shared
  * fixture (lib/__tests__/fixtures/compatibilityV2-fixture.json) in Jest and in SQL
  * (supabase/migrations/20261122100100_compatibility_v2_check.sql). It also picks the
- * "Where you click" / "Where you clash" areas for the UI.
+ * "Better than most pairs" / "Below most pairs" areas for the UI.
  *
  * Keep in sync with scripts/compatibility-v2-simulation.js, which generates the fixture.
  */
@@ -116,7 +116,7 @@ export function computeCompatibilityV2(
 }
 
 // ---------------------------------------------------------------------------
-// UI helpers: levels and "Where you click" / "Where you clash"
+// UI helpers: levels and the "Better than most pairs" / "Below most pairs" highlights
 // ---------------------------------------------------------------------------
 
 export type AreaLevel = 'high' | 'medium' | 'low';
@@ -134,7 +134,7 @@ export const AREA_LEVEL_BAND = 7;
 /**
  * How far a score is above (or below) what's typical for its area, in tenths of a point
  * (an integer, so ties are exact and the SQL rules rank the same way). Used for levels,
- * "Where you click / clash" and the weakest area (coaching, personal insights).
+ * the highlights ("Better than most pairs" / "Below most pairs") and the weakest area (coaching, personal insights).
  */
 export function areaRankKey(area: CompatibilityArea, score: number): number {
   return Math.round(score * 10) - AREA_TYPICAL_SCORES[area] * 10;

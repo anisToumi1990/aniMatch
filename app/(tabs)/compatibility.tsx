@@ -739,6 +739,7 @@ export default function CompatibilityScreen() {
     const score = Math.round(result.compatibility_score);
     const level = getMatchLevel(score);
     const hasScoreInfo = getScoreWeightingNote(result.relationship_type) !== null;
+    const areaScores = getStoredAreaScores(result);
     const isCurrentUserA = user?.id === result.user_a_id;
     // auraA belongs to user_a, auraB to user_b.
     const leftAura = isCurrentUserA ? auraB : auraA; // connected user
@@ -791,6 +792,11 @@ export default function CompatibilityScreen() {
                 {formatRelationshipType(result.relationship_type)}
               </ThemedText>
             </View>
+            {areaScores ? (
+              <View style={styles.detailAreas}>
+                <AreaBreakdown areas={areaScores} showTypicalCaptions />
+              </View>
+            ) : null}
             <PersonalInsights key={result.id} resultId={result.id} />
             <CoachingSection
               key={`coaching-${result.id}`}
@@ -1245,6 +1251,13 @@ const styles = StyleSheet.create({
   detailSummary: {
     alignSelf: 'stretch',
     alignItems: 'center',
+    paddingBottom: 24,
+    marginBottom: 24,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.border,
+  },
+  detailAreas: {
+    alignSelf: 'stretch',
     paddingBottom: 24,
     marginBottom: 24,
     borderBottomWidth: 1,

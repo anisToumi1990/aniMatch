@@ -9,6 +9,7 @@ Simulation: `scripts/compatibility-v2-simulation.js`. Builds on quiz v2 (`docs/q
 > - Labels: **Strong ≥ 70**, **Good 55–69**, **Needs effort < 55** (`lib/compatibility.ts`).
 > - **Area levels are relative to each area's typical score** (median of simulated pairs): Communication 65, Energy 78, Handling conflict 54, Shared values 66. High = typical + 7 or more, low = under typical − 7. The bars still show the raw number. "Where you click / clash" and the weakest area (coaching, personal insights) pick the area furthest above / below its typical score. Without this, Energy (pure similarity) would be "Where you click" for 79% of pairs and Handling conflict (the lower person counts double) "Where you clash" for 75%.
 > - The ⓘ next to the overall score says which 2 areas weigh most for the relationship type.
+> - **UI wording:** "Where you click / clash" became titles by level: high "Better than most pairs", medium "Close to most pairs", low "Below most pairs" (so the best area of a pair with no standout one isn't called better than most). Each bar has a marker at its typical score; the match detail adds a "typical {n}" caption.
 >
 > New distribution (20,000 pairs, seed 42, noise 12):
 >

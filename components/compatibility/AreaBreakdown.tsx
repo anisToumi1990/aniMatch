@@ -2,11 +2,17 @@ import { StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { ThemedText } from '@/components/ThemedText';
 import { Colors, MatchLevelColors } from '@/constants/Colors';
-import { AREA_COPY, AREA_LABELS, CLASH_TITLE, CLICK_TITLE } from '@/constants/compatibilityCopy';
+import {
+  AREA_COMPARISON_TITLES,
+  AREA_COPY,
+  AREA_LABELS,
+  getTypicalScoreCaption,
+} from '@/constants/compatibilityCopy';
 import {
   AreaHighlight,
   AreaLevel,
   AreaScores,
+  AREA_TYPICAL_SCORES,
   COMPATIBILITY_AREAS,
   getAreaLevel,
   getClickAndClash,
@@ -20,13 +26,28 @@ const LEVEL_COLORS: Record<AreaLevel, string> = {
 
 interface AreaBreakdownProps {
   areas: AreaScores;
+  /** Show "typical {n}" under each bar's marker (match detail; the card only shows the marker). */
+  showTypicalCaptions?: boolean;
+}
+
+const LEVEL_PHRASES: Record<AreaLevel, string> = {
+  high: 'better than most pairs',
+  medium: 'close to most pairs',
+  low: 'below most pairs',
+};
+
+function toBarPercent(value: number): `${number}%` {
+  return `${Math.min(Math.max(value, 0), 100)}%`;
 }
 
 /**
- * Compatibility v2: the 4 area bars (raw scores), then "Where you click" / "Where you clash".
- * Colours and highlights compare each area with what's typical for it (lib/compatibilityV2.ts).
+ * Compatibility v2: the 4 area bars (raw scores) with a marker at each area's typical score, then
+ * the area furthest above typical and the one furthest below, titled by how they compare
+ * ("Better than most pairs" / "Close to most pairs" / "Below most pairs").
+ * Colours, markers and titles all compare each area with its typical score (lib/compatibilityV2.ts),
+ * so a bar is green past its marker and red well short of it.
  */
-export function AreaBreakdown({ areas }: AreaBreakdownProps) {
+export function AreaBreakdown({ areas, showTypicalCaptions = false }: AreaBreakdownProps) {
   const { click, clash } = getClickAndClash(areas);
 
   return (
@@ -34,13 +55,15 @@ export function AreaBreakdown({ areas }: AreaBreakdownProps) {
       <View style={styles.grid}>
         {COMPATIBILITY_AREAS.map(area => {
           const score = Math.round(areas[area]);
-          const color = LEVEL_COLORS[getAreaLevel(area, score)];
+          const level = getAreaLevel(area, score);
+          const color = LEVEL_COLORS[level];
+          const typical = AREA_TYPICAL_SCORES[area];
           return (
             <View
               key={area}
               style={styles.area}
               accessible
-              accessibilityLabel={`${AREA_LABELS[area]}: ${score} out of 100`}
+              accessibilityLabel={`${AREA_LABELS[area]}: ${score} out of 100, ${LEVEL_PHRASES[level]} (typical ${typical})`}
             >
               <View style={styles.areaHeader}>
                 <ThemedText type="secondary" style={styles.areaLabel} numberOfLines={1}>
@@ -48,28 +71,38 @@ export function AreaBreakdown({ areas }: AreaBreakdownProps) {
                 </ThemedText>
                 <ThemedText style={[styles.areaValue, { color }]}>{score}</ThemedText>
               </View>
-              <View style={styles.track}>
-                <View style={[styles.fill, { width: `${Math.min(Math.max(score, 0), 100)}%`, backgroundColor: color }]} />
+              <View style={styles.bar}>
+                <View style={styles.track}>
+                  <View style={[styles.fill, { width: toBarPercent(score), backgroundColor: color }]} />
+                </View>
+                <View style={[styles.marker, { left: toBarPercent(typical) }]} />
               </View>
+              {showTypicalCaptions ? (
+                <View style={styles.captionRow}>
+                  <ThemedText type="muted" style={[styles.caption, { left: toBarPercent(typical) }]} numberOfLines={1}>
+                    {getTypicalScoreCaption(typical)}
+                  </ThemedText>
+                </View>
+              ) : null}
             </View>
           );
         })}
       </View>
 
-      <Highlight title={CLICK_TITLE} icon="sparkles" highlight={click} />
-      {clash ? <Highlight title={CLASH_TITLE} icon="flash" highlight={clash} /> : null}
+      <Highlight icon="sparkles" highlight={click} />
+      {clash ? <Highlight icon="flash" highlight={clash} /> : null}
     </View>
   );
 }
 
 interface HighlightProps {
-  title: string;
   icon: 'sparkles' | 'flash';
   highlight: AreaHighlight;
 }
 
-function Highlight({ title, icon, highlight }: HighlightProps) {
+function Highlight({ icon, highlight }: HighlightProps) {
   const color = LEVEL_COLORS[highlight.level];
+  const title = AREA_COMPARISON_TITLES[highlight.level];
   return (
     <View style={styles.highlight}>
       <View style={styles.highlightHeader}>
@@ -121,6 +154,10 @@ const styles = StyleSheet.create({
     lineHeight: 16,
     fontWeight: '500',
   },
+  bar: {
+    height: 9,
+    justifyContent: 'center',
+  },
   track: {
     height: 3,
     borderRadius: 2,
@@ -130,6 +167,30 @@ const styles = StyleSheet.create({
   fill: {
     height: '100%',
     borderRadius: 2,
+  },
+  /** Tick at the area's typical score: taller than the track so it reads over the fill too. */
+  marker: {
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    width: 2,
+    marginLeft: -1,
+    borderRadius: 1,
+    backgroundColor: Colors.text,
+    opacity: 0.85,
+  },
+  captionRow: {
+    height: 14,
+    marginTop: 1,
+  },
+  /** Centred under the marker (typical scores are 54-78, so it never runs off the bar). */
+  caption: {
+    position: 'absolute',
+    width: 64,
+    marginLeft: -32,
+    textAlign: 'center',
+    fontSize: 10,
+    lineHeight: 14,
   },
   highlight: {
     gap: 3,

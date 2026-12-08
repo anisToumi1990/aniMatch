@@ -44,8 +44,21 @@ export const AREA_COPY: Record<CompatibilityArea, Record<AreaLevel, string>> = {
   },
 };
 
-export const CLICK_TITLE = 'Where you click';
-export const CLASH_TITLE = 'Where you clash';
+/**
+ * Title of a highlighted area, from its level (= how it compares with that area's typical score).
+ * The top area is usually "Better than most pairs" and the weakest "Below most pairs", but a pair
+ * with no standout area gets the honest title instead (e.g. its best area can still be below most pairs).
+ */
+export const AREA_COMPARISON_TITLES: Record<AreaLevel, string> = {
+  high: 'Better than most pairs',
+  medium: 'Close to most pairs',
+  low: 'Below most pairs',
+};
+
+/** Caption under the marker on an area bar (match detail). */
+export function getTypicalScoreCaption(typicalScore: number): string {
+  return `typical ${typicalScore}`;
+}
 
 /** "for lovers, ..." in the score's weighting note. */
 const RELATIONSHIP_TYPE_PHRASES: Record<RelationshipType, string> = {
