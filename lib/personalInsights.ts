@@ -15,7 +15,7 @@
  * always agree at the thresholds (trait scores have 1 decimal).
  */
 import { QUIZ_V2_TRAITS, QuizV2Trait, TraitScores } from './quizV2Scoring';
-import { AreaScores, COMPATIBILITY_AREAS, RelationshipType } from './compatibilityV2';
+import { AreaScores, RelationshipType, getWeakestArea } from './compatibilityV2';
 
 export type TraitLevel = 'high' | 'medium' | 'low';
 /**
@@ -206,7 +206,7 @@ export function planPersonalInsights(
   }
   let challenges: ChallengePick[] = challengeTraits.map(trait => ({ kind: 'trait', trait, combo: comboOf(trait) }));
   if (!challenges.length) {
-    challenges = areas ? [{ kind: 'area', area: rank(COMPATIBILITY_AREAS, area => tenths(areas[area]), 'asc')[0] }] : [{ kind: 'generic' }];
+    challenges = areas ? [{ kind: 'area', area: getWeakestArea(areas) }] : [{ kind: 'generic' }];
   }
 
   // 3. Strengths: strength-leaning shared combos, then gap combos, then overlap risks; max 3.

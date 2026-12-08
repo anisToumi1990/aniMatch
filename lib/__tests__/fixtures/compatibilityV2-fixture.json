@@ -18,26 +18,26 @@
         "chill": 72
       },
       "areas": {
-        "communication": 90.95200000000001,
-        "energy": 82.886,
-        "conflict": 85.14,
-        "values": 73.12799999999999
+        "communication": 80.4,
+        "energy": 89.8,
+        "conflict": 65.125,
+        "values": 71.35
       },
       "areasRounded": {
-        "communication": 91,
-        "energy": 83,
-        "conflict": 85,
-        "values": 73
+        "communication": 80,
+        "energy": 90,
+        "conflict": 65,
+        "values": 71
       },
       "overall": {
-        "lover": 90.68346860330729,
-        "business_partner": 88.34199050603026,
-        "family": 88.97308282566294
+        "lover": 78.04375,
+        "business_partner": 74.2125,
+        "family": 71.28125
       },
       "overallRounded": {
-        "lover": 91,
-        "business_partner": 88,
-        "family": 89
+        "lover": 78,
+        "business_partner": 74,
+        "family": 71
       }
     },
     {
@@ -57,26 +57,26 @@
         "chill": 70
       },
       "areas": {
-        "communication": 44.70399999999999,
-        "energy": 26.599999999999987,
-        "conflict": 56.123999999999995,
-        "values": 54.35600000000001
+        "communication": 55.8,
+        "energy": 57.99999999999999,
+        "conflict": 51.175,
+        "values": 62.325
       },
       "areasRounded": {
-        "communication": 45,
-        "energy": 27,
-        "conflict": 56,
-        "values": 54
+        "communication": 56,
+        "energy": 58,
+        "conflict": 51,
+        "values": 62
       },
       "overall": {
-        "lover": 33.98023094144086,
-        "business_partner": 43.291065089969116,
-        "family": 47.61563199429825
+        "lover": 56.282500000000006,
+        "business_partner": 58.03125,
+        "family": 55.786249999999995
       },
       "overallRounded": {
-        "lover": 34,
-        "business_partner": 43,
-        "family": 48
+        "lover": 56,
+        "business_partner": 58,
+        "family": 56
       }
     },
     {
@@ -96,26 +96,26 @@
         "chill": 34
       },
       "areas": {
-        "communication": 35.68,
-        "energy": 46.07,
-        "conflict": 42.239999999999995,
-        "values": 64.86
+        "communication": 51,
+        "energy": 69,
+        "conflict": 44.5,
+        "values": 67.375
       },
       "areasRounded": {
-        "communication": 36,
-        "energy": 46,
-        "conflict": 42,
-        "values": 65
+        "communication": 51,
+        "energy": 69,
+        "conflict": 45,
+        "values": 67
       },
       "overall": {
-        "lover": 36.00814801895257,
-        "business_partner": 46.25222957764661,
-        "family": 40.74956358091563
+        "lover": 57.23125,
+        "business_partner": 58.86875,
+        "family": 53.8875
       },
       "overallRounded": {
-        "lover": 36,
-        "business_partner": 46,
-        "family": 41
+        "lover": 57,
+        "business_partner": 59,
+        "family": 54
       }
     },
     {
@@ -135,26 +135,26 @@
         "chill": 34
       },
       "areas": {
-        "communication": 99.03599999999997,
-        "energy": 78.815,
-        "conflict": 89.50799999999998,
-        "values": 97.36
+        "communication": 84.69999999999999,
+        "energy": 87.5,
+        "conflict": 67.225,
+        "values": 83
       },
       "areasRounded": {
-        "communication": 99,
-        "energy": 79,
-        "conflict": 90,
-        "values": 97
+        "communication": 85,
+        "energy": 88,
+        "conflict": 67,
+        "values": 83
       },
       "overall": {
-        "lover": 93.71796003712312,
-        "business_partner": 95.27018484845796,
-        "family": 94.5009499840727
+        "lover": 80.91625,
+        "business_partner": 80.72,
+        "family": 76.46625
       },
       "overallRounded": {
-        "lover": 94,
-        "business_partner": 95,
-        "family": 95
+        "lover": 81,
+        "business_partner": 81,
+        "family": 76
       }
     },
     {
@@ -174,26 +174,26 @@
         "chill": 64
       },
       "areas": {
-        "communication": 77.03999999999999,
-        "energy": 97.04599999999999,
-        "conflict": 76.04,
-        "values": 86.49200000000002
+        "communication": 73,
+        "energy": 97.8,
+        "conflict": 60.75,
+        "values": 77.775
       },
       "areasRounded": {
-        "communication": 77,
-        "energy": 97,
-        "conflict": 76,
-        "values": 86
+        "communication": 73,
+        "energy": 98,
+        "conflict": 61,
+        "values": 78
       },
       "overall": {
-        "lover": 90.56355615428981,
-        "business_partner": 89.85160110620012,
-        "family": 87.37599451727058
+        "lover": 78.09375,
+        "business_partner": 75.17875000000001,
+        "family": 70.16
       },
       "overallRounded": {
-        "lover": 91,
-        "business_partner": 90,
-        "family": 87
+        "lover": 78,
+        "business_partner": 75,
+        "family": 70
       }
     },
     {
@@ -225,14 +225,14 @@
         "values": 100
       },
       "overall": {
-        "lover": 96.76539143820101,
-        "business_partner": 96.81694771525213,
-        "family": 96.5255833266077
+        "lover": 100,
+        "business_partner": 100,
+        "family": 100
       },
       "overallRounded": {
-        "lover": 97,
-        "business_partner": 97,
-        "family": 97
+        "lover": 100,
+        "business_partner": 100,
+        "family": 100
       }
     },
     {
@@ -252,26 +252,26 @@
         "chill": 100
       },
       "areas": {
-        "communication": 0,
+        "communication": 10,
         "energy": 0,
-        "conflict": 0,
-        "values": 0
+        "conflict": 18.75,
+        "values": 8.75
       },
       "areasRounded": {
-        "communication": 0,
+        "communication": 10,
         "energy": 0,
-        "conflict": 0,
-        "values": 0
+        "conflict": 19,
+        "values": 9
       },
       "overall": {
-        "lover": 2.1846657476554405,
-        "business_partner": 2.0133751096573085,
-        "family": 2.2409223506079474
+        "lover": 9,
+        "business_partner": 10.1875,
+        "family": 13.0625
       },
       "overallRounded": {
-        "lover": 2,
-        "business_partner": 2,
-        "family": 2
+        "lover": 9,
+        "business_partner": 10,
+        "family": 13
       }
     },
     {
@@ -291,26 +291,26 @@
         "chill": 0
       },
       "areas": {
-        "communication": 52.6,
+        "communication": 60,
         "energy": 100,
-        "conflict": 1.6799999999999997,
-        "values": 59.92
+        "conflict": 25,
+        "values": 65
       },
       "areasRounded": {
-        "communication": 53,
+        "communication": 60,
         "energy": 100,
-        "conflict": 2,
-        "values": 60
+        "conflict": 25,
+        "values": 65
       },
       "overall": {
-        "lover": 54.28738261605725,
-        "business_partner": 44.962931730828835,
-        "family": 20.68979023468154
+        "lover": 64,
+        "business_partner": 59.25,
+        "family": 47.75
       },
       "overallRounded": {
-        "lover": 54,
-        "business_partner": 45,
-        "family": 21
+        "lover": 64,
+        "business_partner": 59,
+        "family": 48
       }
     },
     {
@@ -330,26 +330,26 @@
         "chill": 0
       },
       "areas": {
-        "communication": 69.3132,
-        "energy": 57.681200000000004,
-        "conflict": 0,
-        "values": 13.678999999999995
+        "communication": 68.89,
+        "energy": 75.56,
+        "conflict": 24.16125,
+        "values": 42.76875
       },
       "areasRounded": {
         "communication": 69,
-        "energy": 58,
-        "conflict": 0,
-        "values": 14
+        "energy": 76,
+        "conflict": 24,
+        "values": 43
       },
       "overall": {
-        "lover": 28.68348766289036,
-        "business_partner": 14.809453985699706,
-        "family": 9.151794053349095
+        "lover": 55.79062499999999,
+        "business_partner": 48.85668750000001,
+        "family": 41.259187499999996
       },
       "overallRounded": {
-        "lover": 29,
-        "business_partner": 15,
-        "family": 9
+        "lover": 56,
+        "business_partner": 49,
+        "family": 41
       }
     },
     {
@@ -369,26 +369,26 @@
         "chill": 68.7
       },
       "areas": {
-        "communication": 97.55079999999998,
-        "energy": 79.38139999999999,
-        "conflict": 83.45259999999999,
-        "values": 86.089
+        "communication": 83.91,
+        "energy": 87.82,
+        "conflict": 64.31375,
+        "values": 77.58125
       },
       "areasRounded": {
-        "communication": 98,
-        "energy": 79,
-        "conflict": 83,
-        "values": 86
+        "communication": 84,
+        "energy": 88,
+        "conflict": 64,
+        "values": 78
       },
       "overall": {
-        "lover": 92.07094094026513,
-        "business_partner": 92.56146792463319,
-        "family": 91.61701602040479
+        "lover": 79.23462499999998,
+        "business_partner": 77.53381250000001,
+        "family": 73.3885625
       },
       "overallRounded": {
-        "lover": 92,
-        "business_partner": 93,
-        "family": 92
+        "lover": 79,
+        "business_partner": 78,
+        "family": 73
       }
     },
     {
@@ -408,26 +408,26 @@
         "chill": 26.8
       },
       "areas": {
-        "communication": 59.593599999999995,
-        "energy": 67.1153,
-        "conflict": 55.3362,
-        "values": 53.602
+        "communication": 63.72,
+        "energy": 80.89,
+        "conflict": 50.79625,
+        "values": 61.9625
       },
       "areasRounded": {
-        "communication": 60,
-        "energy": 67,
-        "conflict": 55,
-        "values": 54
+        "communication": 64,
+        "energy": 81,
+        "conflict": 51,
+        "values": 62
       },
       "overall": {
-        "lover": 62.48643574921505,
-        "business_partner": 56.494123285645756,
-        "family": 55.44294841052298
+        "lover": 65.3764375,
+        "business_partner": 62.061375,
+        "family": 58.23556249999999
       },
       "overallRounded": {
-        "lover": 62,
-        "business_partner": 56,
-        "family": 55
+        "lover": 65,
+        "business_partner": 62,
+        "family": 58
       }
     },
     {
@@ -447,26 +447,26 @@
         "chill": 57.6
       },
       "areas": {
-        "communication": 43.8674,
-        "energy": 33.79505,
-        "conflict": 86.09160000000003,
-        "values": 57.4812
+        "communication": 55.355000000000004,
+        "energy": 62.065000000000005,
+        "conflict": 65.58250000000001,
+        "values": 63.8275
       },
       "areasRounded": {
-        "communication": 44,
-        "energy": 34,
-        "conflict": 86,
-        "values": 57
+        "communication": 55,
+        "energy": 62,
+        "conflict": 66,
+        "values": 64
       },
       "overall": {
-        "lover": 51.15819688900837,
-        "business_partner": 57.626519894736774,
-        "family": 71.95533520683134
+        "lover": 61.195750000000004,
+        "business_partner": 61.884125000000004,
+        "family": 62.834625
       },
       "overallRounded": {
-        "lover": 51,
-        "business_partner": 58,
-        "family": 72
+        "lover": 61,
+        "business_partner": 62,
+        "family": 63
       }
     },
     {
@@ -486,26 +486,26 @@
         "chill": 71.4
       },
       "areas": {
-        "communication": 70.6104,
-        "energy": 74.2838,
-        "conflict": 80.87080000000003,
-        "values": 51.10860000000002
+        "communication": 69.58,
+        "energy": 84.94,
+        "conflict": 63.07250000000001,
+        "values": 60.76375000000001
       },
       "areasRounded": {
-        "communication": 71,
-        "energy": 74,
-        "conflict": 81,
-        "values": 51
+        "communication": 70,
+        "energy": 85,
+        "conflict": 63,
+        "values": 61
       },
       "overall": {
-        "lover": 79.17890874854903,
-        "business_partner": 69.11549222934215,
-        "family": 76.19122147845671
+        "lover": 71.2386875,
+        "business_partner": 65.8471875,
+        "family": 64.77475000000001
       },
       "overallRounded": {
-        "lover": 79,
-        "business_partner": 69,
-        "family": 76
+        "lover": 71,
+        "business_partner": 66,
+        "family": 65
       }
     },
     {
@@ -525,26 +525,26 @@
         "chill": 51.7
       },
       "areas": {
-        "communication": 56.36939999999999,
-        "energy": 52.41544999999999,
-        "conflict": 49.8762,
-        "values": 77.22039999999998
+        "communication": 62.004999999999995,
+        "energy": 72.585,
+        "conflict": 48.17125,
+        "values": 73.3175
       },
       "areasRounded": {
-        "communication": 56,
-        "energy": 52,
-        "conflict": 50,
-        "values": 77
+        "communication": 62,
+        "energy": 73,
+        "conflict": 48,
+        "values": 73
       },
       "overall": {
-        "lover": 56.951831536702706,
-        "business_partner": 68.8097194212417,
-        "family": 61.04587411436485
+        "lover": 63.41743749999999,
+        "business_partner": 65.386875,
+        "family": 59.7025625
       },
       "overallRounded": {
-        "lover": 57,
-        "business_partner": 69,
-        "family": 61
+        "lover": 63,
+        "business_partner": 65,
+        "family": 60
       }
     },
     {
@@ -564,26 +564,26 @@
         "chill": 59
       },
       "areas": {
-        "communication": 48.3136,
-        "energy": 50.42420000000001,
-        "conflict": 77.06440000000002,
-        "values": 62.95940000000002
+        "communication": 57.72,
+        "energy": 71.46000000000001,
+        "conflict": 61.24250000000001,
+        "values": 66.46125
       },
       "areasRounded": {
-        "communication": 48,
-        "energy": 50,
-        "conflict": 77,
-        "values": 63
+        "communication": 58,
+        "energy": 71,
+        "conflict": 61,
+        "values": 66
       },
       "overall": {
-        "lover": 59.82644116166238,
-        "business_partner": 63.60262008824012,
-        "family": 70.94436038909834
+        "lover": 64.03381250000001,
+        "business_partner": 63.732062500000005,
+        "family": 62.61450000000001
       },
       "overallRounded": {
-        "lover": 60,
+        "lover": 64,
         "business_partner": 64,
-        "family": 71
+        "family": 63
       }
     },
     {
@@ -603,26 +603,26 @@
         "chill": 30.2
       },
       "areas": {
-        "communication": 37.48479999999999,
-        "energy": 32.98970000000001,
-        "conflict": 61.89340000000001,
-        "values": 60.447799999999994
+        "communication": 51.959999999999994,
+        "energy": 61.61000000000001,
+        "conflict": 53.948750000000004,
+        "values": 65.25375
       },
       "areasRounded": {
-        "communication": 37,
-        "energy": 33,
-        "conflict": 62,
-        "values": 60
+        "communication": 52,
+        "energy": 62,
+        "conflict": 54,
+        "values": 65
       },
       "overall": {
-        "lover": 37.46189247402405,
-        "business_partner": 48.23218129345158,
-        "family": 53.464722157584895
+        "lover": 57.34625,
+        "business_partner": 59.3049375,
+        "family": 57.3255625
       },
       "overallRounded": {
-        "lover": 37,
-        "business_partner": 48,
-        "family": 53
+        "lover": 57,
+        "business_partner": 59,
+        "family": 57
       }
     },
     {
@@ -642,26 +642,26 @@
         "chill": 76.1
       },
       "areas": {
-        "communication": 71.37180000000002,
-        "energy": 64.82315000000003,
-        "conflict": 65.224,
-        "values": 55.89
+        "communication": 69.98500000000001,
+        "energy": 79.59500000000001,
+        "conflict": 55.550000000000004,
+        "values": 63.0625
       },
       "areasRounded": {
-        "communication": 71,
-        "energy": 65,
-        "conflict": 65,
-        "values": 56
+        "communication": 70,
+        "energy": 80,
+        "conflict": 56,
+        "values": 63
       },
       "overall": {
-        "lover": 71.46010531193573,
-        "business_partner": 66.35116153076991,
-        "family": 67.7508873017405
+        "lover": 68.220875,
+        "business_partner": 64.943875,
+        "family": 61.893
       },
       "overallRounded": {
-        "lover": 71,
-        "business_partner": 66,
-        "family": 68
+        "lover": 68,
+        "business_partner": 65,
+        "family": 62
       }
     }
   ]

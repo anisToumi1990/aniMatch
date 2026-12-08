@@ -394,7 +394,7 @@
       "type": "family",
       "expected": [
         {
-          "focus": "communication",
+          "focus": "quality_time",
           "reason": "area"
         },
         {
@@ -402,7 +402,7 @@
           "reason": "default"
         },
         {
-          "focus": "quality_time",
+          "focus": "communication",
           "reason": "default"
         }
       ]
@@ -507,11 +507,11 @@
           "reason": "challenge"
         },
         {
-          "focus": "decisions",
-          "reason": "area"
+          "focus": "routine_change",
+          "reason": "challenge"
         },
         {
-          "focus": "routine_change",
+          "focus": "planning",
           "reason": "challenge"
         }
       ]
@@ -545,11 +545,11 @@
           "reason": "challenge"
         },
         {
-          "focus": "communication",
-          "reason": "area"
+          "focus": "routine_change",
+          "reason": "challenge"
         },
         {
-          "focus": "routine_change",
+          "focus": "planning",
           "reason": "challenge"
         }
       ]
@@ -948,7 +948,7 @@
           "reason": "challenge"
         },
         {
-          "focus": "communication",
+          "focus": "quality_time",
           "reason": "area"
         },
         {
@@ -986,7 +986,7 @@
           "reason": "challenge"
         },
         {
-          "focus": "decisions",
+          "focus": "quality_time",
           "reason": "area"
         },
         {
@@ -1133,7 +1133,7 @@
           "reason": "challenge"
         },
         {
-          "focus": "communication",
+          "focus": "quality_time",
           "reason": "area"
         },
         {
@@ -1536,7 +1536,7 @@
           "reason": "challenge"
         },
         {
-          "focus": "conflict",
+          "focus": "quality_time",
           "reason": "area"
         },
         {
@@ -1574,11 +1574,11 @@
           "reason": "challenge"
         },
         {
-          "focus": "conflict",
+          "focus": "quality_time",
           "reason": "area"
         },
         {
-          "focus": "appreciation",
+          "focus": "conflict",
           "reason": "challenge"
         }
       ]
@@ -1683,7 +1683,7 @@
           "reason": "challenge"
         },
         {
-          "focus": "conflict",
+          "focus": "quality_time",
           "reason": "area"
         },
         {
@@ -1721,11 +1721,11 @@
           "reason": "challenge"
         },
         {
-          "focus": "conflict",
+          "focus": "quality_time",
           "reason": "area"
         },
         {
-          "focus": "appreciation",
+          "focus": "conflict",
           "reason": "challenge"
         }
       ]

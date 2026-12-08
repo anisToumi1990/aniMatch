@@ -22,7 +22,10 @@ interface AreaBreakdownProps {
   areas: AreaScores;
 }
 
-/** Compatibility v2: the 4 area bars, then "Where you click" / "Where you clash". */
+/**
+ * Compatibility v2: the 4 area bars (raw scores), then "Where you click" / "Where you clash".
+ * Colours and highlights compare each area with what's typical for it (lib/compatibilityV2.ts).
+ */
 export function AreaBreakdown({ areas }: AreaBreakdownProps) {
   const { click, clash } = getClickAndClash(areas);
 
@@ -31,7 +34,7 @@ export function AreaBreakdown({ areas }: AreaBreakdownProps) {
       <View style={styles.grid}>
         {COMPATIBILITY_AREAS.map(area => {
           const score = Math.round(areas[area]);
-          const color = LEVEL_COLORS[getAreaLevel(score)];
+          const color = LEVEL_COLORS[getAreaLevel(area, score)];
           return (
             <View
               key={area}

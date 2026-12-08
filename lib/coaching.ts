@@ -16,7 +16,7 @@
  * Scores are compared in tenths of a point (integers), like lib/personalInsights.ts.
  */
 import { QUIZ_V2_TRAITS, QuizV2Trait, TraitScores } from './quizV2Scoring';
-import { AreaScores, COMPATIBILITY_AREAS, CompatibilityArea, RelationshipType } from './compatibilityV2';
+import { AreaScores, CompatibilityArea, RelationshipType, getWeakestArea } from './compatibilityV2';
 
 export const COACHING_FOCUSES = [
   'conflict',
@@ -116,10 +116,8 @@ export function suggestCoachingFocuses(
   };
   add(challenges[0], 'challenge');
   if (areas) {
-    const weakest = COMPATIBILITY_AREAS.map((area, index) => ({ area, index, value: tenths(areas[area]) })).sort(
-      (a, b) => a.value - b.value || a.index - b.index
-    )[0];
-    add(AREA_FOCUS[weakest.area], 'area');
+    // Weakest = furthest below the area's typical score (raw areas don't sit at the same level).
+    add(AREA_FOCUS[getWeakestArea(areas)], 'area');
   }
   challenges.slice(1).forEach(focus => add(focus, 'challenge'));
   DEFAULT_FOCUS_ORDER[relationshipType].forEach(focus => add(focus, 'default'));
