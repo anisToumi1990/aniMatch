@@ -60,7 +60,7 @@ AniMatch ("animatchaura") is an Expo SDK 58 / React Native 0.88 (React 19.3) app
 - Changing questions or profiles: edit the doc, re-run the simulation, regenerate/update the seed in `supabase/migrations/20261121100100_quiz_v2_seed.sql` (upserts by id) and keep `scripts/quiz-v2-simulation.js` in sync.
 
 **Invite → compatibility flow** (some of it lives in the database, not in this repo):
-1. `AccountModal` inserts a row into `invites` with `recipient_email`, plus `recipient_user_id` if a profile with that email already exists. (Or a share link, see Invite links.)
+1. `InviteForm` (inside `InviteModal`, opened from Home, the Account menu and other screens) inserts a row into `invites` with `recipient_email`, plus `recipient_user_id` if a profile with that email already exists. (Or a share link, see Invite links.)
 2. The app never inserts `notifications` rows; database triggers create them (see Notifications below). Nothing sends an email to invitees who don't have an account.
 3. In `app/(tabs)/invites.tsx` (the Invites tab), accepting an invite sets its `status` and `relationship_type`, then calls the RPC `create_compatibility_results(invite_id)`.
 4. After every quiz, `updateUserCompatibilityResults` runs the RPC `update_user_compatibility_results` if the user already has results, then calls `create_compatibility_results` for each accepted invite that has no `compatibility_results` row yet (matched by user pair in either order plus `relationship_type`). This also covers invites accepted before the other person took the quiz, since `create_compatibility_results` only inserts once both users have a result. Errors are logged, not thrown.
