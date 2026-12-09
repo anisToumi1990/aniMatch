@@ -1,4 +1,4 @@
-import { NO_SUBSCRIPTION, describeSubscription, parseSubscription, parseSubscriptionReturn } from '../subscription';
+import { NO_SUBSCRIPTION, getSubscriptionCard, parseSubscription, parseSubscriptionReturn } from '../subscription';
 import {
   subscriptionIdFromEvent,
   subscriptionRecordFromStripe,
@@ -36,15 +36,65 @@ describe('parseSubscription', () => {
   });
 });
 
-describe('describeSubscription', () => {
-  const base = { ...NO_SUBSCRIPTION, isActive: true, currentPeriodEnd: '2027-01-06T12:00:00Z' };
-  it('describes each state', () => {
-    expect(describeSubscription(NO_SUBSCRIPTION)).toBe('Not subscribed');
-    expect(describeSubscription({ ...base, status: 'active', interval: 'month' })).toBe('Monthly, renews 6 Jan 2027');
-    expect(describeSubscription({ ...base, status: 'active', interval: 'year', cancelAtPeriodEnd: true })).toBe('Yearly, ends 6 Jan 2027');
-    expect(describeSubscription({ ...base, status: 'trialing', trialEnd: '2026-12-13T12:00:00Z' })).toBe('Free trial until 13 Dec 2026');
-    expect(describeSubscription({ ...NO_SUBSCRIPTION, status: 'past_due' })).toBe('Payment problem: update your card');
-    expect(describeSubscription({ ...NO_SUBSCRIPTION, status: 'canceled' })).toBe('Ended');
+describe('getSubscriptionCard', () => {
+  const base = { ...NO_SUBSCRIPTION, isActive: true, hasBillingAccount: true, currentPeriodEnd: '2027-01-06T12:00:00Z' };
+  const now = new Date('2026-12-09T12:00:00Z');
+
+  it('shows the plan and renewal date when active', () => {
+    expect(getSubscriptionCard({ ...base, status: 'active', interval: 'month' }, now)).toEqual({
+      kind: 'active',
+      title: 'Monthly plan · renews 6 Jan 2027',
+      trialProgress: null,
+      canManage: true,
+      canUpgrade: false,
+    });
+    expect(getSubscriptionCard({ ...base, status: 'active', interval: 'year' }, now).title).toBe('Yearly plan · renews 6 Jan 2027');
+  });
+
+  it('counts the trial days left and the progress over 7 days', () => {
+    const trial = { ...base, status: 'trialing', trialEnd: '2026-12-14T12:00:00Z' };
+    const card = getSubscriptionCard(trial, now);
+    expect(card.kind).toBe('trial');
+    expect(card.title).toBe('Free trial: 5 days left');
+    expect(card.trialProgress).toBeCloseTo(2 / 7);
+    expect(card.canManage).toBe(true);
+    expect(getSubscriptionCard({ ...trial, trialEnd: '2026-12-10T08:00:00Z' }, now).title).toBe('Free trial: 1 day left');
+    expect(getSubscriptionCard({ ...trial, trialEnd: '2026-12-09T11:00:00Z' }, now)).toMatchObject({
+      title: 'Free trial: ends today',
+      trialProgress: 1,
+    });
+    // Falls back to the period end when there is no trial end.
+    expect(getSubscriptionCard({ ...trial, trialEnd: null, currentPeriodEnd: '2026-12-16T12:00:00Z' }, now)).toMatchObject({
+      title: 'Free trial: 7 days left',
+      trialProgress: 0,
+    });
+  });
+
+  it('shows the end date when cancelled but still active (trial or paid)', () => {
+    expect(getSubscriptionCard({ ...base, status: 'active', interval: 'year', cancelAtPeriodEnd: true }, now)).toMatchObject({
+      kind: 'ending',
+      title: 'Ends 6 Jan 2027',
+      canManage: true,
+    });
+    expect(
+      getSubscriptionCard({ ...base, status: 'trialing', cancelAtPeriodEnd: true, trialEnd: '2026-12-13T12:00:00Z' }, now).title,
+    ).toBe('Ends 13 Dec 2026');
+  });
+
+  it('warns about a payment issue', () => {
+    expect(getSubscriptionCard({ ...NO_SUBSCRIPTION, status: 'past_due', hasBillingAccount: true }, now)).toMatchObject({
+      kind: 'past_due',
+      title: 'Payment issue – update your card',
+      canManage: true,
+      canUpgrade: false,
+    });
+    expect(getSubscriptionCard({ ...NO_SUBSCRIPTION, status: 'unpaid', hasBillingAccount: true }, now).kind).toBe('past_due');
+  });
+
+  it('offers the upgrade when not subscribed or ended', () => {
+    for (const sub of [NO_SUBSCRIPTION, { ...NO_SUBSCRIPTION, status: 'canceled', hasBillingAccount: true }]) {
+      expect(getSubscriptionCard(sub, now)).toMatchObject({ kind: 'none', canManage: false, canUpgrade: true });
+    }
   });
 });
 
