@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
-import { View, StyleSheet, TouchableOpacity, Modal, TextInput, Keyboard, TouchableWithoutFeedback, Platform } from 'react-native';
+import React, { useRef, useState } from 'react';
+import { View, StyleSheet, TouchableOpacity, Modal, TextInput, Keyboard, Pressable, Platform, ScrollView } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../context/AuthContext';
 import { useRouter } from 'expo-router';
@@ -7,13 +8,16 @@ import { supabase } from '@/lib/supabase';
 import { ThemedView } from './ThemedView';
 import { ThemedText } from './ThemedText';
 import { useThemeColor } from '@/hooks/useThemeColor';
-import { Colors, withAlpha } from '@/constants/Colors';
-import { InviteForm, InviteLinkRoute } from './InviteForm';
-import { ShareInviteLink } from './invite/ShareInviteLink';
+import { Colors, getAuraColor, withAlpha } from '@/constants/Colors';
+import { InviteLinkRoute } from './InviteForm';
+import { InviteModal } from './InviteModal';
+import { AuraAvatar } from './AuraAvatar';
 import { getDisplayName } from '@/lib/names';
 import { AuraButton } from './AuraButton';
 import { useSubscription } from '@/context/SubscriptionContext';
-import { describeSubscription } from '@/lib/subscription';
+import { useQuiz } from '@/context/QuizContext';
+import { getSubscriptionCard } from '@/lib/subscription';
+import { getAccountSubtitle } from '@/lib/accountHeader';
 
 // The app is dark-only for now ("Aura glow"), so the light/dark toggle is hidden.
 // Flip this back on once light mode exists.
@@ -97,10 +101,17 @@ export function AccountModal({ visible, onClose }: AccountModalProps) {
   const [isDarkMode, setIsDarkMode] = useState(false);
   // Shown when not editing: the saved name, else the email name, else "Someone".
   const displayName = getDisplayName(state.fullName, user?.email);
-  // Bumped when the popup closes so the invite form remounts empty.
-  const [inviteFormKey, setInviteFormKey] = useState(0);
   const textColor = useThemeColor({}, 'text');
-  const { subscription, isSubscribed, openPaywall, openPortal } = useSubscription();
+  const insets = useSafeAreaInsets();
+  const { animalAura } = useQuiz();
+  const animalName = animalAura?.name ?? null;
+  const subtitle = getAccountSubtitle(animalName, user?.created_at);
+  const { subscription, openPaywall, openPortal } = useSubscription();
+  const subscriptionCard = getSubscriptionCard(subscription);
+  const [isInviteOpen, setIsInviteOpen] = useState(false);
+  // iOS can't present a modal while another one is still sliding away, so the
+  // invite popup opens from this modal's onDismiss there.
+  const isInvitePendingRef = useRef(false);
   const [isOpeningPortal, setIsOpeningPortal] = useState(false);
   const [portalError, setPortalError] = useState<string | null>(null);
 
@@ -187,9 +198,23 @@ export function AccountModal({ visible, onClose }: AccountModalProps) {
     }
   }
 
-  // Close the popup first, then switch tabs.
-  function handleOpenTab(route: InviteLinkRoute) {
+  function handleInvite() {
+    if (Platform.OS === 'ios') {
+      isInvitePendingRef.current = true;
+    } else {
+      setIsInviteOpen(true);
+    }
     handleClose();
+  }
+
+  function handleAccountDismiss() {
+    if (!isInvitePendingRef.current) return;
+    isInvitePendingRef.current = false;
+    setIsInviteOpen(true);
+  }
+
+  // The invite popup closes itself first, then this switches tabs.
+  function handleInviteLink(route: InviteLinkRoute) {
     router.navigate(route);
   }
 
@@ -197,7 +222,6 @@ export function AccountModal({ visible, onClose }: AccountModalProps) {
     clearMessageTimeouts();
     onClose();
     dispatch({ type: 'RESET' });
-    setInviteFormKey(key => key + 1);
   }
 
   const handleSignOut = async () => {
@@ -213,188 +237,255 @@ export function AccountModal({ visible, onClose }: AccountModalProps) {
     }
   };
 
+  function renderSubscriptionCard() {
+    const card = subscriptionCard;
+    return (
+      <View style={styles.subscriptionCard}>
+        <View style={styles.subscriptionHeader}>
+          <Ionicons name="compass-outline" size={16} color={Colors.textSecondary} />
+          <ThemedText type="secondary" style={styles.subscriptionLabel}>AniMatch Coaching</ThemedText>
+        </View>
+        <View style={styles.subscriptionTitleRow}>
+          {card.kind === 'past_due' ? (
+            <Ionicons name="alert-circle" size={18} color={Colors.danger} style={styles.subscriptionTitleIcon} />
+          ) : null}
+          <ThemedText
+            type={card.kind === 'none' ? 'secondary' : undefined}
+            style={[
+              card.kind === 'none' ? styles.subscriptionPitch : styles.subscriptionTitle,
+              card.kind === 'past_due' && styles.subscriptionWarning,
+            ]}
+            accessibilityRole={card.kind === 'past_due' ? 'alert' : undefined}
+          >
+            {card.title}
+          </ThemedText>
+        </View>
+        {card.trialProgress !== null ? (
+          <View
+            style={styles.trialTrack}
+            accessibilityRole="progressbar"
+            accessibilityLabel="Free trial used"
+            accessibilityValue={{ min: 0, max: 100, now: Math.round(card.trialProgress * 100) }}
+          >
+            <View style={[styles.trialFill, { width: `${Math.round(card.trialProgress * 100)}%` }]} />
+          </View>
+        ) : null}
+        {card.canManage ? (
+          <AuraButton
+            label="Manage subscription"
+            variant="secondary"
+            icon="card-outline"
+            onPress={handleManageSubscription}
+            isLoading={isOpeningPortal}
+            style={styles.subscriptionButton}
+          />
+        ) : null}
+        {card.canUpgrade ? (
+          <AuraButton
+            label="Upgrade to Coaching"
+            icon="sparkles-outline"
+            onPress={handleSubscribe}
+            style={styles.subscriptionButton}
+          />
+        ) : null}
+        {portalError ? (
+          <ThemedText style={[styles.errorText, styles.portalError]} accessibilityRole="alert">{portalError}</ThemedText>
+        ) : null}
+      </View>
+    );
+  }
+
   return (
-    <Modal
-      visible={visible}
-      transparent
-      animationType="slide"
-      onRequestClose={handleClose}
-    >
-      <TouchableWithoutFeedback
-        onPress={event => {
-          // On web, Keyboard.dismiss() blurs the focused input, so pressing the
-          // email field would immediately lose focus. Web has no soft keyboard
-          // to dismiss anyway, so only do this on native.
-          if (Platform.OS !== 'web') {
-            Keyboard.dismiss();
-          }
-          if (event.target === event.currentTarget) {
-            handleClose();
-          }
-        }}
-        accessible={false}
+    <>
+      <Modal
+        visible={visible}
+        transparent
+        animationType="slide"
+        onRequestClose={handleClose}
+        onDismiss={handleAccountDismiss}
       >
         <View style={[styles.modalOverlay, { backgroundColor: Colors.overlay }]}>
-          <ThemedView style={[styles.modalContent, { backgroundColor: Colors.card }]}>
-            <TouchableOpacity
-              style={styles.modalCloseButton}
-              onPress={handleClose}
-              accessibilityRole="button"
-              accessibilityLabel="Close account modal"
-            >
-              <Ionicons name="close" size={28} color={textColor} />
-            </TouchableOpacity>
+          <ScrollView
+            style={styles.scroll}
+            contentContainerStyle={[
+              styles.scrollContent,
+              { paddingTop: insets.top + 56, paddingBottom: insets.bottom + 24 },
+            ]}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+          >
+            {/* Tapping around the card closes the menu. */}
+            <Pressable
+              style={StyleSheet.absoluteFill}
+              onPress={() => {
+                if (Platform.OS !== 'web') Keyboard.dismiss();
+                handleClose();
+              }}
+              accessible={false}
+            />
+            <ThemedView style={[styles.modalContent, { backgroundColor: Colors.card }]}>
+              <TouchableOpacity
+                style={styles.modalCloseButton}
+                onPress={handleClose}
+                accessibilityRole="button"
+                accessibilityLabel="Close account modal"
+              >
+                <Ionicons name="close" size={28} color={textColor} />
+              </TouchableOpacity>
 
-            <View style={styles.profileSection}>
-              <View style={styles.avatarContainer}>
-                <ThemedText style={styles.avatarText}>
-                  {displayName.charAt(0).toUpperCase()}
-                </ThemedText>
-              </View>
-              
-              {state.isEditingName ? (
-                <View style={styles.nameEditContainer}>
-                  <TextInput
-                    style={[styles.nameInput, { color: textColor }]}
-                    value={state.fullName}
-                    onChangeText={handleFullNameChange}
-                    placeholder="Enter your name"
-                    placeholderTextColor={Colors.textMuted}
-                    keyboardAppearance="dark"
-                    autoFocus
-                  />
+              <View style={styles.profileSection}>
+                {animalName ? (
+                  <AuraAvatar animalName={animalName} size="medium" style={styles.auraAvatar} />
+                ) : (
+                  <View style={styles.avatarContainer}>
+                    <ThemedText style={styles.avatarText}>
+                      {displayName.charAt(0).toUpperCase()}
+                    </ThemedText>
+                  </View>
+                )}
+
+                {state.isEditingName ? (
+                  <View style={styles.nameEditContainer}>
+                    <TextInput
+                      style={[styles.nameInput, { color: textColor }]}
+                      value={state.fullName}
+                      onChangeText={handleFullNameChange}
+                      placeholder="Enter your name"
+                      placeholderTextColor={Colors.textMuted}
+                      keyboardAppearance="dark"
+                      autoFocus
+                    />
+                    <TouchableOpacity
+                      style={styles.saveButton}
+                      onPress={handleNameSave}
+                      disabled={state.isLoading}
+                      accessibilityRole="button"
+                      accessibilityLabel="Save name"
+                    >
+                      <Ionicons name="checkmark" size={22} color={Colors.onPrimary} />
+                    </TouchableOpacity>
+                  </View>
+                ) : (
                   <TouchableOpacity
-                    style={styles.saveButton}
-                    onPress={handleNameSave}
-                    disabled={state.isLoading}
+                    style={styles.nameContainer}
+                    onPress={() => dispatch({ type: 'SET_EDITING_NAME', isEditing: true })}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Edit name, ${displayName}`}
                   >
-                    <Ionicons name="checkmark" size={22} color={Colors.onPrimary} />
+                    <ThemedText style={styles.nameText}>{displayName}</ThemedText>
+                    <Ionicons name="pencil" size={16} color={textColor} style={styles.editIcon} />
                   </TouchableOpacity>
+                )}
+                {subtitle ? (
+                  <ThemedText type="secondary" style={styles.subtitleText}>
+                    {animalName ? (
+                      <ThemedText style={[styles.subtitleText, { color: getAuraColor(animalName) }]}>{animalName}</ThemedText>
+                    ) : null}
+                    {animalName ? subtitle.slice(animalName.length) : subtitle}
+                  </ThemedText>
+                ) : null}
+                <View style={styles.messageContainer}>
+                  {state.nameHasError && (
+                    <ThemedText style={styles.errorText} accessibilityRole="alert">
+                      {state.nameErrorMessage}
+                    </ThemedText>
+                  )}
+                  {state.nameIsSuccess && (
+                    <ThemedText style={styles.successText}>
+                      {state.nameSuccessMessage}
+                    </ThemedText>
+                  )}
                 </View>
-              ) : (
-                <TouchableOpacity
-                  style={styles.nameContainer}
-                  onPress={() => dispatch({ type: 'SET_EDITING_NAME', isEditing: true })}
-                >
-                  <ThemedText style={styles.nameText}>{displayName}</ThemedText>
-                  <Ionicons name="pencil" size={16} color={textColor} style={styles.editIcon} />
-                </TouchableOpacity>
+              </View>
+
+              {SHOW_THEME_TOGGLE && (
+                <View style={styles.section}>
+                  <ThemedText style={styles.sectionTitle}>Theme</ThemedText>
+                  <View style={styles.themeOptions}>
+                    <TouchableOpacity
+                      style={[
+                        styles.themeOption,
+                        !isDarkMode && styles.selectedThemeOption,
+                      ]}
+                      onPress={() => setIsDarkMode(false)}
+                    >
+                      <Ionicons name="sunny" size={24} color={!isDarkMode ? Colors.text : Colors.textMuted} />
+                      <ThemedText style={[
+                        styles.themeOptionText,
+                        !isDarkMode && styles.selectedThemeText,
+                      ]}>
+                        Light
+                      </ThemedText>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      style={[
+                        styles.themeOption,
+                        isDarkMode && styles.selectedThemeOption,
+                      ]}
+                      onPress={() => setIsDarkMode(true)}
+                    >
+                      <Ionicons name="moon" size={24} color={isDarkMode ? Colors.text : Colors.textMuted} />
+                      <ThemedText style={[
+                        styles.themeOptionText,
+                        isDarkMode && styles.selectedThemeText,
+                      ]}>
+                        Dark
+                      </ThemedText>
+                    </TouchableOpacity>
+                  </View>
+                </View>
               )}
-              <View style={styles.messageContainer}>
-                {state.nameHasError && (
-                  <ThemedText style={styles.errorText} accessibilityRole="alert">
-                    {state.nameErrorMessage}
-                  </ThemedText>
-                )}
-                {state.nameIsSuccess && (
-                  <ThemedText style={styles.successText}>
-                    {state.nameSuccessMessage}
-                  </ThemedText>
-                )}
-              </View>
-            </View>
 
-            {SHOW_THEME_TOGGLE && (
               <View style={styles.section}>
-                <ThemedText style={styles.sectionTitle}>Theme</ThemedText>
-                <View style={styles.themeOptions}>
-                  <TouchableOpacity
-                    style={[
-                      styles.themeOption,
-                      !isDarkMode && styles.selectedThemeOption,
-                    ]}
-                    onPress={() => setIsDarkMode(false)}
-                  >
-                    <Ionicons name="sunny" size={24} color={!isDarkMode ? Colors.text : Colors.textMuted} />
-                    <ThemedText style={[
-                      styles.themeOptionText,
-                      !isDarkMode && styles.selectedThemeText,
-                    ]}>
-                      Light
-                    </ThemedText>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    style={[
-                      styles.themeOption,
-                      isDarkMode && styles.selectedThemeOption,
-                    ]}
-                    onPress={() => setIsDarkMode(true)}
-                  >
-                    <Ionicons name="moon" size={24} color={isDarkMode ? Colors.text : Colors.textMuted} />
-                    <ThemedText style={[
-                      styles.themeOptionText,
-                      isDarkMode && styles.selectedThemeText,
-                    ]}>
-                      Dark
-                    </ThemedText>
-                  </TouchableOpacity>
-                </View>
+                {renderSubscriptionCard()}
               </View>
-            )}
 
-            <View style={styles.section}>
-              <ThemedText style={styles.sectionTitle}>Subscription</ThemedText>
-              <ThemedText type="secondary" style={styles.subscriptionStatus}>
-                AniMatch Coaching: {describeSubscription(subscription)}
-              </ThemedText>
-              {subscription.hasBillingAccount ? (
+              <View style={styles.section}>
                 <AuraButton
-                  label="Manage subscription"
+                  label="Invite someone"
                   variant="secondary"
-                  icon="card-outline"
-                  onPress={handleManageSubscription}
-                  isLoading={isOpeningPortal}
+                  icon="person-add-outline"
+                  onPress={handleInvite}
                 />
-              ) : null}
-              {!isSubscribed ? (
-                <AuraButton
-                  label="Get AniMatch Coaching"
-                  icon="compass-outline"
-                  onPress={handleSubscribe}
-                  style={subscription.hasBillingAccount ? styles.subscriptionButtonGap : undefined}
-                />
-              ) : null}
-              {portalError ? (
-                <ThemedText style={styles.errorText} accessibilityRole="alert">{portalError}</ThemedText>
-              ) : null}
-            </View>
+              </View>
 
-            <View style={styles.section}>
-              <ThemedText style={styles.sectionTitle}>Invite friends</ThemedText>
-              <InviteForm key={inviteFormKey} onLinkPress={handleOpenTab} />
-              <ShareInviteLink key={`link-${inviteFormKey}`} />
-            </View>
-
-            <TouchableOpacity
-              style={styles.signOutButton}
-              onPress={handleSignOut}
-            >
-              <Ionicons name="log-out-outline" size={20} color={Colors.danger} />
-              <ThemedText style={styles.signOutText}>Sign out</ThemedText>
-            </TouchableOpacity>
-          </ThemedView>
+              <TouchableOpacity
+                style={styles.signOutButton}
+                onPress={handleSignOut}
+                accessibilityRole="button"
+              >
+                <Ionicons name="log-out-outline" size={20} color={Colors.danger} />
+                <ThemedText style={styles.signOutText}>Sign out</ThemedText>
+              </TouchableOpacity>
+            </ThemedView>
+          </ScrollView>
         </View>
-      </TouchableWithoutFeedback>
-    </Modal>
+      </Modal>
+      <InviteModal visible={isInviteOpen} onClose={() => setIsInviteOpen(false)} onLinkPress={handleInviteLink} />
+    </>
   );
 }
 
 const styles = StyleSheet.create({
   modalOverlay: {
     flex: 1,
-    justifyContent: 'flex-start',
+  },
+  scroll: {
+    flex: 1,
+  },
+  scrollContent: {
+    flexGrow: 1,
     alignItems: 'center',
-    paddingTop: 125,
+    paddingHorizontal: 16,
   },
   modalContent: {
     borderRadius: 24,
     borderWidth: 1,
     borderColor: Colors.border,
     padding: 24,
-    width: '90%',
+    width: '100%',
     maxWidth: 400,
     alignItems: 'center',
-    marginHorizontal: 20,
   },
   modalCloseButton: {
     position: 'absolute',
@@ -405,7 +496,10 @@ const styles = StyleSheet.create({
   },
   profileSection: {
     alignItems: 'center',
-    marginBottom: 32,
+    marginBottom: 16,
+  },
+  auraAvatar: {
+    marginBottom: 12,
   },
   avatarContainer: {
     width: 80,
@@ -439,6 +533,11 @@ const styles = StyleSheet.create({
   },
   editIcon: {
     opacity: 0.6,
+  },
+  subtitleText: {
+    fontSize: 14,
+    lineHeight: 20,
+    textAlign: 'center',
   },
   nameEditContainer: {
     flexDirection: 'row',
@@ -510,12 +609,61 @@ const styles = StyleSheet.create({
     color: Colors.success,
     fontSize: 14,
   },
-  subscriptionStatus: {
+  subscriptionCard: {
+    backgroundColor: Colors.cardRaised,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    borderRadius: 16,
+    padding: 16,
+  },
+  subscriptionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginBottom: 8,
+  },
+  subscriptionLabel: {
+    fontSize: 13,
+    lineHeight: 18,
+    fontWeight: '500',
+  },
+  subscriptionTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  subscriptionTitleIcon: {
+    marginRight: 6,
+  },
+  subscriptionTitle: {
+    flexShrink: 1,
+    fontSize: 16,
+    lineHeight: 22,
+    fontWeight: '500',
+  },
+  subscriptionPitch: {
+    flexShrink: 1,
     fontSize: 14,
     lineHeight: 20,
-    marginBottom: 12,
   },
-  subscriptionButtonGap: {
+  subscriptionWarning: {
+    color: Colors.danger,
+  },
+  trialTrack: {
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: Colors.border,
+    overflow: 'hidden',
+    marginTop: 10,
+  },
+  trialFill: {
+    height: '100%',
+    borderRadius: 2,
+    backgroundColor: Colors.text,
+  },
+  subscriptionButton: {
+    marginTop: 14,
+  },
+  portalError: {
     marginTop: 8,
   },
   signOutButton: {

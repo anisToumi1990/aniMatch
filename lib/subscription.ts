@@ -73,22 +73,61 @@ function formatDay(iso: string | null, locale?: string): string | null {
   return date.toLocaleDateString(locale ?? 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
-/** One line for the Account menu. */
-export function describeSubscription(sub: MySubscription, locale?: string): string {
-  const periodEnd = formatDay(sub.currentPeriodEnd, locale);
-  if (sub.isActive && sub.status === 'trialing') {
-    const trialEnd = formatDay(sub.trialEnd ?? sub.currentPeriodEnd, locale);
-    if (sub.cancelAtPeriodEnd) return trialEnd ? `Free trial, ends ${trialEnd}` : 'Free trial, cancelled';
-    return trialEnd ? `Free trial until ${trialEnd}` : 'Free trial';
+export type SubscriptionCardKind = 'trial' | 'active' | 'ending' | 'past_due' | 'none';
+
+export interface SubscriptionCard {
+  kind: SubscriptionCardKind;
+  /** Main line, e.g. "Free trial: 5 days left" or "Monthly plan · renews 6 Jan 2027". */
+  title: string;
+  /** Trial only: share of the trial already used, 0-1 (for the progress bar). */
+  trialProgress: number | null;
+  /** "Manage subscription" (Stripe portal): needs a billing account. */
+  canManage: boolean;
+  /** "Upgrade to Coaching" (opens the paywall). */
+  canUpgrade: boolean;
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+function trialDaysLeft(trialEnd: Date, now: Date): number {
+  return Math.max(0, Math.ceil((trialEnd.getTime() - now.getTime()) / DAY_MS));
+}
+
+function toDate(iso: string | null): Date | null {
+  if (!iso) return null;
+  const date = new Date(iso);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+/** What the Account menu's subscription card shows. */
+export function getSubscriptionCard(sub: MySubscription, now: Date = new Date(), locale?: string): SubscriptionCard {
+  const base = { trialProgress: null, canManage: sub.hasBillingAccount, canUpgrade: false };
+  const isTrial = sub.status === 'trialing';
+  const endIso = isTrial ? sub.trialEnd ?? sub.currentPeriodEnd : sub.currentPeriodEnd;
+
+  if (sub.isActive && sub.cancelAtPeriodEnd) {
+    const ends = formatDay(endIso, locale);
+    return { ...base, kind: 'ending', title: ends ? `Ends ${ends}` : 'Cancelled' };
+  }
+  if (sub.isActive && isTrial) {
+    const trialEnd = toDate(endIso);
+    if (!trialEnd) return { ...base, kind: 'trial', title: 'Free trial' };
+    const daysLeft = trialDaysLeft(trialEnd, now);
+    const msLeft = Math.max(0, trialEnd.getTime() - now.getTime());
+    const trialProgress = Math.min(1, Math.max(0, 1 - msLeft / (SUBSCRIPTION_TRIAL_DAYS * DAY_MS)));
+    const title =
+      daysLeft === 0 ? 'Free trial: ends today' : `Free trial: ${daysLeft} ${daysLeft === 1 ? 'day' : 'days'} left`;
+    return { ...base, kind: 'trial', title, trialProgress };
   }
   if (sub.isActive) {
-    const plan = sub.interval === 'year' ? 'Yearly' : sub.interval === 'month' ? 'Monthly' : 'Active';
-    if (sub.cancelAtPeriodEnd) return periodEnd ? `${plan}, ends ${periodEnd}` : `${plan}, cancelled`;
-    return periodEnd ? `${plan}, renews ${periodEnd}` : plan;
+    const plan = sub.interval === 'year' ? 'Yearly plan' : sub.interval === 'month' ? 'Monthly plan' : 'Coaching';
+    const renews = formatDay(endIso, locale);
+    return { ...base, kind: 'active', title: renews ? `${plan} · renews ${renews}` : plan };
   }
-  if (sub.status === 'past_due' || sub.status === 'unpaid') return 'Payment problem: update your card';
-  if (sub.status === 'canceled' || sub.status === 'incomplete_expired') return 'Ended';
-  return 'Not subscribed';
+  if (sub.status === 'past_due' || sub.status === 'unpaid') {
+    return { ...base, kind: 'past_due', title: 'Payment issue – update your card' };
+  }
+  return { ...base, kind: 'none', title: 'Every match unlocked, plus a 2-week plan for each one.', canManage: false, canUpgrade: true };
 }
 
 /** Return URL query: `?subscription=success|cancel`. */
