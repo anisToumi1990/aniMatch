@@ -16,6 +16,7 @@ import { Colors } from '@/constants/Colors';
 import { NavigationTheme } from '@/constants/Theme';
 import { GuestResultPrompt } from '@/components/quiz/GuestResultPrompt';
 import { PendingInviteClaimer } from '@/components/invite/PendingInviteClaimer';
+import { WebHead } from '@/components/web/WebHead';
 
 // Prevent the splash screen from auto-hiding before asset loading is complete.
 SplashScreen.preventAutoHideAsync();
@@ -38,10 +39,16 @@ export default function RootLayout() {
     }
   }, [loaded]);
 
-  if (!loaded) {
-    return null;
-  }
+  return (
+    <>
+      {/* Outside the font gate so the static export always includes it. */}
+      <WebHead />
+      {loaded ? <AppProviders /> : null}
+    </>
+  );
+}
 
+function AppProviders() {
   return (
     <SafeAreaProvider>
       <AuthProvider>

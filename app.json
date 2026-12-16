@@ -20,6 +20,7 @@
       }
     },
     "web": {
+      "name": "AniMatch Aura",
       "bundler": "metro",
       "output": "static",
       "favicon": "./assets/images/favicon.png"
