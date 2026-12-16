@@ -7,6 +7,7 @@
  */
 import { RELATIONSHIP_TYPES } from './compatibilityV2';
 import { formatRelationshipType } from './compatibility';
+import { APP_NAME } from '@/constants/Brand';
 
 export type InviteRelationshipType = (typeof RELATIONSHIP_TYPES)[number];
 
@@ -42,7 +43,7 @@ export function buildInviteUrl(origin: string, token: string): string {
 }
 
 export function buildInviteShareMessage(inviterFirstName: string, url: string): string {
-  return `${inviterFirstName} invited you to see how you two match on AniMatch Aura: ${url}`;
+  return `${inviterFirstName} invited you to see how you two match on ${APP_NAME}: ${url}`;
 }
 
 /** "Lover", "Business partner", "Family". */

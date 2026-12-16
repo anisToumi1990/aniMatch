@@ -39,6 +39,7 @@ import { CoachingSection } from '@/components/coaching/CoachingSection';
 import { useSubscription } from '@/context/SubscriptionContext';
 import { clearPendingCoachingStart } from '@/lib/coachingPendingStart';
 import { parseSubscriptionReturn } from '@/lib/subscription';
+import { APP_NAME, COACHING_NAME } from '@/constants/Brand';
 
 type IoniconName = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -268,7 +269,7 @@ export default function CompatibilityScreen() {
     const confirmation = outcome === 'cancel' ? Promise.resolve(null) : confirmCheckout();
     confirmation.then(isActive => {
       if (isActive === null) showShareToast('Checkout cancelled. Nothing was charged.');
-      else showShareToast(isActive ? 'Welcome to AniMatch Coaching!' : "We're still waiting for Stripe. Check again in a minute.");
+      else showShareToast(isActive ? `Welcome to ${COACHING_NAME}!` : "We're still waiting for Stripe. Check again in a minute.");
     });
   }, [subscriptionReturn, confirmCheckout, router]);
 
@@ -365,8 +366,8 @@ export default function CompatibilityScreen() {
       const { nameB } = getShareCardProps(result);
       const outcome = await shareCardImage(shareCardRef.current, {
         fileName: 'animatch-our-match.png',
-        title: 'Our AniMatch',
-        message: `${nameB} and I are a ${Math.round(result.compatibility_score ?? 0)}% match on AniMatch. Are you compatible?`,
+        title: `Our ${APP_NAME} match`,
+        message: `${nameB} and I are a ${Math.round(result.compatibility_score ?? 0)}% match on ${APP_NAME}. Are you compatible?`,
         url: buildShareUrl('share-match'),
       });
       if (outcome === 'downloaded') showShareToast('Match card saved as an image.');

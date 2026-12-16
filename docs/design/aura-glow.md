@@ -28,7 +28,7 @@ Dark only for now. Hide the light/dark toggle in the account popup.
 - **Primary button:** light pill (`#F2F2F5` background, `#0E0F13` text, fully rounded).
 - **Secondary button:** outline `#2A2C36`.
 - **Titles:** medium weight (500), sentence case, generous spacing.
-- **Wordmark:** small "ANIMATCH" with wide letter spacing at the top.
+- **Wordmark:** small "ANIMATCH AURA" with wide letter spacing at the top.
 - All colors live in `constants/Colors.ts` as named tokens; no hardcoded colors in screens.
 
 ## Aura colors

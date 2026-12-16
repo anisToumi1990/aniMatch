@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-AniMatch ("animatchaura") is an Expo SDK 58 / React Native 0.88 (React 19.3) app using expo-router and TypeScript (strict), with Supabase as the backend. Users take a 15-question trait quiz (quiz v2) that matches them to one of 15 "Animal Auras", invite other users, and see how compatible they are for a chosen relationship type (Lover / Business Partner / Family), scored from both people's traits (compatibility v2).
+AniMatch Aura (code name and slug "animatchaura") is an Expo SDK 58 / React Native 0.88 (React 19.3) app using expo-router and TypeScript (strict), with Supabase as the backend. Users take a 15-question trait quiz (quiz v2) that matches them to one of 15 "Animal Auras", invite other users, and see how compatible they are for a chosen relationship type (Lover / Business Partner / Family), scored from both people's traits (compatibility v2).
 
 ## Commands
 
@@ -18,6 +18,12 @@ AniMatch ("animatchaura") is an Expo SDK 58 / React Native 0.88 (React 19.3) app
 
 - `.env` needs `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY`. `lib/supabase/index.ts` throws at import time if either one is missing.
 - **Never commit `.env`.** Don't stage it, even if `git add -A` or `git status` shows it.
+
+## Name and auth emails
+
+- The user-facing name is "AniMatch Aura" (wordmark "ANIMATCH AURA", subscription "AniMatch Aura Coaching"): use `constants/Brand.ts` (`APP_NAME`, `APP_WORDMARK`, `COACHING_NAME`) instead of hardcoding it. It's a display name only: the slug, scheme `animatchaura://`, bundle / package ids, Firebase / Supabase / Stripe ids, table names, storage keys (`animatch.*`) and share-image file names (`animatch-*.png`) keep the old spelling.
+- Supabase Auth email templates (confirm signup, reset password, magic link, change email, invite user): `supabase/templates/*.html`, pasted by hand into the dashboard. Subjects and where to paste them: `docs/auth-emails.md`.
+- The only trigger text naming the app is the `email_queue` subject in `send_invite_notification()` (latest: `20261216090000_rename_invite_email_subject.sql`).
 
 ## Web hosting (Firebase)
 

@@ -16,7 +16,7 @@ Supabase secrets. Never put them in the repo, in `.env` or in `.env.example`.
 ## 1. Stripe (test mode)
 
 1. Create a Stripe account (or use yours) and keep the **Test mode** toggle on.
-2. Product catalog → **Add product**: name "AniMatch match details", **one-off** price
+2. Product catalog → **Add product**: name "AniMatch Aura match details", **one-off** price
    **€1.99 EUR**. Copy the price id (`price_…`).
 3. Developers → API keys: copy the **secret key** (`sk_test_…`).
 4. Developers → Webhooks → **Add endpoint**:
@@ -98,7 +98,7 @@ in Supabase secrets, test mode only.
 
 ## 1. Stripe (Test mode on)
 
-1. **Product catalog → Add product**: name "AniMatch Coaching", with two **recurring** prices:
+1. **Product catalog → Add product**: name "AniMatch Aura Coaching", with two **recurring** prices:
    - **€6.99 EUR, monthly**. Copy its price id (`price_…`) → `STRIPE_SUB_MONTHLY_PRICE_ID`.
    - **€69.99 EUR, yearly**. Copy its price id → `STRIPE_SUB_YEARLY_PRICE_ID`.
 
@@ -121,7 +121,7 @@ in Supabase secrets, test mode only.
    - Cancellations: **allow**, mode **at the end of the billing period** (the app shows "ends
      <date>" until then), optionally ask for a reason.
    - Subscriptions: **allow switching plans** between the monthly and yearly prices of
-     "AniMatch Coaching" (add both under the product), proration as you prefer.
+     "AniMatch Aura Coaching" (add both under the product), proration as you prefer.
    - Default redirect link: `https://animatch-df5b1.web.app/`.
 4. **Settings → Billing → Subscriptions and emails** (optional but recommended): turn on
    the reminder email before a free trial ends, and failed-payment emails / retries

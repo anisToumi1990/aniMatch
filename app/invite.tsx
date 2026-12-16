@@ -22,6 +22,7 @@ import {
 import { claimInvite, getInvitePreview } from '@/lib/supabase/inviteLinks';
 import { clearPendingInvite, savePendingInvite } from '@/lib/pendingInvite';
 import { loadPendingGuestResult } from '@/lib/guestQuiz';
+import { APP_NAME, APP_WORDMARK } from '@/constants/Brand';
 
 type ScreenState =
   | { kind: 'loading' }
@@ -142,7 +143,7 @@ export default function InviteScreen() {
       return (
         <>
           <View style={styles.content}>
-            <ThemedText type="wordmark" style={styles.wordmark}>ANIMATCH</ThemedText>
+            <ThemedText type="wordmark" style={styles.wordmark} numberOfLines={1}>{APP_WORDMARK}</ThemedText>
             <ThemedText style={styles.title}>{problem?.title ?? "This invite can't be used"}</ThemedText>
             {problem ? (
               <ThemedText type="secondary" style={styles.text}>{problem.message}</ThemedText>
@@ -158,7 +159,7 @@ export default function InviteScreen() {
               />
             ) : (
               <AuraButton
-                label={isSignedIn ? 'Go to AniMatch' : 'Discover your aura'}
+                label={isSignedIn ? `Go to ${APP_NAME}` : 'Discover your aura'}
                 size="large"
                 onPress={() => router.replace(isSignedIn ? '/(tabs)' : '/welcome')}
                 style={styles.button}
@@ -174,7 +175,7 @@ export default function InviteScreen() {
     return (
       <>
         <View style={styles.content}>
-          <ThemedText type="wordmark" style={styles.wordmark}>ANIMATCH</ThemedText>
+          <ThemedText type="wordmark" style={styles.wordmark} numberOfLines={1}>{APP_WORDMARK}</ThemedText>
           <AuraAvatar animalName="Fox" size="large" />
           <ThemedText style={styles.title}>{name} invited you</ThemedText>
           {preview.relationshipType ? (

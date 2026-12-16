@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Colors, withAlpha } from '@/constants/Colors';
 import { getDisplayAppUrl } from '@/constants/AppLinks';
+import { APP_WORDMARK } from '@/constants/Brand';
 
 /** Layout size of a share card in points. Exported at 3x: 1080 x 1920 (9:16). */
 export const SHARE_CARD_WIDTH = 360;
@@ -41,7 +42,7 @@ export function ShareCardFrame({ tintColor, secondaryTintColor, footerTitle, chi
         style={StyleSheet.absoluteFill}
       />
 
-      <Text style={styles.wordmark}>ANIMATCH</Text>
+      <Text style={styles.wordmark}>{APP_WORDMARK}</Text>
       <View style={styles.content}>{children}</View>
       <View style={styles.footer}>
         <View style={[styles.footerLine, { backgroundColor: withAlpha(tintColor, 0.5) }]} />

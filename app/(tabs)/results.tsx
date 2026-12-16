@@ -24,6 +24,7 @@ import { AuraShareCard } from '@/components/share/AuraShareCard';
 import { shareCardImage } from '@/lib/share/shareCardImage';
 import { waitForNextPaint } from '@/lib/share/shareCardTypes';
 import { buildShareUrl } from '@/constants/AppLinks';
+import { APP_WORDMARK } from '@/constants/Brand';
 
 type SavedResultStatus = 'idle' | 'loading' | 'loaded' | 'empty' | 'error';
 
@@ -294,9 +295,9 @@ export default function ResultsScreen() {
                 </View>
               </View>
               
-              {/* Add AniMatch branding */}
+              {/* AniMatch Aura branding */}
               <View style={styles.brandingContainer}>
-                <ThemedText type="wordmark">ANIMATCH</ThemedText>
+                <ThemedText type="wordmark">{APP_WORDMARK}</ThemedText>
               </View>
             </View>
             

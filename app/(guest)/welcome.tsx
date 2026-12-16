@@ -7,6 +7,7 @@ import { ThemedText } from '@/components/ThemedText';
 import { AuraAvatar } from '@/components/AuraAvatar';
 import { AuraButton } from '@/components/AuraButton';
 import { Colors } from '@/constants/Colors';
+import { APP_WORDMARK } from '@/constants/Brand';
 
 /** First screen when signed out: start the quiz without an account, or log in. */
 export default function WelcomeScreen() {
@@ -17,7 +18,7 @@ export default function WelcomeScreen() {
       <SafeAreaView style={styles.container}>
         <StatusBar style="light" />
         <View style={styles.content}>
-          <ThemedText type="wordmark" style={styles.wordmark}>ANIMATCH</ThemedText>
+          <ThemedText type="wordmark" style={styles.wordmark} numberOfLines={1}>{APP_WORDMARK}</ThemedText>
           <AuraAvatar animalName="Fox" size="large" />
           <ThemedText style={styles.title}>What&apos;s your aura?</ThemedText>
           <ThemedText type="secondary" style={styles.pitch}>

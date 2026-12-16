@@ -243,7 +243,7 @@ export function AccountModal({ visible, onClose }: AccountModalProps) {
       <View style={styles.subscriptionCard}>
         <View style={styles.subscriptionHeader}>
           <Ionicons name="compass-outline" size={16} color={Colors.textSecondary} />
-          <ThemedText type="secondary" style={styles.subscriptionLabel}>AniMatch Coaching</ThemedText>
+          <ThemedText type="secondary" style={styles.subscriptionLabel}>Coaching</ThemedText>
         </View>
         <View style={styles.subscriptionTitleRow}>
           {card.kind === 'past_due' ? (

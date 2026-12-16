@@ -97,7 +97,7 @@ Deno.serve(async request => {
       const amount = Number(Deno.env.get('MATCH_UNLOCK_AMOUNT_CENTS') ?? DEFAULT_AMOUNT_CENTS);
       form.set('line_items[0][price_data][currency]', CURRENCY);
       form.set('line_items[0][price_data][unit_amount]', String(amount));
-      form.set('line_items[0][price_data][product_data][name]', 'AniMatch match details');
+      form.set('line_items[0][price_data][product_data][name]', 'AniMatch Aura match details');
     }
     form.set('metadata[user_id]', user.id);
     form.set('metadata[compatibility_result_id]', String(resultId));
