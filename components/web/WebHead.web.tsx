@@ -1,6 +1,7 @@
 import { Colors } from '@/constants/Colors';
+import { APP_NAME } from '@/constants/Brand';
 
-export const WEB_TITLE = 'AniMatch Aura';
+export const WEB_TITLE = APP_NAME;
 
 /**
  * Web: tab title and iPhone home-screen icon on every page. Plain elements, which React 19

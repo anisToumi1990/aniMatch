@@ -29,6 +29,7 @@ import { formatLongDate } from '@/lib/dateLabels';
 import { dismissQuizV2Banner, isQuizV2BannerDismissed, shouldShowQuizV2Banner } from '@/lib/quizV2Banner';
 import { shareCardImage } from '@/lib/share/shareCardImage';
 import { waitForNextPaint } from '@/lib/share/shareCardTypes';
+import { APP_NAME, APP_WORDMARK } from '@/constants/Brand';
 
 type ShareFeedback = { kind: 'info' | 'error'; text: string } | null;
 
@@ -206,8 +207,8 @@ export default function HomeScreen() {
         <Tabs.Screen
           options={{
             ...transparentHeaderOptions,
-            title: 'AniMatch',
-            headerTitle: () => <ThemedText type="wordmark">ANIMATCH</ThemedText>,
+            title: APP_NAME,
+            headerTitle: () => <ThemedText type="wordmark" numberOfLines={1}>{APP_WORDMARK}</ThemedText>,
             headerTitleAlign: 'left',
             headerTitleContainerStyle: { marginLeft: columnInset, marginRight: 0 },
             headerRightContainerStyle: { paddingRight: columnInset },

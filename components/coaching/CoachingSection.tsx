@@ -19,6 +19,7 @@ import {
   stopCoachingPlan,
 } from '@/lib/supabase/coaching';
 import { clearPendingCoachingStart, loadPendingCoachingStart, matchPendingCoachingStart } from '@/lib/coachingPendingStart';
+import { COACHING_NAME } from '@/constants/Brand';
 
 interface CoachingSectionProps {
   /** compatibility_results.id of the open (unlocked) match. */
@@ -254,7 +255,7 @@ export function CoachingSection({ resultId, name, color }: CoachingSectionProps)
         style={styles.start}
       />
       {!overview.isSubscribed ? (
-        <ThemedText type="muted" style={styles.note}>Part of AniMatch Coaching. 7 days free.</ThemedText>
+        <ThemedText type="muted" style={styles.note}>Part of {COACHING_NAME}. 7 days free.</ThemedText>
       ) : null}
       {message ? <ThemedText style={styles.error} accessibilityLiveRegion="polite">{message}</ThemedText> : null}
     </View>

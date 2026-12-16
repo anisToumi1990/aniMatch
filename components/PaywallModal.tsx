@@ -6,6 +6,7 @@ import { ThemedText } from '@/components/ThemedText';
 import { AuraButton } from '@/components/AuraButton';
 import { Colors, withAlpha } from '@/constants/Colors';
 import { SUBSCRIPTION_PRICES, SUBSCRIPTION_TRIAL_DAYS, SubscriptionPlan } from '@/lib/subscription';
+import { COACHING_NAME } from '@/constants/Brand';
 
 interface PaywallModalProps {
   visible: boolean;
@@ -82,7 +83,7 @@ export function PaywallModal({
             <View style={[styles.avatarGlow, styles.iconCircle, { shadowColor: ACCENT, backgroundColor: withAlpha(ACCENT, 0.16) }]}>
               <Ionicons name="compass-outline" size={34} color={ACCENT} />
             </View>
-            <ThemedText style={[styles.eyebrow, { color: ACCENT }]}>ANIMATCH COACHING</ThemedText>
+            <ThemedText style={[styles.eyebrow, { color: ACCENT }]}>{COACHING_NAME.toUpperCase()}</ThemedText>
             <ThemedText style={styles.title} accessibilityRole="header">
               Your coach for every relationship
             </ThemedText>
