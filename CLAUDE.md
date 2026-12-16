@@ -25,6 +25,7 @@ AniMatch ("animatchaura") is an Expo SDK 58 / React Native 0.88 (React 19.3) app
 - `npm run export:web` runs `expo export --platform web --clear` and copies `dist/+not-found.html` to `dist/404.html`, which Firebase serves for unknown paths. There's no SPA rewrite to `index.html`, so a new dynamic route (`[id].tsx`) would need a `rewrites` entry. That's why invite links use the static route `/invite?t=<token>` (`app/invite.tsx` → `dist/invite.html`): no rewrite needed.
 - `npm run deploy:web` = export + `npx firebase-tools deploy --only hosting` (no global install). Needs a one-time `npx firebase-tools login`. The `EXPO_PUBLIC_*` values from `.env` are baked into the web bundle at export time.
 - `.firebase/` (deploy cache) is gitignored.
+- `app/+html.tsx` is the static HTML shell: tab title "AniMatch Aura", favicon link, apple-touch-icon. Files in `public/` are copied to `dist/` as-is. The favicon (`assets/images/favicon.png` → `dist/favicon.ico`) and `public/apple-touch-icon.png` are generated from `assets/auras/png/fox.png` by `npm i --no-save sharp && node scripts/build-web-icons.js`.
 
 ## Security (Supabase project settings)
 
