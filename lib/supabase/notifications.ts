@@ -11,7 +11,7 @@ export interface AppNotification {
   /** bigint in the database. */
   id: number;
   user_id: string;
-  /** invite_received | invite_accepted | match_ready (null on rows from before the migration). */
+  /** invite_received | invite_accepted | match_ready | account_deleted (null on rows from before the migration). */
   type: string | null;
   title: string | null;
   body: string | null;

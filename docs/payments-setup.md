@@ -179,3 +179,54 @@ npx supabase functions deploy stripe-webhook --no-verify-jwt --project-ref <ref>
 
 To end a test subscription right away: Stripe → Customers → the customer → cancel
 immediately; the `customer.subscription.deleted` event sets the status to `canceled`.
+
+# Account deletion (what happens to payments)
+
+"Delete account" in the Account menu runs the Edge Function `delete-account`
+(`supabase/functions/delete-account`, migration `20261216100000_delete_account.sql`).
+
+- **Subscription:** every subscription of the user's Stripe customer(s) that can still charge
+  (`active`, `trialing`, `past_due`, `unpaid`, `paused`, `incomplete`) is cancelled
+  **immediately** (`DELETE /v1/subscriptions/{id}`: no proration, no refund, no final invoice).
+  Stripe is asked directly, not our `subscriptions` table. If Stripe fails, nothing is deleted
+  and the user can retry.
+- **Match unlocks (€1.99):** not refunded. The user's `match_unlocks` rows are deleted, and
+  since their matches are deleted, so are the other person's unlocks for those matches.
+- **Stripe's records stay:** the customer, subscriptions, invoices and payments are kept in
+  Stripe (accounting, disputes). Only our copies (`billing_customers`, `subscriptions`,
+  `match_unlocks`) are deleted.
+- **Webhook afterwards:** Stripe then sends `customer.subscription.deleted` for a user who no
+  longer exists. `record_subscription()` refuses it with `22023`, so `stripe-webhook` answers
+  `200 ignored: refused` and Stripe doesn't retry. That's expected in the webhook logs.
+- **Refunds:** none automatically. To refund someone by hand, use the Stripe dashboard.
+
+## Setup
+
+1. Run `supabase/migrations/20261216100000_delete_account.sql` in the SQL editor. It prints
+   (`NOTICE`) every foreign key it switches to `ON DELETE CASCADE`, and ends with a self-check.
+2. Secrets (Resend, for the confirmation email; the Stripe key is already set):
+   ```bash
+   npx supabase secrets set --project-ref <ref> RESEND_API_KEY=re_...
+   # optional, this is the default:
+   npx supabase secrets set --project-ref <ref> ACCOUNT_EMAIL_FROM="AniMatch Aura <noreply@animatchaura.com>"
+   ```
+   The Resend key must belong to the Resend account where `animatchaura.com` is a verified
+   domain, or Resend refuses the sender. A missing key or a Resend error is only logged: the
+   account is still deleted.
+3. Deploy (with JWT verification on, the default):
+   ```bash
+   npx supabase functions deploy delete-account --project-ref <ref>
+   ```
+
+## Test it
+
+1. Test user with a trialing subscription and a match → Account menu → "Delete account" →
+   type `DELETE` → the app signs out and shows "Your account was deleted".
+2. Stripe: the subscription is `canceled` (no refund, no invoice). The webhook shows
+   `200 ignored`.
+3. The other person: a notification "{name} is no longer on AniMatch Aura", and the match is
+   gone from Compatibility.
+4. The deleted user's inbox: "Your AniMatch Aura account is deleted".
+5. SQL editor: nothing left for that id in `profiles`, `user_quiz_results`, `invites`,
+   `compatibility_results`, `notifications` (except the other person's `account_deleted`
+   row), `subscriptions`, `auth.users`.

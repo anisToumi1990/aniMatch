@@ -15,7 +15,8 @@ export class AlreadySubscribedError extends Error {
   }
 }
 
-async function callFunction(name: string, body: Record<string, unknown>): Promise<{ status: number; body: any }> {
+/** POST to an Edge Function with the signed-in user's JWT. */
+export async function callFunction(name: string, body: Record<string, unknown>): Promise<{ status: number; body: any }> {
   const accessToken = supabase.auth.session()?.access_token;
   if (!accessToken) throw new Error('Please sign in again.');
   const response = await fetch(`${SUPABASE_URL}/functions/v1/${name}`, {
