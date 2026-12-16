@@ -8,14 +8,19 @@
  * text here, change it there too.
  *
  * match_ready never mentions the score: match details are paid (lib/matchUnlock.ts).
+ *
+ * account_deleted is written by delete_account_data() (*_delete_account.sql) when someone
+ * deletes their account, to everyone they matched with. actor_id is null (the user is gone),
+ * so the name is only in data.actor_name. It has no link.
  */
 
 import { FALLBACK_NAME } from '@/lib/names';
 import { getAuraEmoji } from '@/constants/AuraEmoji';
+import { APP_NAME } from '@/constants/Brand';
 
 export { AURA_EMOJI } from '@/constants/AuraEmoji';
 
-export type NotificationType = 'invite_received' | 'invite_accepted' | 'match_ready';
+export type NotificationType = 'invite_received' | 'invite_accepted' | 'match_ready' | 'account_deleted';
 
 /** Values the triggers store in notifications.data. All optional. */
 export interface NotificationData {
@@ -46,10 +51,16 @@ const COPY: Record<NotificationType, (data: NotificationData) => NotificationTex
     title: `Your match with ${data.actor_name || FALLBACK_NAME} is ready`,
     body: 'See how your auras match 👀',
   }),
+  account_deleted: data => ({
+    title: `${data.actor_name || FALLBACK_NAME} is no longer on ${APP_NAME}`,
+    body: 'Their account was deleted, so your match with them is gone too.',
+  }),
 };
 
 export function isNotificationType(type: string | null | undefined): type is NotificationType {
-  return type === 'invite_received' || type === 'invite_accepted' || type === 'match_ready';
+  return (
+    type === 'invite_received' || type === 'invite_accepted' || type === 'match_ready' || type === 'account_deleted'
+  );
 }
 
 /** Title and body for a notification type, filled in with its data. */

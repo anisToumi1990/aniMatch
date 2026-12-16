@@ -10,7 +10,7 @@ export class StripeApiError extends Error {
 }
 
 export async function stripeRequest(
-  method: 'GET' | 'POST',
+  method: 'GET' | 'POST' | 'DELETE',
   path: string,
   form?: URLSearchParams,
   idempotencyKey?: string

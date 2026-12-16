@@ -18,6 +18,9 @@ import { useSubscription } from '@/context/SubscriptionContext';
 import { useQuiz } from '@/context/QuizContext';
 import { getSubscriptionCard } from '@/lib/subscription';
 import { getAccountSubtitle } from '@/lib/accountHeader';
+import { DeleteAccountDialog } from './account/DeleteAccountDialog';
+import { deleteMyAccount } from '@/lib/supabase/account';
+import { setAccountDeletedNotice } from '@/lib/accountDeletion';
 
 // The app is dark-only for now ("Aura glow"), so the light/dark toggle is hidden.
 // Flip this back on once light mode exists.
@@ -114,6 +117,9 @@ export function AccountModal({ visible, onClose }: AccountModalProps) {
   const isInvitePendingRef = useRef(false);
   const [isOpeningPortal, setIsOpeningPortal] = useState(false);
   const [portalError, setPortalError] = useState<string | null>(null);
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   async function handleManageSubscription() {
     if (isOpeningPortal) return;
@@ -236,6 +242,32 @@ export function AccountModal({ visible, onClose }: AccountModalProps) {
       console.error('Error signing out:', error);
     }
   };
+
+  function openDeleteDialog() {
+    setDeleteError(null);
+    setIsDeleteOpen(true);
+  }
+
+  async function handleDeleteAccount() {
+    if (isDeleting) return;
+    setIsDeleting(true);
+    setDeleteError(null);
+    try {
+      await deleteMyAccount();
+    } catch (error) {
+      setDeleteError(error instanceof Error ? error.message : 'Something went wrong. Please try again.');
+      setIsDeleting(false);
+      return;
+    }
+    // The login is gone: sign out locally (the server call may fail now, that's fine)
+    // and show the welcome screen with a short "deleted" note.
+    setAccountDeletedNotice();
+    setIsDeleting(false);
+    setIsDeleteOpen(false);
+    handleClose();
+    await signOut().catch(() => undefined);
+    router.replace('/welcome');
+  }
 
   function renderSubscriptionCard() {
     const card = subscriptionCard;
@@ -457,6 +489,23 @@ export function AccountModal({ visible, onClose }: AccountModalProps) {
                 <Ionicons name="log-out-outline" size={20} color={Colors.danger} />
                 <ThemedText style={styles.signOutText}>Sign out</ThemedText>
               </TouchableOpacity>
+
+              <Pressable
+                onPress={openDeleteDialog}
+                accessibilityRole="button"
+                hitSlop={8}
+                style={({ pressed }) => [styles.deleteAccountLink, pressed && { opacity: 0.7 }]}
+              >
+                <ThemedText style={styles.deleteAccountText}>Delete account</ThemedText>
+              </Pressable>
+              {/* Inside the account Modal, so iOS presents it on top of it. */}
+              <DeleteAccountDialog
+                visible={isDeleteOpen}
+                isDeleting={isDeleting}
+                errorMessage={deleteError}
+                onConfirm={handleDeleteAccount}
+                onClose={() => setIsDeleteOpen(false)}
+              />
             </ThemedView>
           </ScrollView>
         </View>
@@ -682,5 +731,16 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '500',
     marginLeft: 8,
+  },
+  deleteAccountLink: {
+    alignSelf: 'center',
+    marginTop: 16,
+    paddingVertical: 6,
+    paddingHorizontal: 8,
+  },
+  deleteAccountText: {
+    color: withAlpha(Colors.danger, 0.7),
+    fontSize: 13,
+    lineHeight: 18,
   },
 }); 

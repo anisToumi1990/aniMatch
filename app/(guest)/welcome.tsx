@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -8,15 +9,33 @@ import { AuraAvatar } from '@/components/AuraAvatar';
 import { AuraButton } from '@/components/AuraButton';
 import { Colors } from '@/constants/Colors';
 import { APP_WORDMARK } from '@/constants/Brand';
+import { dismissAccountDeletedNotice, hasAccountDeletedNotice } from '@/lib/accountDeletion';
 
 /** First screen when signed out: start the quiz without an account, or log in. */
 export default function WelcomeScreen() {
   const router = useRouter();
+  // Shown once, right after "Delete account".
+  const [isDeletedNoticeVisible, setIsDeletedNoticeVisible] = useState(() => hasAccountDeletedNotice());
 
   return (
     <ScreenBackground>
       <SafeAreaView style={styles.container}>
         <StatusBar style="light" />
+        {isDeletedNoticeVisible ? (
+          <Pressable
+            onPress={() => {
+              dismissAccountDeletedNotice();
+              setIsDeletedNoticeVisible(false);
+            }}
+            accessibilityRole="button"
+            accessibilityLabel="Your account was deleted. Dismiss"
+            accessibilityLiveRegion="polite"
+            style={styles.notice}
+          >
+            <ThemedText style={styles.noticeText}>Your account was deleted. Take care of that aura.</ThemedText>
+            <ThemedText type="secondary" style={styles.noticeClose}>✕</ThemedText>
+          </Pressable>
+        ) : null}
         <View style={styles.content}>
           <ThemedText type="wordmark" style={styles.wordmark} numberOfLines={1}>{APP_WORDMARK}</ThemedText>
           <AuraAvatar animalName="Fox" size="large" />
@@ -53,6 +72,29 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingHorizontal: 20,
     paddingBottom: 24,
+  },
+  notice: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'center',
+    width: '100%',
+    maxWidth: 440,
+    marginTop: 12,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    backgroundColor: Colors.card,
+  },
+  noticeText: {
+    flex: 1,
+    fontSize: 15,
+    lineHeight: 21,
+  },
+  noticeClose: {
+    marginLeft: 12,
+    fontSize: 14,
   },
   content: {
     flex: 1,
