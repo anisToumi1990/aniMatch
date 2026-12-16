@@ -1,6 +1,7 @@
 import { Tabs, usePathname, useRouter } from 'expo-router';
 import React, { useEffect } from 'react';
 import { Platform, View, Text, StyleSheet } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 
 import { HapticTab } from '@/components/HapticTab';
@@ -17,6 +18,13 @@ import { toIconColor } from '@/components/ui/iconColor';
  * JS tabs, `href: null` also makes the route unreachable (it falls back to /),
  * so only the button is hidden.
  */
+/**
+ * Web tab bar content height (without the home-indicator inset). React Navigation's 49 leaves
+ * the label 11px under our 28px icons, and on web the label (numberOfLines 1) clips its
+ * overflow, cutting descenders ("Compatibility"). Native keeps the default.
+ */
+const WEB_TAB_BAR_HEIGHT = 58;
+
 const hiddenTabOptions = {
   tabBarButton: () => null,
   tabBarItemStyle: { display: 'none' as const },
@@ -27,6 +35,7 @@ export default function TabLayout() {
   const { pendingInviteCount, refreshCount } = useNotifications();
   const pathname = usePathname();
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   
   // Refresh the badge counts whenever another tab gets focus (no realtime yet).
   useEffect(() => {
@@ -55,7 +64,7 @@ export default function TabLayout() {
         headerRight: () => <HeaderActions style={styles.headerActions} />,
         tabBarActiveTintColor: Colors.tabIconSelected,
         tabBarInactiveTintColor: Colors.tabIconDefault,
-        tabBarLabelStyle: { fontWeight: '500' },
+        tabBarLabelStyle: Platform.OS === 'web' ? styles.tabBarLabelWeb : { fontWeight: '500' },
         headerShown: false,
         sceneStyle: { backgroundColor: Colors.background },
         tabBarButton: HapticTab,
@@ -66,6 +75,16 @@ export default function TabLayout() {
             position: 'absolute',
             borderTopColor: Colors.border,
             borderTopWidth: StyleSheet.hairlineWidth,
+          },
+          // Web: taller bar, and the home indicator inset (iPhone Home Screen app, standalone) as
+          // bottom padding. insets.bottom is env(safe-area-inset-bottom): 0 on desktop and
+          // usually in Safari with its toolbar.
+          web: {
+            backgroundColor: Colors.background,
+            borderTopColor: Colors.border,
+            borderTopWidth: 1,
+            height: WEB_TAB_BAR_HEIGHT + insets.bottom,
+            paddingBottom: insets.bottom,
           },
           default: {
             backgroundColor: Colors.background,
@@ -167,6 +186,13 @@ export default function TabLayout() {
 }
 
 const styles = StyleSheet.create({
+  // Explicit line height with room for descenders (web clips the label's overflow).
+  tabBarLabelWeb: {
+    fontWeight: '500',
+    fontSize: 10,
+    lineHeight: 14,
+    marginTop: 2,
+  },
   headerActions: {
     marginRight: 16,
   },
