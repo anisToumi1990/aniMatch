@@ -12,6 +12,9 @@
  *   assets/images/favicon.png      48x48, transparent corners (app.json web.favicon;
  *                                  `expo export` turns it into dist/favicon.ico)
  *   public/apple-touch-icon.png    180x180, opaque (iOS "Add to Home Screen")
+ *   public/icon-192.png, icon-512.png                  manifest icons, purpose "any"
+ *   public/icon-maskable-192.png, icon-maskable-512.png  purpose "maskable": the circle
+ *                                  stays inside the 80% safe zone Android may crop to
  */
 const path = require('path');
 const sharp = require('sharp');
@@ -67,6 +70,16 @@ async function main() {
   // apple-touch-icon: iOS rounds the corners itself and shows transparency as black.
   const apple = await render({ circle: 0.86, border: 0.025, fox: 0.68, opaque: true });
   await write(apple, 180, 'public/apple-touch-icon.png');
+
+  // public/manifest.json icons (Android / desktop install). Same look as the apple-touch-icon.
+  await write(apple, 192, 'public/icon-192.png');
+  await write(apple, 512, 'public/icon-512.png');
+
+  // Maskable: launchers may crop to a circle of 80% of the size, so the whole aura circle
+  // (border included) stays inside it.
+  const maskable = await render({ circle: 0.76, border: 0.022, fox: 0.68, opaque: true });
+  await write(maskable, 192, 'public/icon-maskable-192.png');
+  await write(maskable, 512, 'public/icon-maskable-512.png');
 }
 
 main().catch((error) => {
