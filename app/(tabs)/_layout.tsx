@@ -1,7 +1,7 @@
 import { Tabs, usePathname, useRouter } from 'expo-router';
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { Platform, View, Text, StyleSheet } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaInsetsContext, useSafeAreaInsets, type EdgeInsets } from 'react-native-safe-area-context';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 
 import { HapticTab } from '@/components/HapticTab';
@@ -19,11 +19,30 @@ import { toIconColor } from '@/components/ui/iconColor';
  * so only the button is hidden.
  */
 /**
- * Web tab bar content height (without the home-indicator inset). React Navigation's 49 leaves
- * the label 11px under our 28px icons, and on web the label (numberOfLines 1) clips its
- * overflow, cutting descenders ("Compatibility"). Native keeps the default.
+ * Web tab bar content height (without the home-indicator inset), the same 49 as a native iOS
+ * tab bar: 1px border + item padding 5 + icon 28 + label (marginTop 1, line height 13) = 48, so
+ * the label ends just above the home-indicator inset, as on native. On web the label
+ * (numberOfLines 1) clips its overflow, so it keeps its full line box (tabBarLabelWeb, no
+ * shrinking) or its descenders ("Compatibility") get cut.
  */
-const WEB_TAB_BAR_HEIGHT = 58;
+const WEB_TAB_BAR_HEIGHT = 49;
+
+/**
+ * Web: the tab bar already pads itself with the home-indicator inset, so the screens above it
+ * must not add it again (a SafeAreaView with default edges did: a second empty band of
+ * insets.bottom between the content and the bar). Screens get the same insets with bottom 0.
+ * Native keeps the real insets (the iOS tab bar floats over the screen there).
+ */
+function WebSceneInsets({ children }: { children: React.ReactNode }) {
+  const insets = useSafeAreaInsets();
+  const sceneInsets = useMemo<EdgeInsets>(() => ({ ...insets, bottom: 0 }), [insets]);
+
+  return <SafeAreaInsetsContext.Provider value={sceneInsets}>{children}</SafeAreaInsetsContext.Provider>;
+}
+
+const webScreenLayout = Platform.OS === 'web'
+  ? ({ children }: { children: React.ReactElement }) => <WebSceneInsets>{children}</WebSceneInsets>
+  : undefined;
 
 const hiddenTabOptions = {
   tabBarButton: () => null,
@@ -59,6 +78,7 @@ export default function TabLayout() {
     <Tabs
       // Back from the notifications list returns to the tab it was opened from.
       backBehavior="history"
+      screenLayout={webScreenLayout}
       screenOptions={{
         // Default header actions on every tab (bell + account); screens that set their own headerRight use HeaderActions too.
         headerRight: () => <HeaderActions style={styles.headerActions} />,
@@ -76,9 +96,9 @@ export default function TabLayout() {
             borderTopColor: Colors.border,
             borderTopWidth: StyleSheet.hairlineWidth,
           },
-          // Web: taller bar, and the home indicator inset (iPhone Home Screen app, standalone) as
-          // bottom padding. insets.bottom is env(safe-area-inset-bottom): 0 on desktop and
-          // usually in Safari with its toolbar.
+          // Web: the home indicator inset (iPhone Home Screen app, standalone) as bottom padding,
+          // once (screens don't add it, see WebSceneInsets). insets.bottom is
+          // env(safe-area-inset-bottom): 0 on desktop and usually in Safari with its toolbar.
           web: {
             backgroundColor: Colors.background,
             borderTopColor: Colors.border,
@@ -186,12 +206,13 @@ export default function TabLayout() {
 }
 
 const styles = StyleSheet.create({
-  // Explicit line height with room for descenders (web clips the label's overflow).
+  // Explicit line height with room for descenders, and no shrinking: web clips the label's overflow.
   tabBarLabelWeb: {
+    flexShrink: 0,
     fontWeight: '500',
     fontSize: 10,
-    lineHeight: 14,
-    marginTop: 2,
+    lineHeight: 13,
+    marginTop: 1,
   },
   headerActions: {
     marginRight: 16,
