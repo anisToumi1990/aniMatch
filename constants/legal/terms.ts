@@ -10,7 +10,7 @@ import {
 /** DRAFT for legal review (docs/legal-pages.md). Prices match lib/subscription.ts (SUBSCRIPTION_AMOUNTS). */
 export const TERMS: LegalDocument = {
   title: 'Terms of use',
-  intro: `These terms are the agreement between you and ${LEGAL_COMPANY} (NIF ${LEGAL_NIF}, ${LEGAL_ADDRESS}, Spain) for using ${LEGAL_APP_NAME}. By creating an account or using the app you accept them. If you don't agree, please don't use the app.`,
+  intro: `These terms are the agreement between you and ${LEGAL_COMPANY} (NIF ${LEGAL_NIF}, ${LEGAL_ADDRESS}) for using ${LEGAL_APP_NAME}. By creating an account or using the app you accept them. If you don't agree, please don't use the app.`,
   sections: [
     {
       heading: 'Who can use it',

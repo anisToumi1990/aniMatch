@@ -36,7 +36,7 @@ AniMatch Aura (code name and slug "animatchaura") is an Expo SDK 58 / React Nati
 
 ## Legal pages
 
-`/privacy`, `/terms`, `/support` (static routes, open signed in or out; texts in `constants/legal/`, layout `components/legal/LegalPage.tsx`) are a **draft for legal review** with `[ADDRESS]` / `[NIF]` placeholders still to fill. Linked from the account menu, welcome, sign-up, the paywall and the auth email footers. Details and the pre-launch list: `docs/legal-pages.md`. Keep the terms' prices in sync with `lib/subscription.ts`.
+`/privacy`, `/terms`, `/support` (static routes, open signed in or out; texts in `constants/legal/`, layout `components/legal/LegalPage.tsx`) are a **draft for legal review**. Linked from the account menu, welcome, sign-up, the paywall and the auth email footers. Details and the pre-launch list: `docs/legal-pages.md`. Keep the terms' prices in sync with `lib/subscription.ts`.
 
 ## Security (Supabase project settings)
 
