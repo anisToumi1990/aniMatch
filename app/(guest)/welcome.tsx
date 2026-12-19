@@ -7,6 +7,7 @@ import { ScreenBackground } from '@/components/ScreenBackground';
 import { ThemedText } from '@/components/ThemedText';
 import { AuraAvatar } from '@/components/AuraAvatar';
 import { AuraButton } from '@/components/AuraButton';
+import { LegalConsent } from '@/components/legal/LegalLinks';
 import { Colors } from '@/constants/Colors';
 import { APP_WORDMARK } from '@/constants/Brand';
 import { dismissAccountDeletedNotice, hasAccountDeletedNotice } from '@/lib/accountDeletion';
@@ -61,6 +62,7 @@ export default function WelcomeScreen() {
               Already have an account? <ThemedText style={styles.loginEmphasis}>Log in</ThemedText>
             </ThemedText>
           </Pressable>
+          <LegalConsent style={styles.consent} />
         </View>
       </SafeAreaView>
     </ScreenBackground>
@@ -125,6 +127,9 @@ const styles = StyleSheet.create({
   },
   button: {
     alignSelf: 'stretch',
+  },
+  consent: {
+    marginTop: 10,
   },
   loginLink: {
     marginTop: 18,
