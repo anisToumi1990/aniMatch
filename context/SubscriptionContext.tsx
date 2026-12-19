@@ -142,7 +142,7 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
       if (state.isStartingCheckout) return;
       dispatch({ type: 'CHECKOUT_START' });
       try {
-        const url = await createSubscriptionCheckout(plan, isWeb() ? window.location.origin : undefined, state.paywallResultId);
+        const url = await createSubscriptionCheckout(plan, isWeb() ? window.location.origin : undefined, state.paywallResultId, true);
         if (isWeb()) {
           // Checkout comes back to /compatibility?subscription=success|cancel.
           window.location.assign(url);

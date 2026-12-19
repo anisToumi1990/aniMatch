@@ -59,6 +59,22 @@ export const PRIVACY: LegalDocument = {
       ],
     },
     {
+      heading: 'Automated profiling',
+      paragraphs: [
+        'Your animal aura, your trait scores, the compatibility scores and the written insights, tips and coaching suggestions are automated profiling: a program works them out from your quiz answers (and, for compatibility, from the other person\'s answers too). We tell you this plainly because the GDPR asks us to.',
+        'This profiling has no legal or similarly significant effect on you. It does not decide whether you get a job, credit, housing, insurance or any service. It is not used for advertising and no third party gets it for their own purposes. Only our processors listed below handle it, to run the app. The results are a simplified model, not a fact about you.',
+        'You can delete your quiz results and everything worked out from them at any time by deleting your account. You can also ask us to explain how a result was reached, or to object to it, at the email below.',
+      ],
+    },
+    {
+      heading: 'People you invite who don\'t have an account',
+      paragraphs: [
+        'When you invite someone by email, we store the email address you give us. We use it only to deliver the invite and to track whether it was accepted (so you and they can see its status). We don\'t use it for anything else, and we don\'t send the person marketing.',
+        'If the invite is not accepted within 30 days, we delete the invite and the email address automatically. The person can also ask us to delete it sooner by writing to the email below. If they create an account and accept, the address becomes their account email and the rest of this policy applies to them.',
+        'Please only invite people you know and who would expect to hear from you. Invites by link store no email address.',
+      ],
+    },
+    {
       heading: 'Who processes your data',
       paragraphs: [
         'We use these providers (processors) to run the app. Each one only gets the data it needs for its job.',
@@ -81,6 +97,8 @@ export const PRIVACY: LegalDocument = {
       heading: 'How long we keep it',
       bullets: [
         'Account, quiz, matches, coaching and notification data: until you delete your account. Deleting it removes this data right away.',
+        'Email addresses of invited people without an account: deleted with the invite if it is not accepted within 30 days (see above).',
+        'Your agreement to immediate access and loss of the withdrawal right when you pay (the date and time, and what you agreed to): kept with your payment record, and deleted with your account.',
         'A match involves two people. When one person deletes their account, the matches with that person are deleted for the other person too, and the other person is told that you are no longer on the app.',
         'Payment and invoice records: kept by us and by Stripe for as long as tax and accounting law requires.',
         'Support emails: kept while we help you and for a reasonable time after, then deleted.',

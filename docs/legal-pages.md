@@ -11,6 +11,15 @@
 - Re-read both pages when the mobile apps launch: the privacy policy already mentions Apple / Google in-app purchases, RevenueCat and Expo push as planned, and the terms must cover store billing and cancellation.
 - The "I forgot my password" FAQ says to email support, because the app has no self-service reset yet. Update it when one exists.
 
+## Review round (fix/legal-review)
+
+- **Invited people without an account:** privacy now has a section on them (email stored only to deliver and track the invite; deleted after 30 days if not accepted, or on request). The code had **no cleanup**, so `20261219090100_purge_stale_invites.sql` adds `purge_stale_invites(days)` (pending email invites with no recipient account and no match, plus their notifications and queued email) and a daily `pg_cron` job. Run the migration, and enable **pg_cron** in Supabase (Database → Extensions) if the migration prints a notice that it couldn't schedule. Until then the 30-day promise isn't kept: or run `select public.purge_stale_invites();` by hand.
+- **Automated profiling:** named in the privacy policy (aura, trait scores, compatibility, insights, coaching suggestions; no legal or similarly significant effects; not for ads or third parties; deletable anytime).
+- **Terms:** the EU ODR platform link is gone (the platform is closed); it now says consumers may complain to their local consumer authority.
+- **Withdrawal waiver checkbox** before every payment (match unlock `LockedMatchDetail`, subscription `PaywallModal`): "I want access right away and I understand I lose my 14-day right of withdrawal once access starts." (`constants/legal` `WITHDRAWAL_CONSENT_TEXT`, component `components/legal/WithdrawalConsent.tsx`). The pay button is disabled until it's ticked. `create-checkout-session` and `create-subscription-checkout` refuse (400 `consent_required`) without `acceptedWithdrawalWaiver: true`, put `withdrawal_waiver_accepted_at` / `_version` in the Stripe session metadata, and store a row in `purchase_consents` (user, kind, match, Stripe session id, `accepted_at`, wording version; migration `20261219090000_purchase_consents.sql`, which also re-issues `delete_account_data()` to delete these rows) before returning the Checkout URL. Change the wording → bump `WITHDRAWAL_CONSENT_VERSION` and `CONSENT_VERSION` (`supabase/functions/_shared/consent.ts`) together.
+- **Deploy order:** run both migrations, deploy the two Edge Functions (`create-checkout-session`, `create-subscription-checkout`), then the web app. An old web bundle talking to the new functions gets `consent_required`, so deploy the web app right after the functions.
+- Also have the lawyer check: the waiver wording for the free trial (access starts immediately), and whether to keep consent rows after account deletion as proof (they are deleted now).
+
 ## Where things are
 
 - Routes (static, no group, open to everyone signed in or out): `app/privacy.tsx`, `app/terms.tsx`, `app/support.tsx` → `dist/privacy.html`, `dist/terms.html`, `dist/support.html` (Firebase `cleanUrls`). `AuthGuard` (`app/_layout.tsx`) lets the segments `privacy`, `terms` and `support` through, like `invite`.

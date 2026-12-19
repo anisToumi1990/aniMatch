@@ -3,6 +3,10 @@
 Two parts: paid match details (€1.99 per match, below) and the coaching subscription
 (further down).
 
+## Withdrawal-waiver consent (both kinds of payment)
+
+Before paying, the app shows a required checkbox: "I want access right away and I understand I lose my 14-day right of withdrawal once access starts." Run `supabase/migrations/20261219090000_purchase_consents.sql`, then redeploy `create-checkout-session` and `create-subscription-checkout`: they refuse without `acceptedWithdrawalWaiver: true` (400 `consent_required`) and store the agreement in `purchase_consents` (shared code `_shared/consent.ts`, also in the Stripe session metadata). Deploy the web app right after the functions, since an older bundle doesn't send the flag. Details: `docs/legal-pages.md`.
+
 ## Paid match details
 
 What runs where: `supabase/migrations/20261205100000_match_unlocks.sql` (database rules),

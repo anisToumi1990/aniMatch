@@ -1,9 +1,10 @@
 // create-subscription-checkout: Stripe Checkout for the coaching subscription.
 //
-// POST { plan: 'monthly' | 'yearly', returnOrigin?: string, resultId?: number }
+// POST { plan: 'monthly' | 'yearly', acceptedWithdrawalWaiver: true, returnOrigin?: string, resultId?: number }
 //   (Authorization: Bearer <user JWT>)
 // → 200 { url }            open it (web: same tab; native: in-app browser)
 // → 409 { error: 'already_subscribed' }
+// → 400 { error: 'consent_required' } without the withdrawal-waiver checkbox (stored in purchase_consents)
 // → 401 / 400 / 502 / 500 { error }
 //
 // One subscription per user, one 7-day free trial per user (billing_customers.trial_used,
@@ -20,6 +21,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2.45.4';
 import { assertStripeTestMode, corsHeaders, json, requireEnv } from '../_shared/http.ts';
 import { getUserFromRequest, pickReturnOrigin, stripeRequest } from '../_shared/stripeApi.ts';
 import { parseSubscriptionPlan } from '../_shared/subscriptionSync.ts';
+import { CONSENT_VERSION, hasAcceptedWaiver, storePurchaseConsent } from '../_shared/consent.ts';
 
 const TRIAL_DAYS = 7;
 
@@ -37,6 +39,8 @@ Deno.serve(async request => {
     const user = await getUserFromRequest(admin, request);
     if (!user) return json({ error: 'not_signed_in' }, 401, corsHeaders);
     const body = await request.json().catch(() => ({}));
+    if (!hasAcceptedWaiver(body)) return json({ error: 'consent_required' }, 400, corsHeaders);
+    const acceptedAt = new Date().toISOString();
     const plan = parseSubscriptionPlan(body?.plan);
     if (!plan) return json({ error: 'invalid_plan' }, 400, corsHeaders);
     const priceId = requireEnv(plan === 'yearly' ? 'STRIPE_SUB_YEARLY_PRICE_ID' : 'STRIPE_SUB_MONTHLY_PRICE_ID');
@@ -90,6 +94,8 @@ Deno.serve(async request => {
     form.set('line_items[0][price]', priceId);
     form.set('line_items[0][quantity]', '1');
     form.set('metadata[user_id]', user.id);
+    form.set('metadata[withdrawal_waiver_accepted_at]', acceptedAt);
+    form.set('metadata[withdrawal_waiver_version]', CONSENT_VERSION);
     form.set('subscription_data[metadata][user_id]', user.id);
     if (canTrial) form.set('subscription_data[trial_period_days]', String(TRIAL_DAYS));
 
@@ -100,7 +106,17 @@ Deno.serve(async request => {
       // One session per user + plan per minute if the button is tapped twice.
       `subscribe-${user.id}-${plan}-${Math.floor(Date.now() / 60000)}`
     );
-    if (typeof session.url !== 'string') return json({ error: 'stripe_error' }, 502, corsHeaders);
+    if (typeof session.url !== 'string' || typeof session.id !== 'string') return json({ error: 'stripe_error' }, 502, corsHeaders);
+
+    // Keep the agreement with the purchase; without it the user doesn't get the URL.
+    await storePurchaseConsent(admin, {
+      user_id: user.id,
+      kind: 'subscription',
+      compatibility_result_id: hasResult ? resultId : null,
+      stripe_checkout_session_id: session.id,
+      accepted_at: acceptedAt,
+    });
+
     return json({ url: session.url }, 200, corsHeaders);
   } catch (error) {
     console.error('create-subscription-checkout failed:', error);

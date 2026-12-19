@@ -104,7 +104,13 @@ export class AlreadyUnlockedError extends Error {
  * and returns its URL. `returnOrigin` is where Checkout sends the user back (web: the
  * current origin; the function only accepts SITE_URL / ALLOWED_RETURN_ORIGINS).
  */
-export async function createMatchCheckout(resultId: number | string, returnOrigin?: string): Promise<string> {
+export async function createMatchCheckout(
+  resultId: number | string,
+  returnOrigin?: string,
+  hasAcceptedWithdrawalWaiver = false
+): Promise<string> {
+  // The checkbox is required before payment; the function refuses without it too.
+  if (!hasAcceptedWithdrawalWaiver) throw new Error('Please tick the box to continue.');
   const accessToken = supabase.auth.session()?.access_token;
   if (!accessToken) throw new Error('Please sign in again.');
 
@@ -115,7 +121,7 @@ export async function createMatchCheckout(resultId: number | string, returnOrigi
       apikey: SUPABASE_ANON_KEY,
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify({ resultId: Number(resultId), returnOrigin }),
+    body: JSON.stringify({ resultId: Number(resultId), returnOrigin, acceptedWithdrawalWaiver: true }),
   });
   const body = await response.json().catch(() => null);
   if (response.status === 409 && body?.error === 'already_unlocked') throw new AlreadyUnlockedError();

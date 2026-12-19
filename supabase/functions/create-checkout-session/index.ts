@@ -1,8 +1,10 @@
 // create-checkout-session: Stripe Checkout for unlocking one match (€1.99, one-time).
 //
-// POST { resultId: number, returnOrigin?: string }  (Authorization: Bearer <user JWT>)
+// POST { resultId: number, acceptedWithdrawalWaiver: true, returnOrigin?: string }
+//   (Authorization: Bearer <user JWT>)
 // → 200 { url }            open it (web: same tab; native: in-app browser)
 // → 409 { error: 'already_unlocked' }
+// → 400 { error: 'consent_required' } without the withdrawal-waiver checkbox (stored in purchase_consents)
 // → 401 / 403 / 404 / 400 / 500 { error }
 //
 // Secrets (supabase secrets set …): STRIPE_SECRET_KEY, SITE_URL, and optionally
@@ -14,6 +16,7 @@
 // eslint-disable-next-line import/no-unresolved
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4';
 import { assertStripeTestMode, corsHeaders, json, requireEnv } from '../_shared/http.ts';
+import { CONSENT_VERSION, hasAcceptedWaiver, storePurchaseConsent } from '../_shared/consent.ts';
 
 const DEFAULT_AMOUNT_CENTS = 199;
 const CURRENCY = 'eur';
@@ -55,6 +58,8 @@ Deno.serve(async request => {
 
     // 2. The match: must exist and include the user.
     const body = await request.json().catch(() => ({}));
+    if (!hasAcceptedWaiver(body)) return json({ error: 'consent_required' }, 400, corsHeaders);
+    const acceptedAt = new Date().toISOString();
     const resultId = Number(body?.resultId);
     if (!Number.isSafeInteger(resultId) || resultId <= 0) return json({ error: 'invalid_result_id' }, 400, corsHeaders);
 
@@ -101,6 +106,8 @@ Deno.serve(async request => {
     }
     form.set('metadata[user_id]', user.id);
     form.set('metadata[compatibility_result_id]', String(resultId));
+    form.set('metadata[withdrawal_waiver_accepted_at]', acceptedAt);
+    form.set('metadata[withdrawal_waiver_version]', CONSENT_VERSION);
     form.set('payment_intent_data[metadata][user_id]', user.id);
     form.set('payment_intent_data[metadata][compatibility_result_id]', String(resultId));
 
@@ -119,6 +126,15 @@ Deno.serve(async request => {
       console.error('Stripe error creating checkout session:', session?.error ?? session);
       return json({ error: 'stripe_error' }, 502, corsHeaders);
     }
+
+    // Keep the agreement with the purchase; without it the user doesn't get the URL.
+    await storePurchaseConsent(admin, {
+      user_id: user.id,
+      kind: 'match_unlock',
+      compatibility_result_id: resultId,
+      stripe_checkout_session_id: String(session.id),
+      accepted_at: acceptedAt,
+    });
 
     return json({ url: session.url }, 200, corsHeaders);
   } catch (error) {

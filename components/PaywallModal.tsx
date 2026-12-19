@@ -8,6 +8,7 @@ import { Colors, withAlpha } from '@/constants/Colors';
 import { SUBSCRIPTION_PRICES, SUBSCRIPTION_TRIAL_DAYS, SubscriptionPlan } from '@/lib/subscription';
 import { COACHING_NAME } from '@/constants/Brand';
 import { LegalLinks } from '@/components/legal/LegalLinks';
+import { WithdrawalConsent } from '@/components/legal/WithdrawalConsent';
 
 interface PaywallModalProps {
   visible: boolean;
@@ -56,12 +57,17 @@ export function PaywallModal({
   onClose,
 }: PaywallModalProps) {
   const [plan, setPlan] = useState<SubscriptionPlan>('yearly');
+  // Required before paying; asked again each time the paywall opens.
+  const [hasConsented, setHasConsented] = useState(false);
 
   // Fresh state each time it opens (adjusted during render, not in an effect).
   const [wasVisible, setWasVisible] = useState(visible);
   if (visible !== wasVisible) {
     setWasVisible(visible);
-    if (visible) setPlan('yearly');
+    if (visible) {
+      setPlan('yearly');
+      setHasConsented(false);
+    }
   }
 
   const ctaLabel = isTrialAvailable ? 'Start free trial' : `Subscribe for ${SUBSCRIPTION_PRICES[plan].perLabel}`;
@@ -162,13 +168,22 @@ export function PaywallModal({
                 <ThemedText type="secondary">Confirming your subscription…</ThemedText>
               </View>
             ) : (
-              <AuraButton
-                label={ctaLabel}
-                onPress={() => onSubscribe(plan)}
-                isLoading={isStartingCheckout}
-                size="large"
-                style={[styles.cta, { shadowColor: ACCENT }]}
-              />
+              <>
+                <WithdrawalConsent
+                  isChecked={hasConsented}
+                  onChange={setHasConsented}
+                  isDisabled={isStartingCheckout}
+                  style={styles.consent}
+                />
+                <AuraButton
+                  label={ctaLabel}
+                  onPress={() => onSubscribe(plan)}
+                  disabled={!hasConsented}
+                  isLoading={isStartingCheckout}
+                  size="large"
+                  style={[styles.cta, { shadowColor: ACCENT }]}
+                />
+              </>
             )}
             {message ? (
               <ThemedText style={styles.message} accessibilityLiveRegion="polite">{message}</ThemedText>
@@ -397,6 +412,9 @@ const styles = StyleSheet.create({
     fontSize: 13,
     lineHeight: 18,
     textAlign: 'center',
+  },
+  consent: {
+    marginTop: 12,
   },
   legalLinks: {
     marginTop: 4,
