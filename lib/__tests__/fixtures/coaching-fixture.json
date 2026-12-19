@@ -2891,5 +2891,98 @@
         "isEndOfCycle": true
       }
     }
+  ],
+  "fills": [
+    {
+      "name": "plain name",
+      "text": "Send {name} a note.",
+      "personName": "Bibo",
+      "focus": "x",
+      "expected": "Send Bibo a note."
+    },
+    {
+      "name": "possessive",
+      "text": "Take a task off {name_possessive} plate.",
+      "personName": "Bibo",
+      "focus": "x",
+      "expected": "Take a task off Bibo's plate."
+    },
+    {
+      "name": "name ending in s",
+      "text": "Respect {name_possessive} privacy.",
+      "personName": "James",
+      "focus": "x",
+      "expected": "Respect James' privacy."
+    },
+    {
+      "name": "name ending in capital S",
+      "text": "Respect {name_possessive} privacy.",
+      "personName": "JAMES",
+      "focus": "x",
+      "expected": "Respect JAMES' privacy."
+    },
+    {
+      "name": "both placeholders",
+      "text": "Ask {name} about {name_possessive} week.",
+      "personName": "Alex",
+      "focus": "x",
+      "expected": "Ask Alex about Alex's week."
+    },
+    {
+      "name": "possessive at the start is capitalized",
+      "text": "{name_possessive} turn: say thanks.",
+      "personName": "Sam",
+      "focus": "x",
+      "expected": "Sam's turn: say thanks."
+    },
+    {
+      "name": "lowercase start is capitalized",
+      "text": "ask {name} how they are.",
+      "personName": "Ana",
+      "focus": "x",
+      "expected": "Ask Ana how they are."
+    },
+    {
+      "name": "focus",
+      "text": "How did {focus} go with {name}?",
+      "personName": "Ana",
+      "focus": "handling conflict",
+      "expected": "How did handling conflict go with Ana?"
+    },
+    {
+      "name": "empty name",
+      "text": "Thank {name_possessive} team.",
+      "personName": "",
+      "focus": "x",
+      "expected": "Thank  team."
+    },
+    {
+      "name": "a name can not inject {focus}",
+      "text": "Hi {name}.",
+      "personName": "{focus}",
+      "focus": "handling conflict",
+      "expected": "Hi {focus}."
+    },
+    {
+      "name": "a name can not inject {name}",
+      "text": "Hi {name_possessive} friend.",
+      "personName": "{name}",
+      "focus": "x",
+      "expected": "Hi {name}'s friend."
+    },
+    {
+      "name": "accents and spaces",
+      "text": "Call {name_possessive} mother.",
+      "personName": "María José",
+      "focus": "x",
+      "expected": "Call María José's mother."
+    },
+    {
+      "name": "no placeholder",
+      "text": "Take three slow breaths.",
+      "personName": "Ana",
+      "focus": "x",
+      "expected": "Take three slow breaths."
+    }
   ]
 }

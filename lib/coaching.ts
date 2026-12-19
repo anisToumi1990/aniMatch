@@ -11,7 +11,7 @@
  *
  * Keep in sync with scripts/coaching-build.js (which generates the fixture) and the SQL
  * functions coaching_suggest_focuses(), coaching_action_position(),
- * coaching_streak_from() and coaching_checkin_week().
+ * coaching_streak_from(), coaching_checkin_week(), coaching_possessive() and coaching_fill().
  *
  * Scores are compared in tenths of a point (integers), like lib/personalInsights.ts.
  */
@@ -394,6 +394,31 @@ export function parseCoachingToday(value: unknown): CoachingToday {
     ? item.plans.map(parseCoachingPlanState).filter((plan): plan is CoachingPlanState => plan !== null)
     : [];
   return { isSubscribed: item?.is_subscribed === true, plans };
+}
+
+/**
+ * "Bibo" → "Bibo's", "James" → "James'" (a name ending in s takes only the apostrophe).
+ * Same rule as the SQL function coaching_possessive() and scripts/coaching-build.js.
+ */
+export function possessiveName(name: string): string {
+  if (!name) return '';
+  return /[sS]$/.test(name) ? `${name}'` : `${name}'s`;
+}
+
+/**
+ * Fills {focus}, {name_possessive} and {name} and capitalizes the first letter. The name goes
+ * in last (through sentinels), so a name like "{focus}" can't inject a placeholder. The
+ * database does this for the texts the app shows (coaching_fill()); this is the reference.
+ */
+export function fillCoachingText(text: string, name: string, focus: string): string {
+  const cleanName = name.replace(/[\u0001\u0002]/g, '');
+  const filled = text
+    .split('{focus}').join(focus)
+    .split('{name_possessive}').join('\u0001')
+    .split('{name}').join('\u0002')
+    .split('\u0001').join(possessiveName(cleanName))
+    .split('\u0002').join(cleanName);
+  return filled.charAt(0).toUpperCase() + filled.slice(1);
 }
 
 /** Which feedback text a 1-5 rating gets. */
