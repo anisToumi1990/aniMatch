@@ -17,7 +17,6 @@ import { NavigationTheme } from '@/constants/Theme';
 import { GuestResultPrompt } from '@/components/quiz/GuestResultPrompt';
 import { PendingInviteClaimer } from '@/components/invite/PendingInviteClaimer';
 import { WebHead } from '@/components/web/WebHead';
-import { InsetsDebug } from '@/components/web/InsetsDebug';
 
 // Prevent the splash screen from auto-hiding before asset loading is complete.
 SplashScreen.preventAutoHideAsync();
@@ -52,7 +51,6 @@ export default function RootLayout() {
 function AppProviders() {
   return (
     <SafeAreaProvider>
-      <InsetsDebug />
       <AuthProvider>
         <QuizProvider>
           <NotificationsProvider>
