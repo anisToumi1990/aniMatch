@@ -4,17 +4,18 @@ import { APP_NAME } from '@/constants/Brand';
 export const WEB_TITLE = APP_NAME;
 
 /**
- * Expo's default viewport plus viewport-fit=cover. In the Home Screen app (standalone,
- * black-translucent status bar) the page draws under the notch and the home indicator;
- * without viewport-fit=cover, env(safe-area-inset-*) stays 0 and react-native-safe-area-context
- * reports no insets. Rendered after Expo's own viewport tag, and the last one wins.
+ * Expo's default viewport plus viewport-fit=cover. In the Home Screen app (standalone) the
+ * page reaches the home indicator; without viewport-fit=cover, env(safe-area-inset-bottom) stays 0
+ * and react-native-safe-area-context reports no bottom inset. Rendered after Expo's own viewport tag, and the last one wins.
  */
 export const WEB_VIEWPORT = 'width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover';
 
 /**
  * Full-screen dark canvas. Expo's reset sizes html / body / #root with height: 100%, which in
- * the iPhone Home Screen app (black-translucent status bar) can end above the bottom of the
- * screen: the uncovered area showed white under the tab bar. So:
+ * the iPhone Home Screen app can end above the bottom of the screen: the uncovered area showed
+ * white under the tab bar. (With status bar style black-translucent the layout viewport also
+ * excluded the status bar height, 47pt short of the screen bottom: that was the real gap, so the
+ * status bar style is "black", see WebHead.) So:
  * - html and body are the app background, so nothing can ever show white (the html background
  *   paints the whole canvas, safe areas included);
  * - #root is pinned to the screen edges (fixed, inset 0): it fills the full screen, notch and
@@ -44,7 +45,8 @@ export function WebHead() {
       {/* Opens full screen from the Home Screen (iOS still reads these; Android uses the manifest). */}
       <meta name="apple-mobile-web-app-capable" content="yes" />
       <meta name="mobile-web-app-capable" content="yes" />
-      <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+      {/* "black", not "black-translucent": with translucent, iOS leaves the layout viewport (innerHeight, html, #root) short by the status bar height, so the page ended ~47pt above the screen bottom and the tab bar floated above a gap. With "black" the page starts below the status bar and fills to the bottom. */}
+      <meta name="apple-mobile-web-app-status-bar-style" content="black" />
       <meta name="apple-mobile-web-app-title" content={WEB_TITLE} />
       <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
       {/* href + precedence: React 19 hoists it into <head> and keeps a single copy. */}
