@@ -15,6 +15,12 @@
  *   public/icon-192.png, icon-512.png                  manifest icons, purpose "any"
  *   public/icon-maskable-192.png, icon-maskable-512.png  purpose "maskable": the circle
  *                                  stays inside the 80% safe zone Android may crop to
+ *   assets/images/icon.png         1024x1024 app icon (app.json icon), opaque, NO alpha:
+ *                                  Apple rejects alpha. Ring ~85% of the canvas; iOS rounds the corners
+ *   assets/images/adaptive-icon.png  1024x1024 Android foreground, transparent; ring + fox
+ *                                  inside the ~61% adaptive-icon safe zone (background colour in app.json)
+ *   store/app-store-icon-1024.png  same as icon.png, for the App Store listing
+ *   store/play-store-icon-512.png  512x512, opaque, for the Google Play listing
  */
 const path = require('path');
 const sharp = require('sharp');
@@ -62,6 +68,17 @@ async function write(buffer, size, file) {
   console.log(`wrote ${file} (${size}x${size})`);
 }
 
+// Opaque PNG with no alpha channel at all (flatten onto the background, then drop alpha).
+async function writeOpaque(buffer, size, file) {
+  await sharp(buffer)
+    .resize(size, size, { kernel: 'lanczos3' })
+    .flatten({ background: BACKGROUND })
+    .removeAlpha()
+    .png({ compressionLevel: 9 })
+    .toFile(path.join(ROOT, file));
+  console.log(`wrote ${file} (${size}x${size}, no alpha)`);
+}
+
 async function main() {
   // Favicon: circle fills the tab icon, thicker border and bigger fox so it reads at 16 px.
   const favicon = await render({ circle: 1, border: 0.06, fox: 0.74, opaque: false });
@@ -80,6 +97,16 @@ async function main() {
   const maskable = await render({ circle: 0.76, border: 0.022, fox: 0.68, opaque: true });
   await write(maskable, 192, 'public/icon-maskable-192.png');
   await write(maskable, 512, 'public/icon-maskable-512.png');
+
+  // Store / app icons. Ring well inside the canvas (iOS rounds the corners itself).
+  const appIcon = await render({ circle: 0.85, border: 0.025, fox: 0.68, opaque: true });
+  await writeOpaque(appIcon, 1024, 'assets/images/icon.png');
+  await writeOpaque(appIcon, 1024, 'store/app-store-icon-1024.png');
+  await writeOpaque(appIcon, 512, 'store/play-store-icon-512.png');
+
+  // Android adaptive foreground: launchers mask to the inner 66/108 (~61%) of the canvas.
+  const adaptive = await render({ circle: 0.6, border: 0.018, fox: 0.68, opaque: false });
+  await write(adaptive, 1024, 'assets/images/adaptive-icon.png');
 }
 
 main().catch((error) => {

@@ -16,7 +16,7 @@
       "package": "com.ato.animatchaura",
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
-        "backgroundColor": "#ffffff"
+        "backgroundColor": "#0E0F13"
       }
     },
     "web": {
