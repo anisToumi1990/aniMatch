@@ -19,6 +19,7 @@ Branded HTML for Supabase Auth's emails. The files live in `supabase/templates/`
 - Dark card on a dark background, set with `bgcolor` attributes as well as CSS, so it stays dark and readable when the client is in light mode (including Outlook). Colors come from `constants/Colors.ts`: the button is the app's light pill.
 - Logo: `https://animatch-df5b1.web.app/apple-touch-icon.png` (absolute URL, served by Firebase Hosting). If the hosting domain changes, update the `src` in all 5 files.
 - "Expires in 1 hour" matches the project's email OTP expiry (Authentication settings). Change the text if that setting changes.
+- The footer also links to the Privacy policy, Terms and Support pages (`https://animatch-df5b1.web.app/privacy|terms|support`, see `docs/legal-pages.md`).
 - Tone: clear first, witty second. No zodiac or fate words, no he/she.
 - The footer says why the person got the email. It's adapted for each email (signed up, reset, log in, change of email, invite), because "someone signed up" would be wrong in a reset email.
 

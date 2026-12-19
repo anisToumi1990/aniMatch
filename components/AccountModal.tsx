@@ -19,6 +19,7 @@ import { useQuiz } from '@/context/QuizContext';
 import { getSubscriptionCard } from '@/lib/subscription';
 import { getAccountSubtitle } from '@/lib/accountHeader';
 import { DeleteAccountDialog } from './account/DeleteAccountDialog';
+import { LegalLinks } from './legal/LegalLinks';
 import { deleteMyAccount } from '@/lib/supabase/account';
 import { setAccountDeletedNotice } from '@/lib/accountDeletion';
 
@@ -498,6 +499,7 @@ export function AccountModal({ visible, onClose }: AccountModalProps) {
               >
                 <ThemedText style={styles.deleteAccountText}>Delete account</ThemedText>
               </Pressable>
+              <LegalLinks onBeforeNavigate={onClose} style={styles.legalLinks} />
               {/* Inside the account Modal, so iOS presents it on top of it. */}
               <DeleteAccountDialog
                 visible={isDeleteOpen}
@@ -731,6 +733,9 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '500',
     marginLeft: 8,
+  },
+  legalLinks: {
+    marginTop: 8,
   },
   deleteAccountLink: {
     alignSelf: 'center',

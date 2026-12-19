@@ -73,6 +73,7 @@ function AppProviders() {
  * - signed in, email not confirmed: → (verification)
  * - signed in and confirmed: (auth), (guest) and (verification) → (tabs)
  * With "Confirm email" off in Supabase, sign-up returns a confirmed session and goes straight to (tabs).
+ * The legal pages (app/privacy.tsx, terms.tsx, support.tsx) are open to everyone, signed in or not.
  * The invite link screen (app/invite.tsx, segment 'invite') is open to everyone: it handles each
  * state itself (preview when signed out, claim when signed in, verification when unconfirmed).
  */
@@ -84,10 +85,11 @@ function AuthGuard() {
   useEffect(() => {
     if (isLoading) return;
 
-    const group = segments[0];
+    // Widened: typed routes are generated at `expo start` and may not know new files yet.
+    const group: string | undefined = segments[0];
     const isSignedOutGroup = group === '(auth)' || group === '(guest)';
     const inVerificationGroup = group === '(verification)';
-    if (group === 'invite') return;
+    if (group === 'invite' || group === 'privacy' || group === 'terms' || group === 'support') return;
 
     if (!session) {
       if (!isSignedOutGroup) router.replace('/welcome');

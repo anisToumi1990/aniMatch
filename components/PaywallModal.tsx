@@ -7,6 +7,7 @@ import { AuraButton } from '@/components/AuraButton';
 import { Colors, withAlpha } from '@/constants/Colors';
 import { SUBSCRIPTION_PRICES, SUBSCRIPTION_TRIAL_DAYS, SubscriptionPlan } from '@/lib/subscription';
 import { COACHING_NAME } from '@/constants/Brand';
+import { LegalLinks } from '@/components/legal/LegalLinks';
 
 interface PaywallModalProps {
   visible: boolean;
@@ -178,6 +179,7 @@ export function PaywallModal({
                 : ''}
               Cancel anytime in Account → Manage subscription.
             </ThemedText>
+            <LegalLinks onBeforeNavigate={onClose} style={styles.legalLinks} />
             <Pressable onPress={onClose} accessibilityRole="button" style={({ pressed }) => [styles.notNow, pressed && { opacity: 0.7 }]}>
               <ThemedText type="secondary" style={styles.notNowText}>Not now</ThemedText>
             </Pressable>
@@ -395,6 +397,9 @@ const styles = StyleSheet.create({
     fontSize: 13,
     lineHeight: 18,
     textAlign: 'center',
+  },
+  legalLinks: {
+    marginTop: 4,
   },
   notNow: {
     marginTop: 12,
