@@ -209,13 +209,13 @@
           "you_also": "You also run on lists, deadlines and clear processes."
         },
         "family": {
-          "who": "is the family's organizer, the one with the calendar",
-          "who_they": "They're also the family's organizer, the one with the calendar",
+          "who": "is the family's organiser, the one with the calendar",
+          "who_they": "They're also the family's organiser, the one with the calendar",
           "strength": "{name} remembers birthdays, plans the holidays and makes sure everyone knows where to be.",
-          "challenge": "{name} may feel they're the only one keeping the family organized, and get tired of it.",
-          "tip": "Take one organizing task off {name}'s plate, and say thank you for the rest. Being noticed matters to them.",
-          "you": "You're the family's organizer, the one with the calendar.",
-          "you_also": "You're also the family's organizer, the one with the calendar."
+          "challenge": "{name} may feel they're the only one keeping the family organised, and get tired of it.",
+          "tip": "Take one organising task off {name}'s plate, and say thank you for the rest. Being noticed matters to them.",
+          "you": "You're the family's organiser, the one with the calendar.",
+          "you_also": "You're also the family's organiser, the one with the calendar."
         }
       },
       "medium": {
@@ -229,13 +229,13 @@
           "you_also": "You also like some structure but can go with the flow."
         },
         "business_partner": {
-          "who": "is organized when it counts and flexible when it doesn't",
-          "who_they": "They're organized when it counts and flexible when it doesn't",
+          "who": "is organised when it counts and flexible when it doesn't",
+          "who_they": "They're organised when it counts and flexible when it doesn't",
           "strength": "{name} adapts well: they can follow a process or improvise when a deal needs it.",
           "challenge": "{name} may not insist on structure until things start to slip.",
           "tip": "Set a short weekly check-in with {name} to review priorities. It keeps you both on track before things slip.",
-          "you": "You're organized when it counts and flexible when it doesn't.",
-          "you_also": "You're also organized when it counts and flexible when it doesn't."
+          "you": "You're organised when it counts and flexible when it doesn't.",
+          "you_also": "You're also organised when it counts and flexible when it doesn't."
         },
         "family": {
           "who": "helps with plans without needing to control them",
@@ -261,7 +261,7 @@
           "who": "is flexible, quick and good at improvising",
           "who_they": "They're also flexible, quick and good at improvising",
           "strength": "{name} handles surprises well. When a plan breaks, they find another way, fast.",
-          "challenge": "Deadlines and paperwork are not {name}'s favorite, and they can slip when no one checks in.",
+          "challenge": "Deadlines and paperwork are not {name}'s favourite, and they can slip when no one checks in.",
           "tip": "Give {name} short deadlines and quick check-ins instead of one big due date. They do great work in sprints.",
           "you": "You're flexible, quick and good at improvising.",
           "you_also": "You're also flexible, quick and good at improvising."
@@ -293,7 +293,7 @@
           "who_they": "They're also supportive and put people first",
           "strength": "{name} builds trust with clients and colleagues. People like working with them and come back.",
           "challenge": "{name} may avoid hard conversations, like asking for money or saying no to a client.",
-          "tip": "{name} gives their best when their effort is recognized. Thank them for a specific detail, not just \"good job\".",
+          "tip": "{name} gives their best when their effort is recognised. Thank them for a specific detail, not just \"good job\".",
           "you": "You're supportive and put people first.",
           "you_also": "You're also supportive and put people first."
         },
@@ -943,12 +943,12 @@
     },
     "organization+kindness": {
       "they_first": {
-        "lover": "{name} keeps daily life organized and you make sure it still feels warm.",
+        "lover": "{name} keeps daily life organised and you make sure it still feels warm.",
         "business_partner": "{name} keeps the processes tight and you keep the people on board.",
         "family": "{name} plans the family events and you make sure everyone feels welcome at them."
       },
       "you_first": {
-        "lover": "You keep daily life organized and {name} makes sure it still feels warm.",
+        "lover": "You keep daily life organised and {name} makes sure it still feels warm.",
         "business_partner": "You keep the processes tight and {name} keeps the people on board.",
         "family": "You plan the family events and {name} makes sure everyone feels welcome at them."
       }

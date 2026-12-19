@@ -279,7 +279,7 @@ Input: you (Fox) Social 60 · Curiosity 74 · Organization 36 · Kindness 34 · 
 **Tips**
 1. Ask Kai directly what they think when the family disagrees. Their calm view helps, but they rarely offer it unprompted.
 2. Ask Kai for their opinion when the family disagrees about plans. They often find the middle ground.
-3. Take one organizing task off Kai's plate, and say thank you for the rest. Being noticed matters to them.
+3. Take one organising task off Kai's plate, and say thank you for the rest. Being noticed matters to them.
 
 *Area breakdown below (unchanged).*
 
