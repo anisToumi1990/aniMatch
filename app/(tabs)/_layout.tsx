@@ -28,6 +28,15 @@ import { toIconColor } from '@/components/ui/iconColor';
 const WEB_TAB_BAR_HEIGHT = 49;
 
 /**
+ * The one place the home-indicator inset is added on web: the tab bar's own bottom padding and
+ * height, straight from CSS. Not from useSafeAreaInsets(): that JS value is measured by a hidden
+ * element and also feeds the library's own padding / height maths, and on an iPhone Home Screen
+ * app the bar came out about twice as tall as 49 + inset. Everything else must not add it:
+ * scenes get bottom 0 (WebSceneInsets) and WEB_BASE_CSS adds no padding.
+ */
+const WEB_BOTTOM_INSET = 'env(safe-area-inset-bottom, 0px)';
+
+/**
  * Web: the tab bar already pads itself with the home-indicator inset, so the screens above it
  * must not add it again (a SafeAreaView with default edges did: a second empty band of
  * insets.bottom between the content and the bar). Screens get the same insets with bottom 0.
@@ -54,7 +63,6 @@ export default function TabLayout() {
   const { pendingInviteCount, refreshCount } = useNotifications();
   const pathname = usePathname();
   const router = useRouter();
-  const insets = useSafeAreaInsets();
   
   // Refresh the badge counts whenever another tab gets focus (no realtime yet).
   useEffect(() => {
@@ -97,14 +105,14 @@ export default function TabLayout() {
             borderTopWidth: StyleSheet.hairlineWidth,
           },
           // Web: the home indicator inset (iPhone Home Screen app, standalone) as bottom padding,
-          // once (screens don't add it, see WebSceneInsets). insets.bottom is
-          // env(safe-area-inset-bottom): 0 on desktop and usually in Safari with its toolbar.
+          // once (screens don't add it, see WebSceneInsets). 0 on desktop and usually in Safari
+          // with its toolbar.
           web: {
             backgroundColor: Colors.background,
             borderTopColor: Colors.border,
             borderTopWidth: 1,
-            height: WEB_TAB_BAR_HEIGHT + insets.bottom,
-            paddingBottom: insets.bottom,
+            height: `calc(${WEB_TAB_BAR_HEIGHT}px + ${WEB_BOTTOM_INSET})` as unknown as number,
+            paddingBottom: WEB_BOTTOM_INSET as unknown as number,
           },
           default: {
             backgroundColor: Colors.background,
