@@ -39,7 +39,8 @@ export const TERMS: LegalDocument = {
         'Free trial: new subscribers get a 7-day free trial, once per person. If you don\'t cancel before it ends, the subscription starts and your payment method is charged.',
         'Auto-renewal: the subscription renews at the end of each month or year until you cancel, at the price shown when you subscribed (we will tell you before any change).',
         'Cancel anytime: in the app, open the account menu and tap "Manage subscription". If you subscribed through an app store, cancel in your store settings. You keep access until the end of the period you paid for.',
-        'Refunds: payments are not refunded, except where the law or the app store rules require it. Where you have a legal right of withdrawal, we will respect it. By asking for digital content or a service to start straight away, you accept that the right may end once it has started, as the law allows.',
+        'Right of withdrawal: before you pay, we ask you to tick a box saying "I want access right away and I understand I lose my 14-day right of withdrawal once access starts." The 14-day right of withdrawal that EU consumers have for digital content ends once we start giving you access, if you have asked for that and accepted it. We keep a record of your agreement with your payment (the date and time, and the wording).',
+        'Refunds: otherwise payments are not refunded, except where the law or the app store rules require it. If we get something wrong, such as a charge for a match you could not open, write to us and we will put it right.',
         'Payments are processed by Stripe (and by Apple or Google in the mobile apps). Their terms apply to the payment itself.',
       ],
     },
@@ -77,7 +78,7 @@ export const TERMS: LegalDocument = {
     {
       heading: 'Law and disputes',
       paragraphs: [
-        'These terms are governed by Spanish law. If you are a consumer, you keep the mandatory consumer protections of the country where you live, and you may bring a claim in the courts of your country of residence. Otherwise the courts of our registered city in Spain have jurisdiction. The EU online dispute resolution platform is at ec.europa.eu/consumers/odr.',
+        'These terms are governed by Spanish law. If you are a consumer, you keep the mandatory consumer protections of the country where you live, and you may bring a claim in the courts of your country of residence. Otherwise the courts of our registered city in Spain have jurisdiction. If you are a consumer and we cannot sort out a problem together, you may complain to your local consumer authority.',
       ],
     },
     {

@@ -36,7 +36,7 @@ AniMatch Aura (code name and slug "animatchaura") is an Expo SDK 58 / React Nati
 
 ## Legal pages
 
-`/privacy`, `/terms`, `/support` (static routes, open signed in or out; texts in `constants/legal/`, layout `components/legal/LegalPage.tsx`) are a **draft for legal review**. Linked from the account menu, welcome, sign-up, the paywall and the auth email footers. Details and the pre-launch list: `docs/legal-pages.md`. Keep the terms' prices in sync with `lib/subscription.ts`.
+`/privacy`, `/terms`, `/support` (static routes, open signed in or out; texts in `constants/legal/`, layout `components/legal/LegalPage.tsx`) are a **draft for legal review**. Linked from the account menu, welcome, sign-up, the paywall and the auth email footers. Details and the pre-launch list: `docs/legal-pages.md`. Keep the terms' prices in sync with `lib/subscription.ts`. **Before every payment** (`LockedMatchDetail`, `PaywallModal`) a required checkbox (`components/legal/WithdrawalConsent.tsx`) asks for immediate access and the loss of the 14-day withdrawal right: both checkout Edge Functions refuse without `acceptedWithdrawalWaiver: true` and store the agreement in `purchase_consents` (`20261219090000_purchase_consents.sql`, cleaned by `delete_account_data()`). Email invites to people without an account are purged after 30 days (`purge_stale_invites()`, `20261219090100_…`, daily pg_cron).
 
 ## Security (Supabase project settings)
 

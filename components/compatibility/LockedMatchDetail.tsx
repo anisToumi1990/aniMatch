@@ -1,10 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { ActivityIndicator, Platform, StyleSheet, View } from 'react-native';
 import { BlurView } from 'expo-blur';
 import { Ionicons } from '@expo/vector-icons';
 import { ThemedText } from '@/components/ThemedText';
 import { AuraButton } from '@/components/AuraButton';
 import { Colors, withAlpha } from '@/constants/Colors';
+import { WithdrawalConsent } from '@/components/legal/WithdrawalConsent';
 import { MATCH_UNLOCK_PRICE_LABEL } from '@/lib/matchUnlock';
 
 interface LockedMatchDetailProps {
@@ -40,6 +41,9 @@ export function LockedMatchDetail({
   onCheckAgain,
   onSubscribe,
 }: LockedMatchDetailProps) {
+  // Required before paying; asked again for every match.
+  const [hasConsented, setHasConsented] = useState(false);
+
   return (
     <View style={styles.container}>
       <View style={styles.header}>
@@ -91,14 +95,23 @@ export function LockedMatchDetail({
               <ThemedText type="secondary">Confirming your payment…</ThemedText>
             </View>
           ) : (
-            <AuraButton
-              label={`Unlock for ${MATCH_UNLOCK_PRICE_LABEL}`}
-              icon="lock-open"
-              size="large"
-              onPress={onUnlock}
-              isLoading={isStartingCheckout}
-              style={styles.button}
-            />
+            <>
+              <WithdrawalConsent
+                isChecked={hasConsented}
+                onChange={setHasConsented}
+                isDisabled={isStartingCheckout}
+                style={styles.consent}
+              />
+              <AuraButton
+                label={`Unlock for ${MATCH_UNLOCK_PRICE_LABEL}`}
+                icon="lock-open"
+                size="large"
+                onPress={onUnlock}
+                disabled={!hasConsented}
+                isLoading={isStartingCheckout}
+                style={styles.button}
+              />
+            </>
           )}
           {message ? (
             <ThemedText style={styles.message} accessibilityLiveRegion="polite">{message}</ThemedText>
@@ -127,6 +140,9 @@ export function LockedMatchDetail({
 const LINE_COLOR = withAlpha(Colors.text, 0.14);
 
 const styles = StyleSheet.create({
+  consent: {
+    marginTop: 12,
+  },
   container: {
     width: '100%',
     maxWidth: 640,

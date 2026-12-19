@@ -312,7 +312,7 @@ export default function CompatibilityScreen() {
     setUnlockMessage(null);
     try {
       const isWeb = Platform.OS === 'web' && typeof window !== 'undefined';
-      const url = await createMatchCheckout(result.id, isWeb ? window.location.origin : undefined);
+      const url = await createMatchCheckout(result.id, isWeb ? window.location.origin : undefined, true);
       if (isWeb) {
         // Checkout comes back to /compatibility?resultId=…&checkout=success|cancel.
         window.location.assign(url);

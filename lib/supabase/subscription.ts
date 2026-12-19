@@ -38,12 +38,16 @@ export async function callFunction(name: string, body: Record<string, unknown>):
 export async function createSubscriptionCheckout(
   plan: SubscriptionPlan,
   returnOrigin?: string,
-  resultId?: number | string | null
+  resultId?: number | string | null,
+  hasAcceptedWithdrawalWaiver = false
 ): Promise<string> {
+  // The checkbox is required before payment; the function refuses without it too.
+  if (!hasAcceptedWithdrawalWaiver) throw new Error('Please tick the box to continue.');
   const { status, body } = await callFunction('create-subscription-checkout', {
     plan,
     returnOrigin,
     resultId: resultId ? Number(resultId) : undefined,
+    acceptedWithdrawalWaiver: true,
   });
   if (status === 409 && body?.error === 'already_subscribed') throw new AlreadySubscribedError();
   if (status !== 200 || typeof body?.url !== 'string') throw new Error(`Checkout could not start (${body?.error ?? status}).`);
