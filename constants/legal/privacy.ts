@@ -15,7 +15,7 @@ export const PRIVACY: LegalDocument = {
     {
       heading: 'Who is responsible',
       paragraphs: [
-        `${LEGAL_COMPANY}, NIF ${LEGAL_NIF}, ${LEGAL_ADDRESS} (Spain), is the controller of your data. Contact: ${SUPPORT_EMAIL}.`,
+        `${LEGAL_COMPANY}, NIF ${LEGAL_NIF}, ${LEGAL_ADDRESS}, is the controller of your data. Contact: ${SUPPORT_EMAIL}.`,
       ],
     },
     {

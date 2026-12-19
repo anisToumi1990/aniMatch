@@ -4,7 +4,7 @@
 
 ## Before launch
 
-- Replace `[ADDRESS]` and `[NIF]` in `constants/legal/index.ts` (`LEGAL_ADDRESS`, `LEGAL_NIF`). Controller: Trabelsi Consulting S.L. Contact: `support@animatchaura.com` (the mailbox must exist).
+- Company details (`LEGAL_ADDRESS`, `LEGAL_NIF` in `constants/legal/index.ts`) are filled in: Plaça de Gal·la Placídia 5, 08006 Barcelona, NIF B23991235. Check them against the company's registration. Controller: Trabelsi Consulting S.L. Contact: `support@animatchaura.com` (the mailbox must exist).
 - Update `LEGAL_LAST_UPDATED` whenever a text changes.
 - Have the texts reviewed. Points worth a lawyer's eye: legal bases for quiz data (personality data, not special-category in itself but treated carefully), the international transfers wording (Supabase region, Stripe, Resend, Google), retention of invoices, withdrawal right for digital content, the liability cap, jurisdiction wording, and the "we tell the other person you left" notification.
 - Paste the updated footers of `supabase/templates/*.html` into the Supabase dashboard (see `docs/auth-emails.md`).

@@ -5,8 +5,8 @@ import { APP_NAME } from '@/constants/Brand';
  * Fill in the two placeholders before launch.
  */
 export const LEGAL_COMPANY = 'Trabelsi Consulting S.L.';
-export const LEGAL_ADDRESS = '[ADDRESS]';
-export const LEGAL_NIF = '[NIF]';
+export const LEGAL_ADDRESS = 'Plaça de Gal·la Placídia 5, 08006 Barcelona, Spain';
+export const LEGAL_NIF = 'B23991235';
 export const SUPPORT_EMAIL = 'support@animatchaura.com';
 /** Shown at the top of each page. Change it whenever a text changes. */
 export const LEGAL_LAST_UPDATED = '19 December 2026';
