@@ -8,9 +8,11 @@ import {
   coachingDayInfo,
   coachingStreak,
   feedbackLevel,
+  fillCoachingText,
   parseCoachingOverview,
   parseCoachingPlanState,
   parseCoachingToday,
+  possessiveName,
   suggestCoachingFocuses,
 } from '../coaching';
 import { AreaScores, RelationshipType } from '../compatibilityV2';
@@ -41,6 +43,20 @@ describe('coaching fixture', () => {
 
   it.each(fixture.checkins.map(item => [item.name, item] as const))('check-in: %s', (_name, item) => {
     expect(coachingCheckinWeek(item.day, item.answered)).toEqual(item.expected);
+  });
+
+  it.each(fixture.fills.map(item => [item.name, item] as const))('fill: %s', (_name, item) => {
+    expect(fillCoachingText(item.text, item.personName, item.focus)).toBe(item.expected);
+  });
+});
+
+describe('possessiveName', () => {
+  it('adds \'s, or just \' after an s', () => {
+    expect(possessiveName('Bibo')).toBe("Bibo's");
+    expect(possessiveName('James')).toBe("James'");
+    expect(possessiveName('Chris')).toBe("Chris'");
+    expect(possessiveName('Ines')).toBe("Ines'");
+    expect(possessiveName('')).toBe('');
   });
 });
 
@@ -75,6 +91,19 @@ describe('content library', () => {
     for (const focus of COACHING_FOCUSES) {
       for (const type of ['lover', 'business_partner', 'family'] as const) {
         expect(library.focuses[focus].actions[type].length).toBeGreaterThanOrEqual(COACHING_PLAN_DAYS);
+      }
+    }
+  });
+});
+
+describe('content placeholders', () => {
+  it('actions only use {name} and {name_possessive}', () => {
+    for (const focus of COACHING_FOCUSES) {
+      for (const type of ['lover', 'business_partner', 'family'] as const) {
+        for (const [action] of library.focuses[focus].actions[type]) {
+          const tokens = action.match(/\{[^}]*\}/g) ?? [];
+          for (const token of tokens) expect(['{name}', '{name_possessive}']).toContain(token);
+        }
       }
     }
   });

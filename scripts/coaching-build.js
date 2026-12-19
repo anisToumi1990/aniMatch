@@ -118,12 +118,36 @@ function streak(doneDays, day) {
 // Validation (tone rules: same as personal insights)
 // ---------------------------------------------------------------------------
 
-const SAMPLE = { '{name}': 'Alexandra', '{focus}': 'balancing routine and change', '{done}': '14', '{days}': '14' };
+// Name rules (keep in sync with possessiveName() / fillCoachingText() in lib/coaching.ts and the SQL
+// functions coaching_possessive() / coaching_fill()).
+function possessiveName(name) {
+  if (!name) return '';
+  return /[sS]$/.test(name) ? `${name}'` : `${name}'s`;
+}
+
+function fillText(text, name, focus) {
+  const cleanName = name.replace(/[\u0001\u0002]/g, '');
+  const filled = text
+    .split('{focus}').join(focus)
+    .split('{name_possessive}').join('\u0001')
+    .split('{name}').join('\u0002')
+    .split('\u0001').join(possessiveName(cleanName))
+    .split('\u0002').join(cleanName);
+  return filled.charAt(0).toUpperCase() + filled.slice(1);
+}
+
+const SAMPLE = { '{name_possessive}': "Alexandra's", '{name}': 'Alexandra', '{focus}': 'balancing routine and change', '{done}': '14', '{days}': '14' };
 const GENDERED = /\b(he|she|him|her|his|hers|himself|herself|he's|she's|boyfriend|girlfriend|husband|wife)\b/i;
 const ZODIAC = /\b(zodiac\w*|horoscopes?|astrolog\w*|signs?|stars?|planets?|retrograde|mercury|destiny|fate|fated|cosmic|universe|manifest\w*|karma|soulmates?|vibes?)\b/i;
 const THERAPY = /\b(therapy|therapist|diagnos\w*|disorder|trauma|cure|heal(s|ing)?|medic\w*|depress\w*|anxiety)\b/i;
 const TOGETHER = /together/i;
 const EMOJI = /\p{Extended_Pictographic}/u;
+// An action must be doable today, without waiting for something to happen: no "next time", "if",
+// "when", "before/after" openers. Prepare, agree, ask, plan or reflect instead.
+const CONDITIONAL_OPENER = /^(next time|if\b|when\b|whenever\b|once\b|after\b|before\b|while\b|during\b|in your next|in the next|in today's|at the next|at your next|for your next|on your next|the next time)/i;
+const CONDITIONAL_PHRASE = /\b(if you (have|are|were|get|see|mostly)|next time|the next time|if a |if an |if the |when you (disagree|need)|unless)\b/i;
+// Lover actions must also work for couples who live apart.
+const LIVING_TOGETHER = /\b(tonight|this evening|at the table|you see \{name\}|at home with)\b/i;
 const MAX = { label: 24, phrase: 32, blurb: 80, action: 120, why: 110, reason: 40, short: 24, title: 70, text: 130 };
 
 function validate(lib) {
@@ -145,6 +169,7 @@ function validate(lib) {
       const match = text.match(pattern);
       if (match) errors.push(`${where}: uses "${match[0]}" (${message}): ${text}`);
     }
+    if (/routine lovers?/i.test(text)) errors.push(`${where}: say "someone who likes routine", not "routine lover": ${text}`);
     if (TOGETHER.test(text)) errors.push(`${where}: uses "together" (not allowed): ${text}`);
     if (EMOJI.test(text)) errors.push(`${where}: contains an emoji`);
     const unknown = (text.match(/\{[^}]*\}/g) ?? []).filter(token => !placeholders.includes(token));
@@ -181,8 +206,31 @@ function validate(lib) {
           errors.push(`${where}: must be [action, why]`);
           return;
         }
-        check(`${where}.action`, entry[0], 'action', ['{name}']);
+        check(`${where}.action`, entry[0], 'action', ['{name}', '{name_possessive}']);
         check(`${where}.why`, entry[1], 'why');
+        const action = String(entry[0]);
+        if (CONDITIONAL_OPENER.test(action) || CONDITIONAL_PHRASE.test(action)) {
+          errors.push(`${where}.action: depends on an event ("next time", "if", "when"...). Make it doable today: ${action}`);
+        }
+        if (type === 'lover' && LIVING_TOGETHER.test(action)) {
+          errors.push(`${where}.action: assumes you live together or see each other daily (add "or by call/message" or rephrase): ${action}`);
+        }
+        if (/ of \{name\}/.test(action)) errors.push(`${where}.action: use {name_possessive} instead of "of {name}": ${action}`);
+        if (/\{name\}'s/.test(action)) errors.push(`${where}.action: use {name_possessive} instead of "{name}'s": ${action}`);
+      });
+    }
+  }
+  // The same quoted question must not be repeated across actions ("advice or just listen?").
+  const quoted = new Map();
+  for (const focus of FOCUSES) {
+    for (const type of TYPES) {
+      (lib.focuses?.[focus]?.actions?.[type] ?? []).forEach((entry, index) => {
+        for (const match of String(entry[0]).matchAll(/"([^"]{25,})"/g)) {
+          const key = match[1].toLowerCase();
+          const where = `${focus}.${type}[${index + 1}]`;
+          if (quoted.has(key)) errors.push(`${where}.action: same quoted line as ${quoted.get(key)}: "${match[1]}"`);
+          else quoted.set(key, where);
+        }
       });
     }
   }
@@ -276,7 +324,23 @@ function buildFixture() {
     { name: 'day 30, missed weeks: latest only', day: 30, answered: [] },
   ].map(item => ({ ...item, expected: checkinWeek(item.day, item.answered) }));
 
-  return { generatedBy: 'scripts/coaching-build.js', suggestions, positions, streaks, checkins };
+  const fillCases = [
+    ['plain name', 'Send {name} a note.', 'Bibo', 'x'],
+    ['possessive', 'Take a task off {name_possessive} plate.', 'Bibo', 'x'],
+    ['name ending in s', 'Respect {name_possessive} privacy.', 'James', 'x'],
+    ['name ending in capital S', 'Respect {name_possessive} privacy.', 'JAMES', 'x'],
+    ['both placeholders', 'Ask {name} about {name_possessive} week.', 'Alex', 'x'],
+    ['possessive at the start is capitalized', '{name_possessive} turn: say thanks.', 'Sam', 'x'],
+    ['lowercase start is capitalized', 'ask {name} how they are.', 'Ana', 'x'],
+    ['focus', 'How did {focus} go with {name}?', 'Ana', 'handling conflict'],
+    ['empty name', 'Thank {name_possessive} team.', '', 'x'],
+    ['a name can not inject {focus}', 'Hi {name}.', '{focus}', 'handling conflict'],
+    ['a name can not inject {name}', 'Hi {name_possessive} friend.', '{name}', 'x'],
+    ['accents and spaces', 'Call {name_possessive} mother.', 'María José', 'x'],
+    ['no placeholder', 'Take three slow breaths.', 'Ana', 'x'],
+  ].map(([name, text, personName, focus]) => ({ name, text, personName, focus, expected: fillText(text, personName, focus) }));
+
+  return { generatedBy: 'scripts/coaching-build.js', suggestions, positions, streaks, checkins, fills: fillCases };
 }
 
 // ---------------------------------------------------------------------------
@@ -377,6 +441,9 @@ function buildCheck(fixture) {
   );
   const positionRows = fixture.positions.map(item => `    (${item.seed}, ${item.n}, ${sqlIntArray(item.days)})`);
   const streakRows = fixture.streaks.map(item => `    (${sql(item.name)}, ${sqlIntArray(item.done)}, ${item.day}, ${item.expected})`);
+  const fillRows = fixture.fills.map(
+    item => `    (${sql(item.name)}, ${sql(item.text)}, ${sql(item.personName)}, ${sql(item.focus)}, ${sql(item.expected)})`
+  );
   const checkinRows = fixture.checkins.map(
     item => `    (${sql(item.name)}, ${item.day}, ${sqlIntArray(item.answered)}, ${item.expected ? sqlJson({ week: item.expected.week, is_end_of_cycle: item.expected.isEndOfCycle }) : 'null::jsonb'})`
   );
@@ -386,13 +453,15 @@ function buildCheck(fixture) {
 -- Don't edit by hand.
 --
 -- Read-only: raises an exception (and changes nothing) if any case differs.
--- Run in the Supabase SQL editor after 20261206100200_coaching_seed.sql.
+-- Run in the Supabase SQL editor after 20261206100200_coaching_seed.sql and
+-- 20261219100000_coaching_name_possessive.sql (it checks coaching_fill()).
 
 do $$
 declare
   c record;
   v_got jsonb;
   v_day integer;
+  v_text text;
   failures text[] := array[]::text[];
   checked integer := 0;
 begin
@@ -449,6 +518,19 @@ ${checkinRows.join(',\n')}
     end if;
   end loop;
 
+  -- Text filling ({name}, {name_possessive}, {focus}).
+  for c in
+    select * from (values
+${fillRows.join(',\n')}
+    ) as t (name, text, person_name, focus, expected)
+  loop
+    v_text := public.coaching_fill(c.text, c.person_name, c.focus);
+    checked := checked + 1;
+    if v_text is distinct from c.expected then
+      failures := failures || format('fill %s: got %s, expected %s', c.name, v_text, c.expected);
+    end if;
+  end loop;
+
   if cardinality(failures) > 0 then
     raise exception E'coaching check: % of % cases differ:\\n%', cardinality(failures), checked, array_to_string(failures[1:5], E'\\n');
   end if;
@@ -463,10 +545,12 @@ function buildReview(lib) {
   lines.push('');
   lines.push('<!-- GENERATED by node scripts/coaching-build.js from supabase/content/coaching/library.json. Edit the JSON, not this file. -->');
   lines.push('');
-  lines.push('Every text the coaching plan can show. `{name}` is the other person\'s first name, `{focus}` the focus phrase');
+  lines.push('Every text the coaching plan can show. `{name}` is the other person\'s first name, `{name_possessive}` its possessive');
+  lines.push('("Bibo\'s", "James\'"; use it instead of "the X of {name}"), `{focus}` the focus phrase');
   lines.push('(e.g. "handling conflict"), `{done}` / `{days}` the actions done and the plan length.');
   lines.push('');
-  lines.push('Rules (checked by the script): practical and specific, doable today in under 10 minutes, one-line "why";');
+  lines.push('Rules (checked by the script): practical and specific, doable today in under 10 minutes without waiting for an');
+  lines.push('event (no "next time", "if", "when" openers), lover actions that also work long-distance, one-line "why";');
   lines.push('no signs, fate or mysticism, no therapy or medical claims, no "together", no he/she, no emoji.');
   lines.push('');
   const total = FOCUSES.reduce((sum, focus) => sum + TYPES.reduce((inner, type) => inner + lib.focuses[focus].actions[type].length, 0), 0);

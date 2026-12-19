@@ -4,13 +4,15 @@
 -- Don't edit by hand.
 --
 -- Read-only: raises an exception (and changes nothing) if any case differs.
--- Run in the Supabase SQL editor after 20261206100200_coaching_seed.sql.
+-- Run in the Supabase SQL editor after 20261206100200_coaching_seed.sql and
+-- 20261219100000_coaching_name_possessive.sql (it checks coaching_fill()).
 
 do $$
 declare
   c record;
   v_got jsonb;
   v_day integer;
+  v_text text;
   failures text[] := array[]::text[];
   checked integer := 0;
 begin
@@ -150,6 +152,31 @@ begin
     checked := checked + 1;
     if v_got is distinct from c.expected then
       failures := failures || format('check-in %s: got %s, expected %s', c.name, v_got, c.expected);
+    end if;
+  end loop;
+
+  -- Text filling ({name}, {name_possessive}, {focus}).
+  for c in
+    select * from (values
+    ('plain name', 'Send {name} a note.', 'Bibo', 'x', 'Send Bibo a note.'),
+    ('possessive', 'Take a task off {name_possessive} plate.', 'Bibo', 'x', 'Take a task off Bibo''s plate.'),
+    ('name ending in s', 'Respect {name_possessive} privacy.', 'James', 'x', 'Respect James'' privacy.'),
+    ('name ending in capital S', 'Respect {name_possessive} privacy.', 'JAMES', 'x', 'Respect JAMES'' privacy.'),
+    ('both placeholders', 'Ask {name} about {name_possessive} week.', 'Alex', 'x', 'Ask Alex about Alex''s week.'),
+    ('possessive at the start is capitalized', '{name_possessive} turn: say thanks.', 'Sam', 'x', 'Sam''s turn: say thanks.'),
+    ('lowercase start is capitalized', 'ask {name} how they are.', 'Ana', 'x', 'Ask Ana how they are.'),
+    ('focus', 'How did {focus} go with {name}?', 'Ana', 'handling conflict', 'How did handling conflict go with Ana?'),
+    ('empty name', 'Thank {name_possessive} team.', '', 'x', 'Thank  team.'),
+    ('a name can not inject {focus}', 'Hi {name}.', '{focus}', 'handling conflict', 'Hi {focus}.'),
+    ('a name can not inject {name}', 'Hi {name_possessive} friend.', '{name}', 'x', 'Hi {name}''s friend.'),
+    ('accents and spaces', 'Call {name_possessive} mother.', 'María José', 'x', 'Call María José''s mother.'),
+    ('no placeholder', 'Take three slow breaths.', 'Ana', 'x', 'Take three slow breaths.')
+    ) as t (name, text, person_name, focus, expected)
+  loop
+    v_text := public.coaching_fill(c.text, c.person_name, c.focus);
+    checked := checked + 1;
+    if v_text is distinct from c.expected then
+      failures := failures || format('fill %s: got %s, expected %s', c.name, v_text, c.expected);
     end if;
   end loop;
 
