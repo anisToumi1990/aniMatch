@@ -14,6 +14,7 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import { useNavigation, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { LegalConsent } from '../legal/LegalLinks';
 import { Colors } from '@/constants/Colors';
 import { FormMessage, FormMessageState } from './FormMessage';
 
@@ -199,6 +200,8 @@ export function RegisterForm({ onLoginPress }: RegisterFormProps) {
             )}
           </TouchableOpacity>
 
+          <LegalConsent style={styles.consent} />
+
           <FormMessage message={message} />
           
           <TouchableOpacity 
@@ -291,6 +294,9 @@ const styles = StyleSheet.create({
     color: Colors.onPrimary,
     fontWeight: '500',
     fontSize: 16,
+  },
+  consent: {
+    marginTop: 14,
   },
   linkButton: {
     marginTop: 24,
