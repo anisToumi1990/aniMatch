@@ -53,7 +53,7 @@ Sentence 1 is used for your trait that stands out most, sentence 2 for the next 
 | Curiosity | medium | You're open to new ideas when there's a good reason. | You're also open to new ideas when there's a good reason. |
 | Curiosity | low | You're practical and focused on what works today. | You're also practical and focused on what works today. |
 | Organization | high | You run on lists, deadlines and clear processes. | You also run on lists, deadlines and clear processes. |
-| Organization | medium | You're organized when it counts and flexible when it doesn't. | You're also organized when it counts and flexible when it doesn't. |
+| Organization | medium | You're organised when it counts and flexible when it doesn't. | You're also organised when it counts and flexible when it doesn't. |
 | Organization | low | You're flexible, quick and good at improvising. | You're also flexible, quick and good at improvising. |
 | Kindness | high | You're supportive and put people first. | You're also supportive and put people first. |
 | Kindness | medium | You're fair, friendly and clear about expectations. | You're also fair, friendly and clear about expectations. |
@@ -73,7 +73,7 @@ Sentence 1 is used for your trait that stands out most, sentence 2 for the next 
 | Curiosity | high | You love new ideas, places and conversations. | You also love new ideas, places and conversations. |
 | Curiosity | medium | You like some change, but not too much at once. | You also like some change, but not too much at once. |
 | Curiosity | low | You value traditions and the things that have stood the test of time. | You also value traditions and the things that have stood the test of time. |
-| Organization | high | You're the family's organizer, the one with the calendar. | You're also the family's organizer, the one with the calendar. |
+| Organization | high | You're the family's organiser, the one with the calendar. | You're also the family's organiser, the one with the calendar. |
 | Organization | medium | You help with plans without needing to control them. | You also help with plans without needing to control them. |
 | Organization | low | You're relaxed about plans and happy to improvise. | You're also relaxed about plans and happy to improvise. |
 | Kindness | high | You're the caring heart of the family. | You're also the caring heart of the family. |
@@ -239,8 +239,8 @@ Optional 3rd strength, only when the screen has exactly 2 strengths and both tra
 | Curiosity + Kindness | You're high on curiosity, they on kindness | You bring the new experiences, and {name} makes sure each one feels good for both of you. |
 | Curiosity + Chill | They're high on curiosity, you on chill | {name} brings the adventures and you stay relaxed when one doesn't go to plan. |
 | Curiosity + Chill | You're high on curiosity, they on chill | You bring the adventures and {name} stays relaxed when one doesn't go to plan. |
-| Organization + Kindness | They're high on organization, you on kindness | {name} keeps daily life organized and you make sure it still feels warm. |
-| Organization + Kindness | You're high on organization, they on kindness | You keep daily life organized and {name} makes sure it still feels warm. |
+| Organization + Kindness | They're high on organization, you on kindness | {name} keeps daily life organised and you make sure it still feels warm. |
+| Organization + Kindness | You're high on organization, they on kindness | You keep daily life organised and {name} makes sure it still feels warm. |
 | Organization + Chill | They're high on organization, you on chill | {name} makes the plans and you stay easygoing when they change, which saves a lot of arguments. |
 | Organization + Chill | You're high on organization, they on chill | You make the plans and {name} stays easygoing when they change, which saves a lot of arguments. |
 | Kindness + Chill | They're high on kindness, you on chill | {name} notices how you feel and you keep things calm, so hard days are easier on both of you. |
@@ -317,7 +317,7 @@ Used only when no challenge is found and the match has no area scores (v1 rows).
 | `traits.curiosity.high.lover.tip` | Try one new thing with {name} each month: a place, a class, a recipe. It feeds their curiosity and gives you shared stories. |
 | `traits.curiosity.high.family.tip` | Let {name} plan part of the next family gathering. They'll bring something new, and they'll feel their ideas count. |
 | `traits.organization.high.lover.strength` | {name} keeps daily life running smoothly: bills paid, trips booked, plans that actually happen. |
-| `traits.organization.high.family.challenge` | {name} may feel they're the only one keeping the family organized, and get tired of it. |
+| `traits.organization.high.family.challenge` | {name} may feel they're the only one keeping the family organised, and get tired of it. |
 | `traits.chill.low.business_partner.tip` | {name} gives their best with ambitious goals. Share the big target with them, then agree on the steps as a team. |
 | `areas.energy.strong.lover` | You like the same pace, so planning your free time is easy. |
 | `areas.energy.strong.family` | You enjoy the same kind of family time. |

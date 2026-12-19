@@ -76,10 +76,10 @@ _Disagree without the damage: calmer starts, short pauses, quick repairs._
 | # | Action | Why |
 | --- | --- | --- |
 | 1 | Pick one small issue with {name} and raise it with "I" words: "I felt..." instead of "You always...". | "I" statements describe your side without blame, so there is less to defend. |
-| 2 | Tell {name} you are practicing a three-breath pause before you reply in tense moments. | A short pause lowers the heat and helps you answer the point, not the tone. |
+| 2 | Tell {name} you are practising a three-breath pause before you reply in tense moments. | A short pause lowers the heat and helps you answer the point, not the tone. |
 | 3 | Agree on a pause word with {name} that either of you can use to take 20 minutes off a heated talk. | A planned break stops a fight from escalating, and coming back shows the topic still matters. |
 | 4 | Ask {name} to tell you one small thing that bothered them, and repeat it back before you respond. | Feeling understood calms people faster than being proven wrong. |
-| 5 | Think of your last disagreement with {name}, find one fair point they made, and tell them. | Admitting part of their view lowers defenses on both sides for the next talk. |
+| 5 | Think of your last disagreement with {name}, find one fair point they made, and tell them. | Admitting part of their view lowers defences on both sides for the next talk. |
 | 6 | Send {name} a short repair message about a recent snap: "Sorry I was short earlier." | Quick repairs keep small hurts from piling up into bigger fights. |
 | 7 | Rewrite one complaint about {name} that uses "always" or "never" so it names one specific example. | Specific examples can be fixed. Big labels feel like an attack on who someone is. |
 | 8 | Ask {name} if they would like you to check "Is now a good time?" before you raise an issue. | Choosing the moment avoids ambushes, and people listen better when they are ready. |
@@ -106,7 +106,7 @@ _Disagree without the damage: calmer starts, short pauses, quick repairs._
 | 10 | Ask {name} "What would make this easier for you?" about one task where you clash. | It shows you want a fix, not a winner, and it often surfaces a simple change. |
 | 11 | Agree with {name} that either of you can call a 15-minute break when a discussion heats up. | A break with a set return time cools things down without dodging the issue. |
 | 12 | Pick one idea {name} shared and answer it with "Yes, and..." instead of "but". | "But" erases what came before. "And" keeps their point on the table next to yours. |
-| 13 | Tell {name} about one past disagreement where they turned out to be right. | Giving credit lowers defenses and makes future disagreements less tense. |
+| 13 | Tell {name} about one past disagreement where they turned out to be right. | Giving credit lowers defences and makes future disagreements less tense. |
 | 14 | Agree with {name} on who has the final call for one type of decision where you often clash. | Clear decision rights end the same debate coming back every week. |
 
 ### Handling conflict · Family
@@ -147,7 +147,7 @@ _Say more of what matters, and really hear the answer._
 | 9 | Ask {name} how they would like you to bring up something that bothers you. | Agreeing on the how makes hard topics less scary for both of you. |
 | 10 | Name your mood to {name} once today in a few words: "I'm tired", "I'm excited". | Naming a feeling saves the other person from guessing your mood. |
 | 11 | Ask {name} about something they care about that you rarely talk about. | Curiosity about their world keeps conversations fresh. |
-| 12 | Tell {name} you are practicing a two-second pause before you answer, so they know why you go quiet. | A small pause stops interruptions and shows you are taking in what they said. |
+| 12 | Tell {name} you are practising a two-second pause before you answer, so they know why you go quiet. | A small pause stops interruptions and shows you are taking in what they said. |
 | 13 | Ask {name} how they feel about the week ahead. | Checking in on what is coming lets you support them before stress builds. |
 | 14 | Tell {name} one thing you understood better about them this week. | Saying what you learned shows the talking works, which encourages more of it. |
 
@@ -162,7 +162,7 @@ _Say more of what matters, and really hear the answer._
 | 5 | Ask {name} to explain one thing in their area, then repeat the key point back to confirm it. | Confirming catches misunderstandings while they are still cheap to fix. |
 | 6 | Ask {name} how their workload looks this week before you add anything new. | Knowing their load helps you time requests and avoid friction. |
 | 7 | Share one concern with {name} today while it is still a concern, not a problem. | Early warnings give you both time to act calmly. |
-| 8 | Pick one request you have for {name} and add why it matters and by when. | People prioritize better when they know the reason and the deadline. |
+| 8 | Pick one request you have for {name} and add why it matters and by when. | People prioritise better when they know the reason and the deadline. |
 | 9 | Ask {name}: "Is there anything you're waiting on from me?" | Hidden blockers slow you both down. One question can unblock a whole week. |
 | 10 | Close one open thread with {name} today: answer, decide, or say when you will. | Unanswered threads create quiet stress. Closing one builds reliability. |
 | 11 | Ask {name} one question about a topic you disagree on before you share your view. | Asking first gives you their angle and makes your view easier to hear. |
@@ -244,7 +244,7 @@ _Notice what works, and say it out loud._
 | 7 | Write down three things you value about {name} and share one today. | It shifts your focus from friction to what you would miss. |
 | 8 | Thank {name} for something from the past, like a lesson or a time they helped. | Old thanks still matter, and they show you remember. |
 | 9 | Do one small practical thing for {name} today without being asked. | Unprompted help says "I see you" in a concrete way. |
-| 10 | Compliment {name} on something they made, cooked, fixed or chose. | Recognizing their effort makes them feel valued for what they do. |
+| 10 | Compliment {name} on something they made, cooked, fixed or chose. | Recognising their effort makes them feel valued for what they do. |
 | 11 | Tell {name} one way they have shaped who you are. | It is one of the most meaningful things family can hear. |
 | 12 | Send {name} a message with real warmth today, not just a quick emoji. | Small replies shape how connected people feel. |
 | 13 | Ask {name} how they are, then thank them for one thing they shared. | Thanking them for opening up encourages them to do it again. |
@@ -270,7 +270,7 @@ _Keep what works steady, and add the right amount of new._
 | 10 | Ask {name} what makes change feel stressful or exciting for them. | Understanding how they react to change helps you pace new ideas. |
 | 11 | Name one routine that no longer works for you, and tell {name} calmly. | Naming it early leads to a calm update instead of quiet frustration. |
 | 12 | Plan one new idea for next week with {name}, with the time and place fixed. | Fixed details turn novelty into something a person who likes routine can look forward to. |
-| 13 | Thank {name} for one time they tried something new for you, or kept a routine for you. | Recognizing the effort makes the next compromise easier. |
+| 13 | Thank {name} for one time they tried something new for you, or kept a routine for you. | Recognising the effort makes the next compromise easier. |
 | 14 | Let {name} pick the next small adventure, within a budget and a time you agree on. | Clear limits make spontaneity feel safe for both of you. |
 
 ### Routine vs change · Business partner
@@ -351,7 +351,7 @@ _Fewer surprises: clear plans, owners and dates._
 | 11 | Agree with {name} to check how any new request fits the plan before saying yes. | A quick check keeps the plan realistic and avoids overload. |
 | 12 | Write down one decision you keep postponing and set a date with {name} to make it. | Postponed decisions block plans. A date unblocks them. |
 | 13 | Ask {name} how far ahead they like to plan, and share your own preference. | Different planning horizons are a common source of friction. |
-| 14 | Thank {name} for one time their planning saved you trouble. | Recognizing planning work keeps it valued. |
+| 14 | Thank {name} for one time their planning saved you trouble. | Recognising planning work keeps it valued. |
 
 ### Planning · Family
 
@@ -370,7 +370,7 @@ _Fewer surprises: clear plans, owners and dates._
 | 11 | Offer to handle one planning task for {name} this week. | Taking part of the load is practical care. |
 | 12 | Agree with {name} on a budget for a shared family expense. | Money surprises cause tension. An early agreement avoids it. |
 | 13 | Leave room for rest in the next family plan, and mention it to {name}. | Overpacked plans tire everyone. A pause keeps the mood good. |
-| 14 | Thank {name} for organizing a family event or remembering a date. | Planning is often invisible. Thanking them keeps it shared. |
+| 14 | Thank {name} for organising a family event or remembering a date. | Planning is often invisible. Thanking them keeps it shared. |
 
 ## Quality time
 
@@ -472,7 +472,7 @@ _Respect each other's need for room, without drifting apart._
 | 10 | Respect {name_possessive} off hours: no messages after the time they have set. | Rest keeps partners effective and the partnership sustainable. |
 | 11 | Agree with {name} on a short phrase to use before giving advice, like "Want my take?" | Unasked-for advice can feel like a lack of trust. |
 | 12 | Take one task fully off {name_possessive} list and handle it without reporting every step. | Owning a task completely gives them room to focus elsewhere. |
-| 13 | Tell {name} you trust their judgment on a current project. | Saying it out loud frees them to work without second-guessing. |
+| 13 | Tell {name} you trust their judgement on a current project. | Saying it out loud frees them to work without second-guessing. |
 | 14 | Ask {name} how they like to be updated: often, or only for big news. | Matching their preference avoids overload. |
 
 ### Giving space · Family

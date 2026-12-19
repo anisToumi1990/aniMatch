@@ -152,7 +152,7 @@
           "Sam says yes to more meetings and events than you would. Agree who goes to what, so you're not both stretched."
         ],
         "tips": [
-          "Sam gives their best when their effort is recognized. Thank them for a specific detail, not just \"good job\".",
+          "Sam gives their best when their effort is recognised. Thank them for a specific detail, not just \"good job\".",
           "Set a short weekly check-in with Sam to review priorities. It keeps you both on track before things slip.",
           "When you pitch a new idea to Sam, lead with the problem it solves. They join fast once the reason is clear."
         ]
@@ -472,7 +472,7 @@
         "tips": [
           "When you can't come, tell Sam early and suggest another time to see each other. They care more about the connection than the specific event.",
           "Ask Sam for their opinion when the family disagrees about plans. They often find the middle ground.",
-          "Take one organizing task off Sam's plate, and say thank you for the rest. Being noticed matters to them."
+          "Take one organising task off Sam's plate, and say thank you for the rest. Being noticed matters to them."
         ]
       }
     },
@@ -685,7 +685,7 @@
         "version": 2,
         "them": {
           "name": "Sam",
-          "who": "Sam is the one who gets the whole family in one room. They're also the family's organizer, the one with the calendar."
+          "who": "Sam is the one who gets the whole family in one room. They're also the family's organiser, the one with the calendar."
         },
         "you": {
           "who": "You show love quietly rather than loudly. You're also the calm one when family life gets busy."
@@ -698,7 +698,7 @@
           "Sam wants more family gatherings than you do. Agree on the big ones each year and skip the rest without guilt."
         ],
         "tips": [
-          "Take one organizing task off Sam's plate, and say thank you for the rest. Being noticed matters to them.",
+          "Take one organising task off Sam's plate, and say thank you for the rest. Being noticed matters to them.",
           "When Sam raises a concern, take it seriously. They speak up because they care, not to start a fight.",
           "When something changes, explain to Sam what stays the same. Keeping one familiar thing makes change easier for them."
         ]
@@ -1401,7 +1401,7 @@
         ],
         "tips": [
           "Don't read Sam's quietness as a lack of interest. A one-on-one coffee will mean more to them than a big family dinner.",
-          "Take one organizing task off Sam's plate, and say thank you for the rest. Being noticed matters to them.",
+          "Take one organising task off Sam's plate, and say thank you for the rest. Being noticed matters to them.",
           "Ask Sam directly what they think when the family disagrees. Their calm view helps, but they rarely offer it unprompted."
         ]
       }
@@ -1636,7 +1636,7 @@
         "tips": [
           "Don't take Sam's first reaction as their final word. Give them a little time, then talk it through.",
           "A short, regular check-in works well with Sam. Something like a weekly call keeps you close without feeling like an obligation.",
-          "Take one organizing task off Sam's plate, and say thank you for the rest. Being noticed matters to them."
+          "Take one organising task off Sam's plate, and say thank you for the rest. Being noticed matters to them."
         ]
       }
     },
@@ -1852,7 +1852,7 @@
           "who": "Sam shows love quietly rather than loudly. They're also the calm one when family life gets busy."
         },
         "you": {
-          "who": "You're the family's organizer, the one with the calendar. You're also the honest one who says what others only think."
+          "who": "You're the family's organiser, the one with the calendar. You're also the honest one who says what others only think."
         },
         "strengths": [
           "You both like plans settled early, so family events run smoothly and on time.",
@@ -2016,7 +2016,7 @@
         "tips": [
           "Give Sam short deadlines and quick check-ins instead of one big due date. They do great work in sprints.",
           "Ask Sam to take one client-facing task this month. They're good at it, but they rarely ask for the spotlight.",
-          "Sam gives their best when their effort is recognized. Thank them for a specific detail, not just \"good job\"."
+          "Sam gives their best when their effort is recognised. Thank them for a specific detail, not just \"good job\"."
         ]
       }
     },
@@ -2242,7 +2242,7 @@
           "Sam wants more structure than you do. Write down who owns what, and update it when plans change."
         ],
         "tips": [
-          "Sam gives their best when their effort is recognized. Thank them for a specific detail, not just \"good job\".",
+          "Sam gives their best when their effort is recognised. Thank them for a specific detail, not just \"good job\".",
           "When you pitch a new idea to Sam, lead with the problem it solves. They join fast once the reason is clear.",
           "When something is urgent, say so clearly to Sam, with a deadline. They'll act fast once they know it matters."
         ]
@@ -2995,10 +2995,10 @@
         "version": 2,
         "them": {
           "name": "Sam",
-          "who": "Sam is the family's organizer, the one with the calendar. They're also the honest one who says what others only think."
+          "who": "Sam is the family's organiser, the one with the calendar. They're also the honest one who says what others only think."
         },
         "you": {
-          "who": "You're the one who gets the whole family in one room. You're also the family's organizer, the one with the calendar."
+          "who": "You're the one who gets the whole family in one room. You're also the family's organiser, the one with the calendar."
         },
         "strengths": [
           "You both like plans settled early, so family events run smoothly and on time.",
@@ -3008,7 +3008,7 @@
           "You want more family gatherings than Sam does. Pick the ones that matter most and give them a pass on the rest."
         ],
         "tips": [
-          "Take one organizing task off Sam's plate, and say thank you for the rest. Being noticed matters to them.",
+          "Take one organising task off Sam's plate, and say thank you for the rest. Being noticed matters to them.",
           "Ask Sam for their opinion when the family disagrees about plans. They often find the middle ground.",
           "Sam shows care through actions more than words. Notice what they do for you, and tell them you noticed."
         ]
@@ -4008,7 +4008,7 @@
         "tips": [
           "Ask Bibo directly what they think when the family disagrees. Their calm view helps, but they rarely offer it unprompted.",
           "Ask Bibo for their opinion when the family disagrees about plans. They often find the middle ground.",
-          "Take one organizing task off Bibo's plate, and say thank you for the rest. Being noticed matters to them."
+          "Take one organising task off Bibo's plate, and say thank you for the rest. Being noticed matters to them."
         ]
       }
     },
@@ -4301,7 +4301,7 @@
         "version": 2,
         "them": {
           "name": "Alex",
-          "who": "Alex is the family's organizer, the one with the calendar. They also value traditions and things that have stood the test of time."
+          "who": "Alex is the family's organiser, the one with the calendar. They also value traditions and things that have stood the test of time."
         },
         "you": {
           "who": "You're relaxed about plans and happy to improvise. You're also the one who gets the whole family in one room."
@@ -4526,7 +4526,7 @@
         "version": 2,
         "them": {
           "name": "Alex",
-          "who": "Alex is the family's organizer, the one with the calendar. They're also the honest one who says what others only think."
+          "who": "Alex is the family's organiser, the one with the calendar. They're also the honest one who says what others only think."
         },
         "you": {
           "who": "You love new ideas, places and conversations. You're also passionate and quick to act."
@@ -4539,7 +4539,7 @@
           "You're both blunt, so family talks can get sharp. When it heats up, ask a question before you answer."
         ],
         "tips": [
-          "Take one organizing task off Alex's plate, and say thank you for the rest. Being noticed matters to them.",
+          "Take one organising task off Alex's plate, and say thank you for the rest. Being noticed matters to them.",
           "Ask Alex for their opinion when the family disagrees about plans. They often find the middle ground.",
           "Check in with Alex after a stressful family event. Small frustrations are easier to talk about before they build up."
         ]
@@ -5457,7 +5457,7 @@
         ],
         "tips": [
           "Return the care: check on Alex when nothing is wrong. They rarely ask for help, so offer it.",
-          "Take one organizing task off Alex's plate, and say thank you for the rest. Being noticed matters to them.",
+          "Take one organising task off Alex's plate, and say thank you for the rest. Being noticed matters to them.",
           "When something changes, explain to Alex what stays the same. Keeping one familiar thing makes change easier for them."
         ]
       }
@@ -5903,7 +5903,7 @@
           "who": "Alex is the honest one who says what others only think. They also love new ideas, places and conversations."
         },
         "you": {
-          "who": "You love new ideas, places and conversations. You're also the family's organizer, the one with the calendar."
+          "who": "You love new ideas, places and conversations. You're also the family's organiser, the one with the calendar."
         },
         "strengths": [
           "You both love new places and ideas, so family time rarely feels like a rerun.",
@@ -6067,7 +6067,7 @@
         "tips": [
           "Ask Alex for their view one-on-one or in writing before a big meeting. You'll get their real thinking, not just a nod.",
           "Alex gives their best with ambitious goals. Share the big target with them, then agree on the steps as a team.",
-          "Alex gives their best when their effort is recognized. Thank them for a specific detail, not just \"good job\"."
+          "Alex gives their best when their effort is recognised. Thank them for a specific detail, not just \"good job\"."
         ]
       }
     },
@@ -7285,7 +7285,7 @@
           "Alex starts new ideas faster than you can check them. Agree that a new project starts only when another one is finished."
         ],
         "tips": [
-          "Alex gives their best when their effort is recognized. Thank them for a specific detail, not just \"good job\".",
+          "Alex gives their best when their effort is recognised. Thank them for a specific detail, not just \"good job\".",
           "Set a short weekly check-in with Alex to review priorities. It keeps you both on track before things slip.",
           "When something is urgent, say so clearly to Alex, with a deadline. They'll act fast once they know it matters."
         ]
@@ -7360,7 +7360,7 @@
         "tips": [
           "Keep a shared \"later\" list for Alex's new ideas. They feel heard, and the current project stays on track.",
           "Set a short weekly check-in with Alex to review priorities. It keeps you both on track before things slip.",
-          "Alex gives their best when their effort is recognized. Thank them for a specific detail, not just \"good job\"."
+          "Alex gives their best when their effort is recognised. Thank them for a specific detail, not just \"good job\"."
         ]
       }
     },
@@ -7501,7 +7501,7 @@
         ],
         "tips": [
           "Let Noor plan part of the next family gathering. They'll bring something new, and they'll feel their ideas count.",
-          "Take one organizing task off Noor's plate, and say thank you for the rest. Being noticed matters to them.",
+          "Take one organising task off Noor's plate, and say thank you for the rest. Being noticed matters to them.",
           "When Noor raises a concern, take it seriously. They speak up because they care, not to start a fight."
         ]
       }
@@ -8223,7 +8223,7 @@
           "You want to change family habits more than Noor does. Keep what matters to them and change one thing at a time."
         ],
         "tips": [
-          "Take one organizing task off Noor's plate, and say thank you for the rest. Being noticed matters to them.",
+          "Take one organising task off Noor's plate, and say thank you for the rest. Being noticed matters to them.",
           "Noor shows care through actions more than words. Notice what they do for you, and tell them you noticed.",
           "Check in with Noor after a stressful family event. Small frustrations are easier to talk about before they build up."
         ]
@@ -8362,7 +8362,7 @@
         "version": 2,
         "them": {
           "name": "D'Arcy",
-          "who": "D'Arcy is the one who gets the whole family in one room. They're also the family's organizer, the one with the calendar."
+          "who": "D'Arcy is the one who gets the whole family in one room. They're also the family's organiser, the one with the calendar."
         },
         "you": {
           "who": "You're the caring heart of the family. You also show love quietly rather than loudly."
@@ -8376,7 +8376,7 @@
           "D'Arcy says things more bluntly than you do. When it stings, say so right away instead of letting it build up."
         ],
         "tips": [
-          "Take one organizing task off D'Arcy's plate, and say thank you for the rest. Being noticed matters to them.",
+          "Take one organising task off D'Arcy's plate, and say thank you for the rest. Being noticed matters to them.",
           "Check in with D'Arcy after a stressful family event. Small frustrations are easier to talk about before they build up.",
           "When something changes, explain to D'Arcy what stays the same. Keeping one familiar thing makes change easier for them."
         ]

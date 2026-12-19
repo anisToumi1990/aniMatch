@@ -27,6 +27,7 @@
  * unknown {placeholders}.
  */
 const fs = require('fs');
+const { findUsSpellings } = require('./lib/britishSpelling');
 const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
@@ -139,6 +140,7 @@ for (const animal of ANIMALS) {
       const measured = text.replace(/\{name\}/g, SAMPLE_NAME);
       if (measured.length > field.max) errors.push(`${where}: ${field.label} is ${measured.length} chars (max ${field.max}): ${text}`);
       if (EMOJI.test(text)) errors.push(`${where}: ${field.label} contains an emoji: ${text}`);
+      for (const us of findUsSpellings(text)) errors.push(`${where}: ${field.label} has US spelling "${us.word}" (use British: ${us.suggestion}): ${text}`);
       BANNED.forEach(pattern => {
         const match = text.match(pattern);
         if (match) errors.push(`${where}: ${field.label} mentions "${match[0]}": ${text}`);

@@ -24,6 +24,7 @@
  * Design: docs/pair-insights-proposal.md (section 3).
  */
 const fs = require('fs');
+const { findUsSpellings } = require('./lib/britishSpelling');
 const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
@@ -107,6 +108,7 @@ function validate(lib) {
     if (gendered) errors.push(`${where}: uses "${gendered[0]}" (keep it gender-neutral): ${text}`);
     const zodiac = text.match(ZODIAC);
     if (zodiac) errors.push(`${where}: zodiac-like word "${zodiac[0]}": ${text}`);
+    for (const us of findUsSpellings(text)) errors.push(`${where}: US spelling "${us.word}" (use British: ${us.suggestion}): ${text}`);
     if (TOGETHER.test(text)) errors.push(`${where}: uses "together" (not allowed): ${text}`);
     if (EMOJI.test(text)) errors.push(`${where}: contains an emoji`);
     const unknown = (text.match(/\{[^}]*\}/g) ?? []).filter(token => !placeholders.includes(token));

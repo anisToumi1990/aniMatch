@@ -18,6 +18,7 @@
  */
 /* global __dirname */
 const fs = require('fs');
+const { findUsSpellings } = require('./lib/britishSpelling');
 const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
@@ -33,7 +34,7 @@ const LEVELS = ['high', 'low'];
 const TYPES = ['lover', 'business_partner', 'family'];
 const TYPE_LABELS = { lover: 'Lover', business_partner: 'Business partner', family: 'Family' };
 const TRAIT_LABELS = {
-  social: { high: 'Social: high (energized by people)', low: 'Social: low (recharges alone)' },
+  social: { high: 'Social: high (energised by people)', low: 'Social: low (recharges alone)' },
   curiosity: { high: 'Curiosity: high (loves the new)', low: 'Curiosity: low (likes the familiar)' },
   organization: { high: 'Organization: high (planner)', low: 'Organization: low (spontaneous)' },
   kindness: { high: 'Kindness: high (warm, gives a lot)', low: 'Kindness: low (direct, practical)' },
@@ -192,6 +193,7 @@ function validate(library) {
           const match = tip.match(pattern);
           if (match) errors.push(`${where}: uses "${match[0]}" (${message}): ${tip}`);
         }
+        for (const us of findUsSpellings(tip)) errors.push(`${where}: US spelling "${us.word}" (use British: ${us.suggestion}): ${tip}`);
         if (TOGETHER.test(tip)) errors.push(`${where}: uses "together" (not allowed): ${tip}`);
         if (EMOJI.test(tip)) errors.push(`${where}: contains an emoji`);
         if (!/[.!?]["”]?$/.test(tip)) errors.push(`${where}: should end with a full stop or question mark: ${tip}`);

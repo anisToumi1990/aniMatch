@@ -8,10 +8,10 @@ Home shows the message (big), then "Today's action" and, smaller, why it helps. 
 
 | # | Message | Today's action | Why it helps |
 |---|---|---|---|
-| 1 | You can carry it alone. That doesn't mean you should. | Ask one person for a small, specific favor. | People tend to like you more after helping you. A small ask builds closeness and takes some weight off you. |
+| 1 | You can carry it alone. That doesn't mean you should. | Ask one person for a small, specific favour. | People tend to like you more after helping you. A small ask builds closeness and takes some weight off you. |
 | 2 | Your patience is a superpower. Your silence is not a strategy. | Raise one thing that's bothering you, calmly, today. | Unspoken issues grow in your head and theirs. Said early and calmly, most of them take five minutes to solve. |
 | 3 | Hibernating isn't healing. Come out of the cave for one coffee. | Text one friend and suggest coffee this week. | Isolation feels restful but drains your mood over time. One low-effort meetup is often enough to lift it. |
-| 4 | Stubborn and right are different words. Check which one you are today. | Ask someone to explain the view you disagree with. | Hearing the other side out lowers both people's defenses, and you either find a flaw or learn something. |
+| 4 | Stubborn and right are different words. Check which one you are today. | Ask someone to explain the view you disagree with. | Hearing the other side out lowers both people's defences, and you either find a flaw or learn something. |
 | 5 | People lean on you because you never wobble. Wobble a little. It's attractive. | Tell someone you trust about one thing you're unsure of. | Showing a small doubt makes you more relatable, not weaker. People trust those who seem human. |
 
 ## Cat
@@ -31,7 +31,7 @@ Home shows the message (big), then "Today's action" and, smaller, why it helps. 
 | 1 | You feel everyone's mood. Today, check your own first. | Name your own mood before you check on anyone else's. | Noticing your own feelings first helps you not absorb everyone else's. It keeps your reactions your own. |
 | 2 | Gentle doesn't mean available 24/7. Close the shop at six. | Log off at a set time tonight. | Being always available wears you down. A clear end time protects your rest and still keeps you helpful. |
 | 3 | You avoid conflict like headlights. Today, one honest sentence won't hurt. | Tell one person something that's been bothering you. | Avoiding small conflicts lets them grow. One honest, kind sentence often clears the air quickly. |
-| 4 | Your kindness is real. Make sure it includes you. | Do one nice thing just for yourself today. | Kindness toward yourself is what keeps your kindness toward others going. You can't give from an empty cup. |
+| 4 | Your kindness is real. Make sure it includes you. | Do one nice thing just for yourself today. | Kindness towards yourself is what keeps your kindness towards others going. You can't give from an empty cup. |
 | 5 | You're not too sensitive. You're well calibrated. Trust the reading. | Trust your first read on one situation today. | Sensitive people pick up real signals. Second-guessing your instincts can make you miss what you saw. |
 
 ## Dolphin
@@ -72,7 +72,7 @@ Home shows the message (big), then "Today's action" and, smaller, why it helps. 
 | 2 | Charm opens the door. Effort keeps you in the room. | Spend 20 minutes preparing for your next big task. | Charm gets attention, but preparation earns trust. A little prep makes you look effortless when it counts. |
 | 3 | You can talk your way out of anything. Today, talk your way into something. | Pitch one idea to someone who can make it happen. | Ideas only grow once they're shared. Saying it out loud is the first step to making it real. |
 | 4 | Clever shortcuts are fun until they become the long way round. | Do one task properly instead of taking a shortcut. | Shortcuts often create extra work later. Doing it right once saves time and stress over the long run. |
-| 5 | Your wit is sharp. Aim it at the problem, not the person. | Joke about the situation, never about a person. | Humor aimed at problems brings people together. Humor aimed at people can hurt, even when it's meant as fun. |
+| 5 | Your wit is sharp. Aim it at the problem, not the person. | Joke about the situation, never about a person. | Humour aimed at problems brings people together. Humour aimed at people can hurt, even when it's meant as fun. |
 
 ## Lion
 
@@ -90,7 +90,7 @@ Home shows the message (big), then "Today's action" and, smaller, why it helps. 
 |---|---|---|---|
 | 1 | Joy is your talent. Commitment is today's side quest. | Turn one "maybe" into a clear yes or no. | Vague answers keep plans and people hanging. A clear reply is kinder and makes things actually happen. |
 | 2 | You turn chores into games. Turn one adult task into a game today. | Turn one boring adult task into a game. | Play makes dull tasks feel lighter. A small challenge or timer can make them fun and fast. |
-| 3 | Humor is a great shield. Lower it for one real conversation. | Answer one question seriously instead of joking. | Humor protects, but it can also keep people at a distance. Serious moments build trust. |
+| 3 | Humour is a great shield. Lower it for one real conversation. | Answer one question seriously instead of joking. | Humour protects, but it can also keep people at a distance. Serious moments build trust. |
 | 4 | Spontaneous is fun. Spontaneous with a budget is genius. | Set a fun budget for this week. | Spontaneity is better with limits. A budget lets you enjoy fun without stress later. |
 | 5 | Your optimism brightens the room. Use it on a friend's bad day. | Do something to lift a friend's mood today. | Optimism is contagious. A small gesture can help someone feel better on a hard day. |
 

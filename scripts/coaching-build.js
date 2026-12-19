@@ -15,6 +15,7 @@
  * together; a rule change also needs a new migration replacing the SQL function).
  */
 const fs = require('fs');
+const { findUsSpellings } = require('./lib/britishSpelling');
 const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
@@ -170,6 +171,7 @@ function validate(lib) {
       if (match) errors.push(`${where}: uses "${match[0]}" (${message}): ${text}`);
     }
     if (/routine lovers?/i.test(text)) errors.push(`${where}: say "someone who likes routine", not "routine lover": ${text}`);
+    for (const us of findUsSpellings(text)) errors.push(`${where}: US spelling "${us.word}" (use British: ${us.suggestion}): ${text}`);
     if (TOGETHER.test(text)) errors.push(`${where}: uses "together" (not allowed): ${text}`);
     if (EMOJI.test(text)) errors.push(`${where}: contains an emoji`);
     const unknown = (text.match(/\{[^}]*\}/g) ?? []).filter(token => !placeholders.includes(token));
