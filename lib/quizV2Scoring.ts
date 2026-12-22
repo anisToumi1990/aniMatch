@@ -20,6 +20,9 @@ export type TraitScores = Record<QuizV2Trait, number>;
 export const QUIZ_V2_MAX_POINTS = 3;
 export const QUIZ_V2_TIE_GAP = 2;
 export const QUIZ_V2_MAX_TIE_BREAKERS = 3;
+/** Main questions every quiz asks: 3 per trait (tie-breakers come on top, only when needed). */
+export const QUIZ_V2_QUESTIONS_PER_TRAIT = 3;
+export const QUIZ_V2_MAIN_QUESTION_COUNT = QUIZ_V2_TRAITS.length * QUIZ_V2_QUESTIONS_PER_TRAIT;
 
 export interface QuizV2ScoredAnswer {
   trait: QuizV2Trait;

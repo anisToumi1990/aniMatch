@@ -32,15 +32,8 @@ function isTraitScores(value: unknown): value is TraitScores {
   return QUIZ_V2_TRAITS.every(trait => typeof scores[trait] === 'number' && Number.isFinite(scores[trait]));
 }
 
-/** Parses what's stored; null when it's missing, malformed or older than 7 days. */
-export function parsePendingGuestResult(raw: string | null, now: number = Date.now()): PendingGuestResult | null {
-  if (!raw) return null;
-  let value: unknown;
-  try {
-    value = JSON.parse(raw);
-  } catch {
-    return null;
-  }
+/** Checks an unknown value (stored JSON, or user metadata); null when malformed or older than 7 days. */
+export function validatePendingGuestResult(value: unknown, now: number = Date.now()): PendingGuestResult | null {
   if (!value || typeof value !== 'object') return null;
   const result = value as Record<string, unknown>;
 
@@ -55,10 +48,22 @@ export function parsePendingGuestResult(raw: string | null, now: number = Date.n
 
   return {
     auraId: result.auraId as number,
-    answers: result.answers as QuizV2AnswerRecord[],
+    answers: (result.answers as QuizV2AnswerRecord[]).map(a => ({ question_id: a.question_id, option_id: a.option_id })),
     traitScores: result.traitScores as TraitScores,
     completedAt: result.completedAt,
   };
+}
+
+/** Parses what's stored; null when it's missing, malformed or older than 7 days. */
+export function parsePendingGuestResult(raw: string | null, now: number = Date.now()): PendingGuestResult | null {
+  if (!raw) return null;
+  let value: unknown;
+  try {
+    value = JSON.parse(raw);
+  } catch {
+    return null;
+  }
+  return validatePendingGuestResult(value, now);
 }
 
 export function isPendingGuestResultExpired(completedAt: number, now: number = Date.now()): boolean {

@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { ThemedText } from '@/components/ThemedText';
 import { AuraButton } from '@/components/AuraButton';
 import { Colors } from '@/constants/Colors';
+import { QUIZ_V2_MAIN_QUESTION_COUNT } from '@/lib/quizV2Scoring';
 
 interface AuraQuizHeroProps {
   onTakeQuiz: () => void;
@@ -16,7 +17,7 @@ export function AuraQuizHero({ onTakeQuiz }: AuraQuizHeroProps) {
         What&apos;s your aura?
       </ThemedText>
       <ThemedText type="secondary" style={styles.subtitle}>
-        Take a quick 10-question quiz to find the animal that reflects your personality, and see how you connect with others.
+        Take a quick {QUIZ_V2_MAIN_QUESTION_COUNT}-question quiz to find the animal that reflects your personality, and see how you connect with others.
       </ThemedText>
       <View style={styles.lockRow}>
         <ThemedText style={styles.lockText}>🔒 Your daily aura unlocks after the quiz.</ThemedText>

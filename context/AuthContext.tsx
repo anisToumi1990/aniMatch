@@ -3,6 +3,10 @@ import { Session, User, Subscription } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
 import * as WebBrowser from 'expo-web-browser';
 import { makeRedirectUri } from 'expo-auth-session';
+import { PendingGuestResult, clearPendingGuestResult } from '../lib/guestQuiz';
+import { buildSignUpMetadata } from '../lib/pendingQuiz';
+import { classifySignUp } from '../lib/signUpFlow';
+import { getConfirmationRedirectUrl } from '../lib/supabase/signUpFlow';
 
 interface AuthContextProps {
   session: Session | null;
@@ -16,8 +20,9 @@ interface AuthContextProps {
   signUp: (
     email: string,
     password: string,
-    fullName: string
-  ) => Promise<{ error: any | null; needsEmailConfirmation: boolean }>;
+    fullName: string,
+    pendingQuiz?: PendingGuestResult | null
+  ) => Promise<{ error: any | null; needsEmailConfirmation: boolean; alreadyRegistered: boolean }>;
   signIn: (email: string, password: string) => Promise<{ error: any | null }>;
   signOut: () => Promise<{ error: any | null }>;
   refreshSession: () => Promise<void>;
@@ -30,7 +35,7 @@ const AuthContext = createContext<AuthContextProps>({
   user: null,
   isLoading: true,
   isEmailConfirmed: false,
-  signUp: async () => ({ error: null, needsEmailConfirmation: false }),
+  signUp: async () => ({ error: null, needsEmailConfirmation: false, alreadyRegistered: false }),
   signIn: async () => ({ error: null }),
   signOut: async () => ({ error: null }),
   refreshSession: async () => {},
@@ -116,30 +121,26 @@ export function AuthProvider({ children }: AuthProviderProps) {
     refreshSession,
     signInWithGoogle,
     signInWithApple,
-    signUp: async (email: string, password: string, fullName: string) => {
+    signUp: async (email: string, password: string, fullName: string, pendingQuiz: PendingGuestResult | null = null) => {
       try {
-        const { session: newSession, error } = await supabase.auth.signUp({ 
-          email, 
-          password,
-        }, {
-          data: {
-            full_name: fullName
-          }
-        });
-        if (error && error.message && 
-            (error.message.includes('already registered') || 
-             error.message.includes('User already registered'))) {
-          return { 
-            error: { 
-              message: 'Email already registered. Please sign in or use a different email.'
-            },
-            needsEmailConfirmation: false,
-          };
+        const { user: newUser, session: newSession, error } = await supabase.auth.signUp(
+          { email, password },
+          { data: buildSignUpMetadata(fullName, pendingQuiz), redirectTo: getConfirmationRedirectUrl() }
+        );
+        const outcome = classifySignUp({ error, user: newUser, session: newSession });
+        if (outcome === 'alreadyRegistered') {
+          return { error: null, needsEmailConfirmation: false, alreadyRegistered: true };
         }
-        if (!error) await refreshSession();
-        return { error, needsEmailConfirmation: !error && !newSession };
+        if (outcome === 'error') {
+          return { error, needsEmailConfirmation: false, alreadyRegistered: false };
+        }
+        // The quiz now lives in the new account's metadata: drop the copy on this device so it
+        // can't be saved to someone else's account later. (Kept above when sign-up fails.)
+        if (pendingQuiz) await clearPendingGuestResult();
+        if (outcome === 'signedIn') await refreshSession();
+        return { error: null, needsEmailConfirmation: outcome === 'needsEmailConfirmation', alreadyRegistered: false };
       } catch (error) {
-        return { error, needsEmailConfirmation: false };
+        return { error, needsEmailConfirmation: false, alreadyRegistered: false };
       }
     },
     signIn: async (email: string, password: string) => {

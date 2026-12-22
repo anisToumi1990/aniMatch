@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { 
   View, 
   TextInput, 
@@ -17,6 +17,9 @@ import { Ionicons } from '@expo/vector-icons';
 import { LegalConsent } from '../legal/LegalLinks';
 import { Colors } from '@/constants/Colors';
 import { FormMessage, FormMessageState } from './FormMessage';
+import { loadPendingGuestResult } from '@/lib/guestQuiz';
+import { getResendCooldownRemaining } from '@/lib/signUpFlow';
+import { resendConfirmationEmail } from '@/lib/supabase/signUpFlow';
 
 interface RegisterFormProps {
   onLoginPress?: () => void;
@@ -31,13 +34,29 @@ export function RegisterForm({ onLoginPress }: RegisterFormProps) {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [message, setMessage] = useState<FormMessageState | null>(null);
-  const { signUp, signIn } = useAuth();
+  const { signUp } = useAuth();
+  // Set after a successful sign-up that needs email confirmation: the form is replaced by a "check your email" state.
+  const [sentTo, setSentTo] = useState<string | null>(null);
+  const [lastSentAt, setLastSentAt] = useState<number | null>(null);
+  const [cooldown, setCooldown] = useState(0);
+  const [isResending, setIsResending] = useState(false);
+  const [isEmailTaken, setIsEmailTaken] = useState(false);
+
+  // Counts the resend cooldown down once a second.
+  useEffect(() => {
+    if (lastSentAt === null) return;
+    const tick = () => setCooldown(getResendCooldownRemaining(lastSentAt));
+    tick();
+    const timer = setInterval(tick, 1000);
+    return () => clearInterval(timer);
+  }, [lastSentAt]);
 
   // Editing any field clears the previous message.
   function withMessageReset(setter: (value: string) => void) {
     return (value: string) => {
       setter(value);
       setMessage(null);
+      setIsEmailTaken(false);
     };
   }
   const navigation = useNavigation();
@@ -60,26 +79,51 @@ export function RegisterForm({ onLoginPress }: RegisterFormProps) {
     }
 
     setMessage(null);
+    setIsEmailTaken(false);
     setIsLoading(true);
     try {
-      const { error, needsEmailConfirmation } = await signUp(email, password, fullName);
+      const trimmedEmail = email.trim();
+      // A quiz taken before sign-up goes into the new account's metadata (it must survive a
+      // confirmation link opened elsewhere); the copy on this device is removed by signUp on success.
+      const pendingQuiz = await loadPendingGuestResult();
+      const { error, needsEmailConfirmation, alreadyRegistered } = await signUp(
+        trimmedEmail,
+        password,
+        fullName,
+        pendingQuiz
+      );
+      if (alreadyRegistered) {
+        setIsEmailTaken(true);
+        return;
+      }
       if (error) throw error;
 
-      // Email confirmation is off: sign-up returns a session and the
-      // AuthGuard takes the new user straight into the app.
-      // If confirmation is ever turned back on, there is no session yet,
-      // so say so instead of leaving the user on a silent form.
+      // Email confirmation is off: sign-up returns a session and the AuthGuard takes the new user
+      // straight into the app. With it on there is no session yet: replace the form with a
+      // confirmation state.
       if (needsEmailConfirmation) {
-        setMessage({
-          type: 'info',
-          text: 'Account created. Check your email to confirm it, then sign in.',
-        });
+        setSentTo(trimmedEmail);
+        setLastSentAt(Date.now());
       }
     } catch (error: any) {
       setMessage({ type: 'error', text: error.message || 'An error occurred during registration.' });
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const handleResend = async () => {
+    if (!sentTo || isResending || cooldown > 0) return;
+    setIsResending(true);
+    setMessage(null);
+    const { error } = await resendConfirmationEmail(sentTo);
+    setIsResending(false);
+    if (error) {
+      setMessage({ type: 'error', text: error });
+      return;
+    }
+    setLastSentAt(Date.now());
+    setMessage({ type: 'info', text: 'Email sent again. Check your inbox and spam folder.' });
   };
 
   const navigateToLogin = () => {
@@ -89,6 +133,45 @@ export function RegisterForm({ onLoginPress }: RegisterFormProps) {
     }
     router.replace('/(auth)/login');
   };
+
+  const navigateToLoginWithEmail = () => {
+    router.replace({ pathname: '/(auth)/login', params: { email: email.trim() } });
+  };
+
+  if (sentTo) {
+    return (
+      <View style={styles.container}>
+        <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
+          <View style={styles.formContainer}>
+            <Text style={styles.title}>Check your email</Text>
+            <Text style={styles.confirmText}>We sent a confirmation link to</Text>
+            <Text style={styles.confirmEmail}>{sentTo}</Text>
+            <Text style={styles.confirmHint}>
+              Open it to confirm your account, then sign in. Can&apos;t find it? Check your spam folder.
+            </Text>
+            <TouchableOpacity
+              style={[styles.button, (isResending || cooldown > 0) && styles.buttonDisabled]}
+              onPress={handleResend}
+              disabled={isResending || cooldown > 0}
+              accessibilityRole="button"
+            >
+              {isResending ? (
+                <ActivityIndicator color={Colors.onPrimary} />
+              ) : (
+                <Text style={styles.buttonText}>
+                  {cooldown > 0 ? `Resend email (${cooldown}s)` : 'Resend email'}
+                </Text>
+              )}
+            </TouchableOpacity>
+            <FormMessage message={message} />
+            <TouchableOpacity style={styles.linkButton} onPress={navigateToLoginWithEmail}>
+              <Text style={styles.linkButtonEmphasis}>Back to sign in</Text>
+            </TouchableOpacity>
+          </View>
+        </ScrollView>
+      </View>
+    );
+  }
 
   return (
     <KeyboardAvoidingView
@@ -203,6 +286,15 @@ export function RegisterForm({ onLoginPress }: RegisterFormProps) {
           <LegalConsent style={styles.consent} />
 
           <FormMessage message={message} />
+
+          {isEmailTaken && (
+            <View style={styles.takenBox} accessibilityRole="alert">
+              <Text style={styles.takenText}>This email already has an account.</Text>
+              <TouchableOpacity onPress={navigateToLoginWithEmail} accessibilityRole="link">
+                <Text style={styles.takenLink}>Sign in</Text>
+              </TouchableOpacity>
+            </View>
+          )}
           
           <TouchableOpacity 
             style={styles.linkButton}
@@ -294,6 +386,47 @@ const styles = StyleSheet.create({
     color: Colors.onPrimary,
     fontWeight: '500',
     fontSize: 16,
+  },
+  buttonDisabled: {
+    opacity: 0.6,
+  },
+  confirmText: {
+    fontSize: 16,
+    textAlign: 'center',
+    color: Colors.textSecondary,
+  },
+  confirmEmail: {
+    fontSize: 17,
+    fontWeight: '600',
+    textAlign: 'center',
+    color: Colors.text,
+    marginTop: 6,
+    marginBottom: 14,
+  },
+  confirmHint: {
+    fontSize: 14,
+    lineHeight: 21,
+    textAlign: 'center',
+    color: Colors.textMuted,
+    marginBottom: 20,
+  },
+  takenBox: {
+    marginTop: 14,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: 8,
+  },
+  takenText: {
+    fontSize: 14,
+    color: Colors.danger,
+  },
+  takenLink: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: Colors.text,
+    textDecorationLine: 'underline',
   },
   consent: {
     marginTop: 14,

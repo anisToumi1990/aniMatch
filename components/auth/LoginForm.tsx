@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { 
   View, 
   TextInput, 
@@ -12,25 +12,45 @@ import {
   Keyboard
 } from 'react-native';
 import { useAuth } from '../../context/AuthContext';
-import { useNavigation, useRouter } from 'expo-router';
+import { useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
 import { AntDesign } from '@expo/vector-icons';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '@/constants/Colors';
 import { SHOW_SOCIAL_LOGIN } from '@/constants/Config';
 import { FormMessage, FormMessageState } from './FormMessage';
+import { readLoginParams } from '@/lib/signUpFlow';
 
 interface LoginFormProps {
   onRegisterPress?: () => void;
 }
 
 export function LoginForm({ onRegisterPress }: LoginFormProps) {
-  const [email, setEmail] = useState('');
+  // ?email= prefills (from "This email already has an account" and "Back to sign in");
+  // ?confirmed=1 is where the email confirmation link lands.
+  const params = useLocalSearchParams();
+  const loginParams = readLoginParams({ email: params.email, confirmed: params.confirmed });
+  const [email, setEmail] = useState(loginParams.email);
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [socialLoading, setSocialLoading] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
-  const [message, setMessage] = useState<FormMessageState | null>(null);
+  const [message, setMessage] = useState<FormMessageState | null>(
+    loginParams.confirmed ? { type: 'info', text: 'Email confirmed. Sign in to see your aura.' } : null
+  );
   const { signIn, signInWithGoogle, signInWithApple } = useAuth();
+
+  // The confirmation link carries the session in the URL hash. It is deliberately not used (detectSessionInUrl
+  // is off): remove it from the address bar so the tokens don't stay in the history.
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof window === 'undefined') return;
+    if (!/access_token|refresh_token/.test(window.location.hash)) return;
+    window.history.replaceState(null, '', window.location.pathname + window.location.search);
+  }, []);
+
+  // Changing the prefilled email param (Back to sign in after a new sign-up) updates the field.
+  useEffect(() => {
+    if (loginParams.email) setEmail(loginParams.email);
+  }, [loginParams.email]);
 
   function handleEmailChange(text: string) {
     setEmail(text);
