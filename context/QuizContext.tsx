@@ -69,6 +69,13 @@ interface QuizContextType {
   resetQuiz: () => void;
 
   // Guest result found after sign-in, while the user already has a result.
+  /**
+   * True once the sign-in work for this user is done: latest result loaded and the pending quiz
+   * saved or dropped. The invite claimer waits for it, so the match can be computed.
+   */
+  isSignInSettled: boolean;
+  /** A pending quiz was saved after sign-in (the result screen is opening). */
+  didSavePendingQuiz: boolean;
   hasGuestResultConflict: boolean;
   isSavingGuestResult: boolean;
   /** Yes = save the guest result as a retake, No = keep the current one. Clears it either way. */
@@ -100,6 +107,8 @@ export function QuizProvider({ children }: { children: ReactNode }) {
   // Guest result waiting for the user's answer (they already have a result).
   const [guestResultConflict, setGuestResultConflict] = useState<PendingGuestResult | null>(null);
   const [isSavingGuestResult, setIsSavingGuestResult] = useState(false);
+  const [settledKey, setSettledKey] = useState<string | null>(null);
+  const [didSavePendingQuiz, setDidSavePendingQuiz] = useState(false);
   // The guest result being saved / asked about, so effect re-runs don't save it twice.
   const handledGuestResultRef = useRef<string | null>(null);
 
@@ -112,6 +121,8 @@ export function QuizProvider({ children }: { children: ReactNode }) {
     setLatestQuizVersion(null);
     setDirectNavigateToQuiz(false);
     setGuestResultConflict(null);
+    setSettledKey(null);
+    setDidSavePendingQuiz(false);
   }, [userId]);
 
   const loadQuiz = useCallback(async () => {
@@ -214,6 +225,7 @@ export function QuizProvider({ children }: { children: ReactNode }) {
         try {
           const { auraId, answers, traitScores } = decision.result;
           await saveQuizResult(userId, auraId, answers, traitScores);
+          setDidSavePendingQuiz(true);
           if (decision.source === 'metadata') await clearPendingQuizMetadata();
           else await clearPendingGuestResult();
         } catch (err) {
@@ -231,7 +243,9 @@ export function QuizProvider({ children }: { children: ReactNode }) {
         setIsPreviousResult(false);
       })
       .finally(() => {
-        if (!isCancelled) setIsLoading(false);
+        if (isCancelled) return;
+        setIsLoading(false);
+        setSettledKey(`${userId}:${isEmailConfirmed}`);
       });
     return () => {
       isCancelled = true;
@@ -343,6 +357,8 @@ export function QuizProvider({ children }: { children: ReactNode }) {
     selectOption,
     finishQuiz,
     resetQuiz,
+    isSignInSettled: Boolean(userId) && settledKey === `${userId}:${isEmailConfirmed}`,
+    didSavePendingQuiz,
     hasGuestResultConflict: guestResultConflict !== null,
     isSavingGuestResult,
     resolveGuestResultConflict,

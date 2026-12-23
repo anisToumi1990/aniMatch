@@ -6,15 +6,18 @@
  * someone else's account.
  */
 import { PendingGuestResult, validatePendingGuestResult } from './guestQuiz';
+import type { PendingInvite } from './pendingInvite';
+import { buildPendingInviteMetadata } from './pendingInviteSignup';
 
 export const PENDING_QUIZ_METADATA_KEY = 'pending_quiz';
 
 /** The `data` sent with sign-up (becomes user_metadata). */
 export function buildSignUpMetadata(
   fullName: string,
-  pending: PendingGuestResult | null
+  pending: PendingGuestResult | null,
+  invite: PendingInvite | null = null
 ): Record<string, unknown> {
-  const data: Record<string, unknown> = { full_name: fullName };
+  const data: Record<string, unknown> = { full_name: fullName, ...buildPendingInviteMetadata(invite) };
   if (pending) {
     data[PENDING_QUIZ_METADATA_KEY] = {
       auraId: pending.auraId,

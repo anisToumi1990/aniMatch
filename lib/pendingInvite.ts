@@ -72,3 +72,52 @@ export async function clearPendingInvite(token?: string): Promise<void> {
     console.warn('Could not clear the pending invite:', error);
   }
 }
+
+// Held for an email: the invite sent along with a sign-up that isn't confirmed yet. Signing up
+// again with the same email and no new link sends it again (the newest link wins otherwise).
+// Keyed by email so a different person on a shared phone never picks it up.
+const HELD_KEY = 'pendingInviteForSignUp';
+
+function normaliseEmail(email: string): string {
+  return email.trim().toLowerCase();
+}
+
+/** Parses the held invite; null unless it is for this email and still within the link's lifetime. */
+export function parseHeldInvite(raw: string | null, email: string, now: number = Date.now()): PendingInvite | null {
+  if (!raw) return null;
+  let value: unknown;
+  try {
+    value = JSON.parse(raw);
+  } catch {
+    return null;
+  }
+  if (!value || typeof value !== 'object') return null;
+  const record = value as Record<string, unknown>;
+  if (typeof record.email !== 'string' || normaliseEmail(record.email) !== normaliseEmail(email)) return null;
+  return parsePendingInvite(JSON.stringify({ token: record.token, savedAt: record.savedAt }), now);
+}
+
+export async function saveHeldInvite(email: string, invite: PendingInvite): Promise<void> {
+  try {
+    await AsyncStorage.setItem(HELD_KEY, JSON.stringify({ email: normaliseEmail(email), ...invite }));
+  } catch (error) {
+    console.warn('Could not keep the invite for this sign-up:', error);
+  }
+}
+
+export async function loadHeldInvite(email: string): Promise<PendingInvite | null> {
+  try {
+    return parseHeldInvite(await AsyncStorage.getItem(HELD_KEY), email);
+  } catch (error) {
+    console.warn('Could not read the held invite:', error);
+    return null;
+  }
+}
+
+export async function clearHeldInvite(): Promise<void> {
+  try {
+    await AsyncStorage.removeItem(HELD_KEY);
+  } catch (error) {
+    console.warn('Could not clear the held invite:', error);
+  }
+}
