@@ -18,6 +18,8 @@ import { LegalConsent } from '../legal/LegalLinks';
 import { Colors } from '@/constants/Colors';
 import { FormMessage, FormMessageState } from './FormMessage';
 import { loadPendingGuestResult } from '@/lib/guestQuiz';
+import { loadHeldInvite, loadPendingInvite } from '@/lib/pendingInvite';
+import { chooseInviteForSignUp } from '@/lib/pendingInviteSignup';
 import { getResendCooldownRemaining } from '@/lib/signUpFlow';
 import { resendConfirmationEmail } from '@/lib/supabase/signUpFlow';
 
@@ -86,11 +88,18 @@ export function RegisterForm({ onLoginPress }: RegisterFormProps) {
       // A quiz taken before sign-up goes into the new account's metadata (it must survive a
       // confirmation link opened elsewhere); the copy on this device is removed by signUp on success.
       const pendingQuiz = await loadPendingGuestResult();
+      // Same for an invite link: the newest wins; with none opened now, the one kept for this email
+      // from an earlier, unconfirmed sign-up.
+      const pendingInvite = chooseInviteForSignUp({
+        local: await loadPendingInvite(),
+        held: await loadHeldInvite(trimmedEmail),
+      });
       const { error, needsEmailConfirmation, alreadyRegistered } = await signUp(
         trimmedEmail,
         password,
         fullName,
-        pendingQuiz
+        pendingQuiz,
+        pendingInvite
       );
       if (alreadyRegistered) {
         setIsEmailTaken(true);

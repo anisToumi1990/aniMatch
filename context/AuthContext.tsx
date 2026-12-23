@@ -5,6 +5,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { makeRedirectUri } from 'expo-auth-session';
 import { PendingGuestResult, clearPendingGuestResult } from '../lib/guestQuiz';
 import { buildSignUpMetadata } from '../lib/pendingQuiz';
+import { PendingInvite, clearPendingInvite, saveHeldInvite } from '../lib/pendingInvite';
 import { classifySignUp } from '../lib/signUpFlow';
 import { getConfirmationRedirectUrl } from '../lib/supabase/signUpFlow';
 
@@ -21,7 +22,8 @@ interface AuthContextProps {
     email: string,
     password: string,
     fullName: string,
-    pendingQuiz?: PendingGuestResult | null
+    pendingQuiz?: PendingGuestResult | null,
+    pendingInvite?: PendingInvite | null
   ) => Promise<{ error: any | null; needsEmailConfirmation: boolean; alreadyRegistered: boolean }>;
   signIn: (email: string, password: string) => Promise<{ error: any | null }>;
   signOut: () => Promise<{ error: any | null }>;
@@ -121,11 +123,17 @@ export function AuthProvider({ children }: AuthProviderProps) {
     refreshSession,
     signInWithGoogle,
     signInWithApple,
-    signUp: async (email: string, password: string, fullName: string, pendingQuiz: PendingGuestResult | null = null) => {
+    signUp: async (
+      email: string,
+      password: string,
+      fullName: string,
+      pendingQuiz: PendingGuestResult | null = null,
+      pendingInvite: PendingInvite | null = null
+    ) => {
       try {
         const { user: newUser, session: newSession, error } = await supabase.auth.signUp(
           { email, password },
-          { data: buildSignUpMetadata(fullName, pendingQuiz), redirectTo: getConfirmationRedirectUrl() }
+          { data: buildSignUpMetadata(fullName, pendingQuiz, pendingInvite), redirectTo: getConfirmationRedirectUrl() }
         );
         const outcome = classifySignUp({ error, user: newUser, session: newSession });
         if (outcome === 'alreadyRegistered') {
@@ -137,6 +145,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
         // The quiz now lives in the new account's metadata: drop the copy on this device so it
         // can't be saved to someone else's account later. (Kept above when sign-up fails.)
         if (pendingQuiz) await clearPendingGuestResult();
+        // Same for the invite link. Held for this email in case they sign up again before confirming
+        // without a new link; a different email on this device never picks it up.
+        if (pendingInvite) {
+          await saveHeldInvite(email, pendingInvite);
+          await clearPendingInvite(pendingInvite.token);
+        }
         if (outcome === 'signedIn') await refreshSession();
         return { error: null, needsEmailConfirmation: outcome === 'needsEmailConfirmation', alreadyRegistered: false };
       } catch (error) {
@@ -155,6 +169,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
     signOut: async () => {
       try {
         const { error } = await supabase.auth.signOut();
+        // A link left on a shared phone must not follow the next person who signs in.
+        await clearPendingInvite();
         if (!error) await refreshSession();
         return { error };
       } catch (error) {

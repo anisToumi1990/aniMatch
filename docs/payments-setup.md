@@ -146,7 +146,7 @@ Do not set `SUBSCRIPTIONS_ENABLED`. `STRIPE_SUB_MONTHLY_PRICE_ID` / `STRIPE_SUB_
 - `DEFAULT_INVITE_ORIGIN` (`lib/inviteLink.ts`) is `https://animatchaura.com`. It is used only on **native**: the base of "Share invite link" (`components/invite/ShareInviteLink.tsx`) and the sign-up confirmation redirect (`lib/supabase/signUpFlow.ts`). On web both use the current origin. Both hosts serve the same Firebase site (checked: `/invite` and `/login` answer 200 on both).
 - localStorage and the login session belong to one host. Checkout returns to the caller's origin only if it is `SITE_URL` or in `ALLOWED_RETURN_ORIGINS`; otherwise to `SITE_URL`. So someone who started on `web.app` and is sent back to `animatchaura.com` looks signed out after paying (the payment is still recorded by the webhook; they just sign in again). Keep `web.app` in `ALLOWED_RETURN_ORIGINS` while old links circulate, or redirect `web.app` to `animatchaura.com` in Firebase Hosting.
 - Supabase → Authentication → URL Configuration → Redirect URLs must contain `https://animatchaura.com/login` and, while it is still used, `https://animatch-df5b1.web.app/login`; otherwise the confirmation link falls back to the Site URL (another host: the invite token kept in localStorage would not be there).
-- Known gap (not built): a pending invite token lives only in localStorage (`lib/pendingInvite.ts`), so a confirmation link opened in a different browser loses it (the quiz result does not: it travels in the account's metadata). Fix later by also keeping it in `user_metadata`.
+- A pending invite token also travels in the account's metadata (`pending_invite`, like `pending_quiz`), so a confirmation link opened in another browser still connects the match.
 
 ### Not in this version
 

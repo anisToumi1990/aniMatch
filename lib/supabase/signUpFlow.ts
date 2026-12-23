@@ -2,6 +2,7 @@ import { Platform } from 'react-native';
 import { SUPABASE_ANON_KEY, SUPABASE_URL, supabase } from './index';
 import { DEFAULT_INVITE_ORIGIN } from '../inviteLink';
 import { PENDING_QUIZ_METADATA_KEY } from '../pendingQuiz';
+import { PENDING_INVITE_METADATA_KEY } from '../pendingInviteSignup';
 import { buildResendRequest, getEmailConfirmationRedirect } from '../signUpFlow';
 
 /** Web: this site. Native: the hosted web app (the confirmation page is always the web app). */
@@ -28,4 +29,10 @@ export async function resendConfirmationEmail(email: string): Promise<{ error: s
 export async function clearPendingQuizMetadata(): Promise<void> {
   const { error } = await supabase.auth.update({ data: { [PENDING_QUIZ_METADATA_KEY]: null } });
   if (error) console.warn('Could not clear the pending quiz from the account:', error.message);
+}
+
+/** Removes pending_invite from the signed-in user's metadata (null deletes the key). */
+export async function clearPendingInviteMetadata(): Promise<void> {
+  const { error } = await supabase.auth.update({ data: { [PENDING_INVITE_METADATA_KEY]: null } });
+  if (error) console.warn('Could not clear the pending invite from the account:', error.message);
 }
