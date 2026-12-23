@@ -23,6 +23,7 @@ import { ShareCardHost, ShareCardRef } from '@/components/share/ShareCardHost';
 import { AuraShareCard } from '@/components/share/AuraShareCard';
 import { shareCardImage } from '@/lib/share/shareCardImage';
 import { waitForNextPaint } from '@/lib/share/shareCardTypes';
+import { QUIZ_V2_MAIN_QUESTION_COUNT } from '@/lib/quizV2Scoring';
 import { buildShareUrl } from '@/constants/AppLinks';
 import { APP_WORDMARK } from '@/constants/Brand';
 
@@ -132,7 +133,7 @@ export default function ResultsScreen() {
                   Your aura is locked 🔒
                 </ThemedText>
                 <ThemedText type="secondary" style={styles.statusText}>
-                  Take the 10-question quiz to unlock the animal that reflects your personality.
+                  Take the {QUIZ_V2_MAIN_QUESTION_COUNT}-question quiz to unlock the animal that reflects your personality.
                 </ThemedText>
                 <AuraButton
                   label="Take the quiz"

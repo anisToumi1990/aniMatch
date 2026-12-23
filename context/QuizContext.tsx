@@ -28,6 +28,8 @@ import {
   loadPendingGuestResult,
   savePendingGuestResult,
 } from '../lib/guestQuiz';
+import { decidePendingQuiz, readPendingQuizMetadata } from '../lib/pendingQuiz';
+import { clearPendingQuizMetadata } from '../lib/supabase/signUpFlow';
 import { useAuth } from './AuthContext';
 
 interface QuizContextType {
@@ -78,6 +80,9 @@ const QuizContext = createContext<QuizContextType | undefined>(undefined);
 export function QuizProvider({ children }: { children: ReactNode }) {
   const { session, isEmailConfirmed } = useAuth();
   const userId = session?.user?.id;
+  // Read inside the sign-in effect without re-running it when the session object refreshes.
+  const userMetadataRef = useRef<unknown>(undefined);
+  userMetadataRef.current = session?.user?.user_metadata;
   const router = useRouter();
 
   const [quiz, dispatch] = useReducer(quizV2SessionReducer, EMPTY_QUIZ_V2_SESSION);
@@ -175,22 +180,44 @@ export function QuizProvider({ children }: { children: ReactNode }) {
 
         // Wait for a confirmed email (verification screen) before saving anything.
         if (!isEmailConfirmed) return;
-        const pending = await loadPendingGuestResult();
-        if (isCancelled || !pending) return;
-        const pendingKey = `${userId}:${pending.completedAt}`;
-        if (handledGuestResultRef.current === pendingKey) return;
-        handledGuestResultRef.current = pendingKey;
 
-        if (latestResult?.animal_aura) {
-          // Already has a result: ask before replacing it (GuestResultPrompt).
-          setGuestResultConflict(pending);
+        // The quiz saved in the account's own metadata at sign-up comes first. The copy on this
+        // device is only a fallback: a phone may be shared, so it is never used when the account
+        // carries its own (or a discarded) entry.
+        const metadata = readPendingQuizMetadata(userMetadataRef.current);
+        const local = metadata.hasEntry ? null : await loadPendingGuestResult();
+        if (isCancelled) return;
+        const decision = decidePendingQuiz({
+          metadata,
+          local,
+          hasExistingResult: Boolean(latestResult?.animal_aura),
+        });
+        if (decision.action === 'none') return;
+
+        const decisionKey =
+          decision.action === 'discard'
+            ? `${userId}:discard`
+            : `${userId}:${decision.source}:${decision.result.completedAt}`;
+        if (handledGuestResultRef.current === decisionKey) return;
+        handledGuestResultRef.current = decisionKey;
+
+        if (decision.action === 'discard') {
+          // The account already has a result (or the entry is unusable): never overwrite it.
+          await clearPendingQuizMetadata();
+          return;
+        }
+        if (decision.action === 'ask') {
+          // Result from this device while the account has one: ask before replacing it (GuestResultPrompt).
+          setGuestResultConflict(decision.result);
           return;
         }
         try {
-          await saveQuizResult(userId, pending.auraId, pending.answers, pending.traitScores);
-          await clearPendingGuestResult();
+          const { auraId, answers, traitScores } = decision.result;
+          await saveQuizResult(userId, auraId, answers, traitScores);
+          if (decision.source === 'metadata') await clearPendingQuizMetadata();
+          else await clearPendingGuestResult();
         } catch (err) {
-          // Kept on the device: tried again on the next sign-in or app start.
+          // Kept (metadata or device): tried again on the next sign-in or app start.
           handledGuestResultRef.current = null;
           console.error('Error saving guest quiz result:', err);
         }

@@ -51,7 +51,7 @@ Join our community of developers creating universal apps.
 
 ## Animal Aura Quiz
 
-The AniMatch Aura app includes a personality quiz feature that matches users with their "Animal Aura" based on their responses to 10 questions. Each question has 4 possible answers, and the cumulative pattern of responses determines which of 15 animal auras best represents the user's personality.
+The AniMatch Aura app includes a personality quiz feature that matches users with their "Animal Aura" based on their responses to 15 questions. Each question has 4 possible answers, and the cumulative pattern of responses determines which of 15 animal auras best represents the user's personality.
 
 ### Quiz Features:
 
