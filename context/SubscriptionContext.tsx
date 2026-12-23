@@ -1,8 +1,10 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useReducer } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useState } from 'react';
 import { Platform } from 'react-native';
 import * as WebBrowser from 'expo-web-browser';
 import { useAuth } from './AuthContext';
 import { PaywallModal } from '@/components/PaywallModal';
+import { CoachingComingSoonSheet } from '@/components/coaching/CoachingComingSoonSheet';
+import { SHOW_COACHING_SUBSCRIPTION } from '@/constants/Config';
 import { pollUntil } from '@/lib/matchUnlock';
 import { CoachingFocus } from '@/lib/coaching';
 import { clearPendingCoachingStart, savePendingCoachingStart } from '@/lib/coachingPendingStart';
@@ -91,6 +93,8 @@ interface SubscriptionContextValue {
   /** Back from Checkout: polls until the subscription shows up. Resolves to whether it did. */
   confirmCheckout: () => Promise<boolean>;
   openPortal: () => Promise<void>;
+  /** "Coaching is coming soon" sheet (SHOW_COACHING_SUBSCRIPTION off). */
+  openCoachingInfo: () => void;
 }
 
 const SubscriptionContext = createContext<SubscriptionContextValue | undefined>(undefined);
@@ -103,6 +107,7 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
   const { user, isEmailConfirmed } = useAuth();
   const userId = user?.id ?? null;
   const [state, dispatch] = useReducer(reducer, initialState);
+  const [isInfoOpen, setIsInfoOpen] = useState(false);
 
   const refresh = useCallback(async () => {
     if (!userId || !isEmailConfirmed) return null;
@@ -165,6 +170,7 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
   );
 
   const openPortal = useCallback(async () => {
+    if (!SHOW_COACHING_SUBSCRIPTION) return;
     const url = await createPortalSession(isWeb() ? window.location.origin : undefined);
     if (isWeb()) {
       window.location.assign(url);
@@ -176,6 +182,11 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
 
   const openPaywall = useCallback(
     (resultId?: string | number | null, options?: { coachingFocus?: CoachingFocus }) => {
+      // Subscription off: there is nothing to buy, show the "coming soon" info instead.
+      if (!SHOW_COACHING_SUBSCRIPTION) {
+        setIsInfoOpen(true);
+        return;
+      }
       const id = resultId == null ? null : String(resultId);
       if (id && userId && options?.coachingFocus) {
         savePendingCoachingStart({ userId, resultId: id, focus: options.coachingFocus, savedAt: new Date().toISOString() });
@@ -187,6 +198,9 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
     },
     [userId]
   );
+
+  const openCoachingInfo = useCallback(() => setIsInfoOpen(true), []);
+  const closeCoachingInfo = useCallback(() => setIsInfoOpen(false), []);
 
   const dismissPaywall = useCallback(() => {
     clearPendingCoachingStart();
@@ -203,15 +217,17 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
       openPaywall,
       confirmCheckout,
       openPortal,
+      openCoachingInfo,
     }),
-    [state.subscription, state.isLoading, state.isConfirming, refresh, openPaywall, confirmCheckout, openPortal]
+    [state.subscription, state.isLoading, state.isConfirming, refresh, openPaywall, confirmCheckout, openPortal, openCoachingInfo]
   );
 
   return (
     <SubscriptionContext.Provider value={value}>
       {children}
+      <CoachingComingSoonSheet visible={isInfoOpen} onClose={closeCoachingInfo} />
       <PaywallModal
-        visible={state.isPaywallOpen}
+        visible={SHOW_COACHING_SUBSCRIPTION && state.isPaywallOpen}
         isTrialAvailable={!state.subscription.trialUsed}
         isStartingCheckout={state.isStartingCheckout}
         isConfirming={state.isConfirming}

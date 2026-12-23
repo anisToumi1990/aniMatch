@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ActivityIndicator, Platform, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { BlurView } from 'expo-blur';
 import { Ionicons } from '@expo/vector-icons';
 import { ThemedText } from '@/components/ThemedText';
@@ -7,6 +7,7 @@ import { AuraButton } from '@/components/AuraButton';
 import { Colors, withAlpha } from '@/constants/Colors';
 import { WithdrawalConsent } from '@/components/legal/WithdrawalConsent';
 import { MATCH_UNLOCK_PRICE_LABEL } from '@/lib/matchUnlock';
+import { COACHING_SOON_LINK } from '@/constants/coachingComingSoon';
 
 interface LockedMatchDetailProps {
   /** The other person's display name (free to show). */
@@ -22,6 +23,8 @@ interface LockedMatchDetailProps {
   onCheckAgain?: () => void;
   /** Opens the coaching subscription paywall (every match unlocked). */
   onSubscribe?: () => void;
+  /** Subscription off: a small "Coaching is coming soon" link (opens the info sheet) instead of the subscribe button. */
+  onCoachingInfo?: () => void;
 }
 
 const BAR_WIDTHS = ['72%', '58%', '84%', '64%'] as const;
@@ -40,6 +43,7 @@ export function LockedMatchDetail({
   message,
   onCheckAgain,
   onSubscribe,
+  onCoachingInfo,
 }: LockedMatchDetailProps) {
   // Required before paying; asked again for every match.
   const [hasConsented, setHasConsented] = useState(false);
@@ -131,6 +135,16 @@ export function LockedMatchDetail({
               style={styles.button}
             />
           ) : null}
+          {!onSubscribe && onCoachingInfo && !isConfirming ? (
+            <Pressable
+              onPress={onCoachingInfo}
+              accessibilityRole="link"
+              hitSlop={8}
+              style={({ pressed }) => [styles.soonLink, pressed && { opacity: 0.7 }]}
+            >
+              <ThemedText type="muted" style={styles.soonLinkText}>{COACHING_SOON_LINK}</ThemedText>
+            </Pressable>
+          ) : null}
         </View>
       </View>
     </View>
@@ -140,6 +154,16 @@ export function LockedMatchDetail({
 const LINE_COLOR = withAlpha(Colors.text, 0.14);
 
 const styles = StyleSheet.create({
+  soonLink: {
+    alignSelf: 'center',
+    marginTop: 14,
+    paddingVertical: 4,
+  },
+  soonLinkText: {
+    fontSize: 13,
+    lineHeight: 18,
+    textDecorationLine: 'underline',
+  },
   consent: {
     marginTop: 12,
   },

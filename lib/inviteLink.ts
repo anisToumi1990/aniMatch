@@ -14,7 +14,7 @@ export type InviteRelationshipType = (typeof RELATIONSHIP_TYPES)[number];
 export const INVITE_RELATIONSHIP_TYPES: readonly InviteRelationshipType[] = RELATIONSHIP_TYPES;
 
 /** Web app the links point to when there's no browser origin (native). */
-export const DEFAULT_INVITE_ORIGIN = 'https://animatch-df5b1.web.app';
+export const DEFAULT_INVITE_ORIGIN = 'https://animatchaura.com';
 
 /** Static route (no Firebase rewrite needed): /invite?t=<token>. */
 export const INVITE_PATH = '/invite';

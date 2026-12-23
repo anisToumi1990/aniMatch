@@ -1,4 +1,4 @@
-# Payments setup (Stripe test mode)
+# Payments setup (Stripe test mode; go-live checklist further down)
 
 Two parts: paid match details (€1.99 per match, below) and the coaching subscription
 (further down).
@@ -84,10 +84,73 @@ Locally (`npx expo start --offline`, web on `http://localhost:8081`), Checkout r
 localhost because it's in `ALLOWED_RETURN_ORIGINS`. Webhooks still go to the deployed
 function, so the unlock works the same way.
 
-## Before going live (not now)
+## Go live: only the €1.99 match unlock (coaching stays off)
 
-Switch to live keys and a live webhook endpoint, set `STRIPE_ALLOW_LIVE=true`, and review
-refunds, VAT/receipts and the store rules for in-app purchases on iOS / Android.
+Plan: a few friends pay real money for the €1.99 unlock only. The coaching subscription cannot be bought.
+
+### The switches
+
+| Switch | Where | Off means |
+|---|---|---|
+| `PAYMENTS_ENABLED` (secret) | `create-checkout-session` | Anything but the exact value `true` → `503 payments_paused` before any Stripe call; the app says "Payments are paused, please try again later." **Never blocks `stripe-webhook`**, so a payment already in flight still unlocks. |
+| `SUBSCRIPTIONS_ENABLED` (secret) | `create-subscription-checkout`, `create-portal-session` | Anything but `true` → `403 subscriptions_disabled`. **Leave it unset.** |
+| `SHOW_COACHING_SUBSCRIPTION` (`constants/Config.ts`) | app | `false`: Account menu card, locked match link and unlocked match card say "Coaching is coming soon" and open an info sheet; no price, no checkout (`createSubscriptionCheckout` / `createPortalSession` refuse). `true` brings the real paywall back. Turn the secret and the flag on together. |
+
+Account deletion does not depend on any switch.
+
+### Stop payments fast (rollback)
+
+1. `npx supabase secrets set --project-ref <ref> PAYMENTS_ENABLED=false` (or `unset`). New checkouts stop at once; the webhook keeps recording payments already made.
+2. Or in Stripe: roll / revoke the live secret key.
+3. Don't unset `STRIPE_ALLOW_LIVE` or the webhook secret while payments are in flight (the webhook would then ignore live events).
+4. Refunds are manual (Stripe dashboard). A refund does **not** remove the unlock: delete the row in `match_unlocks` by hand.
+
+### Checklist (in this order)
+
+| # | Who | Step |
+|---|---|---|
+| 1 | You (Stripe) | Finish account verification (live keys do not take real payments until then). |
+| 2 | You (Stripe) | In **live mode**: product "AniMatch Aura match details" with a one-off **€1.99 EUR** price (copy the `price_…`). Settings → Customer emails: turn on "Successful payments" receipts. Set the statement descriptor and branding. |
+| 3 | You (Stripe) | Developers → Webhooks → **Add endpoint** in live mode: `https://<ref>.supabase.co/functions/v1/stripe-webhook`, events **only** `checkout.session.completed` and `checkout.session.async_payment_succeeded`. Copy its `whsec_…`. Disable the old test endpoint (the function accepts one signing secret). |
+| 4 | Me / you | Merge the PR, then deploy the functions (payments are paused and subscriptions off until the secrets say otherwise): see "Deploy" below. |
+| 5 | You | Deploy the web app (`npm run deploy:web`), after the functions. |
+| 6 | You (Supabase) | Set the secrets, in the order below. `PAYMENTS_ENABLED` last. |
+| 7 | You (Supabase) | Run `scripts/sql/go-live-cleanup.sql` as a dry run (it ends with `ROLLBACK`), check the counts, change the last line to `COMMIT;` and run it again. It removes the test unlocks, consents, subscriptions and customers. (Why: a test subscription still gives free access, and a test customer id makes `delete-account` fail against a live key.) |
+| 8 | You | One real €1.99 payment on your own test account: unlock appears, receipt arrives, `match_unlocks` has a `cs_live_…` row. Then refund it in Stripe and delete that `match_unlocks` row. |
+| 9 | You | Invite the friends. |
+
+### Deploy (nothing is deployed by the PR)
+
+```
+npx supabase functions deploy create-checkout-session --project-ref <ref>
+npx supabase functions deploy create-subscription-checkout --project-ref <ref>
+npx supabase functions deploy create-portal-session --project-ref <ref>
+```
+
+`stripe-webhook` and `delete-account` did not change, so they need no redeploy. Right after this deploy, checkout answers `payments_paused` (test payments too) until `PAYMENTS_ENABLED=true` is set.
+
+### Secrets (names), in order
+
+1. `STRIPE_SECRET_KEY`: the live key (`sk_live_…`, or a restricted key allowed to write Checkout Sessions and read / cancel Subscriptions for account deletion).
+2. `STRIPE_WEBHOOK_SECRET`: the live endpoint's `whsec_…`.
+3. `STRIPE_ALLOW_LIVE`: `true`.
+4. `STRIPE_PRICE_ID`: the live €1.99 price id, **or** leave it unset and the function charges `MATCH_UNLOCK_AMOUNT_CENTS` (default 199 EUR). Unset `MATCH_UNLOCK_AMOUNT_CENTS` or make sure it is 199. A test price id fails in live mode.
+5. `SITE_URL`: `https://animatchaura.com`.
+6. `ALLOWED_RETURN_ORIGINS`: drop `localhost`. Keep `https://animatch-df5b1.web.app` only while old invite links on that host are still in use (see below).
+7. `PAYMENTS_ENABLED`: `true`. This is the moment real payments start.
+
+Do not set `SUBSCRIPTIONS_ENABLED`. `STRIPE_SUB_MONTHLY_PRICE_ID` / `STRIPE_SUB_YEARLY_PRICE_ID` are test ids and unused while it is off.
+
+### Hosts, invite links and Checkout
+
+- `DEFAULT_INVITE_ORIGIN` (`lib/inviteLink.ts`) is `https://animatchaura.com`. It is used only on **native**: the base of "Share invite link" (`components/invite/ShareInviteLink.tsx`) and the sign-up confirmation redirect (`lib/supabase/signUpFlow.ts`). On web both use the current origin. Both hosts serve the same Firebase site (checked: `/invite` and `/login` answer 200 on both).
+- localStorage and the login session belong to one host. Checkout returns to the caller's origin only if it is `SITE_URL` or in `ALLOWED_RETURN_ORIGINS`; otherwise to `SITE_URL`. So someone who started on `web.app` and is sent back to `animatchaura.com` looks signed out after paying (the payment is still recorded by the webhook; they just sign in again). Keep `web.app` in `ALLOWED_RETURN_ORIGINS` while old links circulate, or redirect `web.app` to `animatchaura.com` in Firebase Hosting.
+- Supabase → Authentication → URL Configuration → Redirect URLs must contain `https://animatchaura.com/login` and, while it is still used, `https://animatch-df5b1.web.app/login`; otherwise the confirmation link falls back to the Site URL (another host: the invite token kept in localStorage would not be there).
+- Known gap (not built): a pending invite token lives only in localStorage (`lib/pendingInvite.ts`), so a confirmation link opened in a different browser loses it (the quiz result does not: it travels in the account's metadata). Fix later by also keeping it in `user_metadata`.
+
+### Not in this version
+
+Refund handling (a refund does not remove the unlock), invoices (`invoice_creation`), a unique `(user_id, compatibility_result_id)` constraint on `match_unlocks` (a user with two open checkout sessions can pay twice; refund by hand), and VAT (`automatic_tax` / tax rates): none is configured. Settle VAT and the invoice requirement with your accountant before taking money.
 
 ---
 

@@ -13,11 +13,16 @@
 // eslint-disable-next-line import/no-unresolved
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4';
 import { assertStripeTestMode, corsHeaders, json, requireEnv } from '../_shared/http.ts';
+import { isSwitchOn } from '../_shared/featureFlags.ts';
 import { getUserFromRequest, pickReturnOrigin, stripeRequest } from '../_shared/stripeApi.ts';
 
 Deno.serve(async request => {
   if (request.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   if (request.method !== 'POST') return json({ error: 'method_not_allowed' }, 405, corsHeaders);
+
+  // The coaching subscription is off unless the secret SUBSCRIPTIONS_ENABLED is exactly "true".
+  // Checked before auth and before any Stripe call.
+  if (!isSwitchOn(Deno.env.get('SUBSCRIPTIONS_ENABLED'))) return json({ error: 'subscriptions_disabled' }, 403, corsHeaders);
 
   try {
     assertStripeTestMode(requireEnv('STRIPE_SECRET_KEY'));
