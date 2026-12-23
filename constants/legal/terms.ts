@@ -6,6 +6,7 @@ import {
   SUPPORT_EMAIL,
   type LegalDocument,
 } from './index';
+import { SHOW_COACHING_SUBSCRIPTION } from '../Config';
 
 /** DRAFT for legal review (docs/legal-pages.md). Prices match lib/subscription.ts (SUBSCRIPTION_AMOUNTS). */
 export const TERMS: LegalDocument = {
@@ -35,10 +36,14 @@ export const TERMS: LegalDocument = {
       heading: 'Paid features',
       bullets: [
         'Match details: €1.99, once per match, for you only. The other person pays separately for their own view. It unlocks the score, the area breakdown, the insights and the tips for that match.',
-        'Coaching subscription: €6.99 per month or €69.99 per year. It unlocks every match and the coaching plans. Prices include any taxes shown at checkout.',
-        'Free trial: new subscribers get a 7-day free trial, once per person. If you don\'t cancel before it ends, the subscription starts and your payment method is charged.',
-        'Auto-renewal: the subscription renews at the end of each month or year until you cancel, at the price shown when you subscribed (we will tell you before any change).',
-        'Cancel anytime: in the app, open the account menu and tap "Manage subscription". If you subscribed through an app store, cancel in your store settings. You keep access until the end of the period you paid for.',
+        ...(SHOW_COACHING_SUBSCRIPTION
+          ? [
+            'Coaching subscription: €6.99 per month or €69.99 per year. It unlocks every match and the coaching plans. Prices include any taxes shown at checkout.',
+            'Free trial: new subscribers get a 7-day free trial, once per person. If you don\'t cancel before it ends, the subscription starts and your payment method is charged.',
+            'Auto-renewal: the subscription renews at the end of each month or year until you cancel, at the price shown when you subscribed (we will tell you before any change).',
+            'Cancel anytime: in the app, open the account menu and tap "Manage subscription". If you subscribed through an app store, cancel in your store settings. You keep access until the end of the period you paid for.',
+          ]
+          : ['Coaching: not available yet. If we add it later, we will tell you what it includes and what it costs before you pay, and update these terms.']),
         'Right of withdrawal: before you pay, we ask you to tick a box saying "I want access right away and I understand I lose my 14-day right of withdrawal once access starts." The 14-day right of withdrawal that EU consumers have for digital content ends once we start giving you access, if you have asked for that and accepted it. We keep a record of your agreement with your payment (the date and time, and the wording).',
         'Refunds: otherwise payments are not refunded, except where the law or the app store rules require it. If we get something wrong, such as a charge for a match you could not open, write to us and we will put it right.',
         'Payments are processed by Stripe (and by Apple or Google in the mobile apps). Their terms apply to the payment itself.',

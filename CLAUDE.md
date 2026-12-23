@@ -129,7 +129,7 @@ The Invites tab only lists invite notifications (`invite_id` set) whose invite i
 
 ## Backlog
 
-- **Stripe is in test mode** (match unlocks and the coaching subscription). Going live needs live keys, a live webhook endpoint and `STRIPE_ALLOW_LIVE=true`, plus a review of refunds, VAT and the app-store rules for in-app purchases.
+- **Stripe is in test mode** (go-live checklist for the €1.99 unlock only: `docs/payments-setup.md`) (match unlocks and the coaching subscription). Going live needs live keys, a live webhook endpoint and `STRIPE_ALLOW_LIVE=true`, plus a review of refunds, VAT and the app-store rules for in-app purchases.
 - **Turn email confirmation back on before launch** (Supabase → Authentication → "Confirm email"). It's off for testing; the `(verification)` route and `RegisterForm`'s "check your email" message still handle it when it's on.
 
 ## Daily aura
@@ -172,6 +172,8 @@ Setup and the order to deploy things in: `docs/payments-setup.md`.
   - Sharing a match card (it shows the score) is only offered for unlocked matches.
 
 ## Coaching (subscription, Stripe test mode)
+
+**Currently OFF:** `SHOW_COACHING_SUBSCRIPTION = false` (`constants/Config.ts`) shows "Coaching is coming soon" (`components/coaching/CoachingComingSoon*.tsx`, copy in `constants/coachingComingSoon.ts`, no prices) and the app can't start a subscription checkout or the portal; the Edge Functions need `SUBSCRIPTIONS_ENABLED=true` too (403 otherwise). `create-checkout-session` needs `PAYMENTS_ENABLED=true` (503 `payments_paused` otherwise; never applied to `stripe-webhook`). Go-live checklist: `docs/payments-setup.md`; test-data cleanup script (not a migration): `scripts/sql/go-live-cleanup.sql`.
 
 Setup (Stripe products, webhook events, portal, secrets): `docs/payments-setup.md`. Copy review: `docs/coaching-review.md`.
 

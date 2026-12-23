@@ -99,6 +99,13 @@ export class AlreadyUnlockedError extends Error {
   }
 }
 
+export class PaymentsPausedError extends Error {
+  constructor() {
+    super('Payments are paused, please try again later.');
+    this.name = 'PaymentsPausedError';
+  }
+}
+
 /**
  * Creates a Stripe Checkout Session for one match (Edge Function create-checkout-session)
  * and returns its URL. `returnOrigin` is where Checkout sends the user back (web: the
@@ -125,6 +132,7 @@ export async function createMatchCheckout(
   });
   const body = await response.json().catch(() => null);
   if (response.status === 409 && body?.error === 'already_unlocked') throw new AlreadyUnlockedError();
+  if (response.status === 503 && body?.error === 'payments_paused') throw new PaymentsPausedError();
   if (!response.ok || typeof body?.url !== 'string') {
     throw new Error(`Checkout could not start (${body?.error ?? response.status}).`);
   }

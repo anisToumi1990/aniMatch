@@ -33,9 +33,11 @@ import { fetchHiddenMatchIds, hideMatch, unhideMatch } from '@/lib/supabase/hidd
 import { MatchLinkParams } from '@/lib/notificationRoutes';
 import { InviteLinkRoute } from '@/components/InviteForm';
 import { LockedMatchDetail } from '@/components/compatibility/LockedMatchDetail';
-import { AlreadyUnlockedError, MatchResult, createMatchCheckout, fetchMyMatches, isMatchUnlocked } from '@/lib/supabase/matches';
+import { AlreadyUnlockedError, PaymentsPausedError, MatchResult, createMatchCheckout, fetchMyMatches, isMatchUnlocked } from '@/lib/supabase/matches';
 import { parseCheckoutReturn, pollUntil } from '@/lib/matchUnlock';
 import { CoachingSection } from '@/components/coaching/CoachingSection';
+import { CoachingComingSoonCard } from '@/components/coaching/CoachingComingSoonCard';
+import { SHOW_COACHING_SUBSCRIPTION } from '@/constants/Config';
 import { useSubscription } from '@/context/SubscriptionContext';
 import { clearPendingCoachingStart } from '@/lib/coachingPendingStart';
 import { parseSubscriptionReturn } from '@/lib/subscription';
@@ -181,7 +183,7 @@ export default function CompatibilityScreen() {
   const { resultId, withUser, relationshipType, checkout, subscription: subscriptionReturn } = useLocalSearchParams<
     MatchLinkParams & { checkout?: string; session_id?: string; subscription?: string }
   >();
-  const { isSubscribed, openPaywall, confirmCheckout } = useSubscription();
+  const { isSubscribed, openPaywall, confirmCheckout, openCoachingInfo } = useSubscription();
 
   useEffect(() => () => clearTimeout(shareToastTimeoutRef.current), []);
 
@@ -326,6 +328,8 @@ export default function CompatibilityScreen() {
     } catch (unlockError) {
       if (unlockError instanceof AlreadyUnlockedError) {
         await refreshSelected(result.id);
+      } else if (unlockError instanceof PaymentsPausedError) {
+        setUnlockMessage('Payments are paused, please try again later.');
       } else {
         console.error('Error starting checkout:', unlockError);
         setUnlockMessage("We couldn't open the payment page. Please try again.");
@@ -731,7 +735,8 @@ export default function CompatibilityScreen() {
                 setUnlockMessage(null);
                 setConfirmingId(result.id);
               }}
-              onSubscribe={() => openPaywall(result.id)}
+              onSubscribe={SHOW_COACHING_SUBSCRIPTION ? () => openPaywall(result.id) : undefined}
+              onCoachingInfo={SHOW_COACHING_SUBSCRIPTION ? undefined : openCoachingInfo}
             />
           </ScrollView>
         </SafeAreaView>
@@ -799,6 +804,7 @@ export default function CompatibilityScreen() {
               </View>
             ) : null}
             <PersonalInsights key={result.id} resultId={result.id} />
+            {SHOW_COACHING_SUBSCRIPTION ? (
             <CoachingSection
               key={`coaching-${result.id}`}
               resultId={result.id}
@@ -808,6 +814,9 @@ export default function CompatibilityScreen() {
               )}
               color={getAuraColor(leftAura?.name)}
             />
+            ) : (
+              <CoachingComingSoonCard onPress={openCoachingInfo} />
+            )}
           </View>
         </ScrollView>
       </SafeAreaView>

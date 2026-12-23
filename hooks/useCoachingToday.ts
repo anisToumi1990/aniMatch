@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
 import { useAuth } from '@/context/AuthContext';
+import { SHOW_COACHING_SUBSCRIPTION } from '@/constants/Config';
 import { useSubscription } from '@/context/SubscriptionContext';
 import { ActionOutcome, CoachingPlanState } from '@/lib/coaching';
 import { fetchCoachingToday, logCoachingAction } from '@/lib/supabase/coaching';
@@ -15,7 +16,7 @@ export function useCoachingToday() {
   const userId = user?.id ?? null;
 
   const reload = useCallback(async () => {
-    if (!userId || !isSubscribed) {
+    if (!SHOW_COACHING_SUBSCRIPTION || !userId || !isSubscribed) {
       setPlans([]);
       return;
     }

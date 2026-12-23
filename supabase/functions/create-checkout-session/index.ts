@@ -7,7 +7,9 @@
 // → 400 { error: 'consent_required' } without the withdrawal-waiver checkbox (stored in purchase_consents)
 // → 401 / 403 / 404 / 400 / 500 { error }
 //
-// Secrets (supabase secrets set …): STRIPE_SECRET_KEY, SITE_URL, and optionally
+// → 503 { error: 'payments_paused' } unless the secret PAYMENTS_ENABLED is exactly "true"
+//
+// Secrets (supabase secrets set …): PAYMENTS_ENABLED, STRIPE_SECRET_KEY, SITE_URL, and optionally
 // STRIPE_PRICE_ID (else MATCH_UNLOCK_AMOUNT_CENTS, default 199, in EUR) and
 // ALLOWED_RETURN_ORIGINS (comma-separated, e.g. http://localhost:8081).
 // SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY are provided by Supabase.
@@ -16,6 +18,7 @@
 // eslint-disable-next-line import/no-unresolved
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4';
 import { assertStripeTestMode, corsHeaders, json, requireEnv } from '../_shared/http.ts';
+import { isSwitchOn } from '../_shared/featureFlags.ts';
 import { CONSENT_VERSION, hasAcceptedWaiver, storePurchaseConsent } from '../_shared/consent.ts';
 
 const DEFAULT_AMOUNT_CENTS = 199;
@@ -40,6 +43,10 @@ function pickReturnOrigin(requested: unknown): string {
 Deno.serve(async request => {
   if (request.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   if (request.method !== 'POST') return json({ error: 'method_not_allowed' }, 405, corsHeaders);
+
+  // Kill switch: only the exact value "true" allows payments. Checked before any Stripe call.
+  // (The stripe-webhook is never blocked, so payments already in flight still unlock.)
+  if (!isSwitchOn(Deno.env.get('PAYMENTS_ENABLED'))) return json({ error: 'payments_paused' }, 503, corsHeaders);
 
   try {
     const stripeKey = requireEnv('STRIPE_SECRET_KEY');

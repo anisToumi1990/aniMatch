@@ -20,6 +20,8 @@ import { getSubscriptionCard } from '@/lib/subscription';
 import { getAccountSubtitle } from '@/lib/accountHeader';
 import { DeleteAccountDialog } from './account/DeleteAccountDialog';
 import { LegalLinks } from './legal/LegalLinks';
+import { CoachingComingSoonCard } from './coaching/CoachingComingSoonCard';
+import { SHOW_COACHING_SUBSCRIPTION } from '@/constants/Config';
 import { deleteMyAccount } from '@/lib/supabase/account';
 import { setAccountDeletedNotice } from '@/lib/accountDeletion';
 
@@ -110,7 +112,7 @@ export function AccountModal({ visible, onClose }: AccountModalProps) {
   const { animalAura } = useQuiz();
   const animalName = animalAura?.name ?? null;
   const subtitle = getAccountSubtitle(animalName, user?.created_at);
-  const { subscription, openPaywall, openPortal } = useSubscription();
+  const { subscription, openPaywall, openPortal, openCoachingInfo } = useSubscription();
   const subscriptionCard = getSubscriptionCard(subscription);
   const [isInviteOpen, setIsInviteOpen] = useState(false);
   // iOS can't present a modal while another one is still sliding away, so the
@@ -271,6 +273,16 @@ export function AccountModal({ visible, onClose }: AccountModalProps) {
   }
 
   function renderSubscriptionCard() {
+    if (!SHOW_COACHING_SUBSCRIPTION) {
+      return (
+        <CoachingComingSoonCard
+          onPress={() => {
+            handleClose();
+            openCoachingInfo();
+          }}
+        />
+      );
+    }
     const card = subscriptionCard;
     return (
       <View style={styles.subscriptionCard}>
