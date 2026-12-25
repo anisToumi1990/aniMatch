@@ -229,6 +229,24 @@ export default function ResultsScreen() {
             )}
             
             <View
+              style={[styles.inviteCard, { borderColor: withAlpha(auraColor, 0.6), shadowColor: auraColor }]}
+              accessibilityRole="summary"
+            >
+              <Ionicons name="people-outline" size={24} color={auraColor} />
+              <ThemedText style={styles.inviteTitle}>Invite someone to see how you match</ThemedText>
+              <ThemedText type="secondary" style={styles.inviteNote}>
+                Check your compatibility and work on your relationship.
+              </ThemedText>
+              <AuraButton
+                label="Invite someone"
+                icon="person-add-outline"
+                onPress={() => setIsInviteOpen(true)}
+                accessibilityLabel="Invite someone"
+                style={styles.inviteButton}
+              />
+            </View>
+
+            <View
               style={[styles.auraCard, { borderColor: withAlpha(auraColor, 0.35) }]}
             >
               <ThemedText type="wordmark" style={styles.cardEyebrow}>YOUR AURA</ThemedText>
@@ -538,6 +556,32 @@ const styles = StyleSheet.create({
     borderTopColor: Colors.border,
     width: '100%',
     alignItems: 'center',
+  },
+  inviteCard: {
+    alignItems: 'center',
+    padding: 20,
+    marginBottom: 16,
+    borderRadius: 20,
+    borderWidth: 1.5,
+    backgroundColor: Colors.cardRaised,
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.35,
+    shadowRadius: 18,
+  },
+  inviteTitle: {
+    marginTop: 8,
+    fontSize: 18,
+    lineHeight: 26,
+    fontWeight: '500',
+    textAlign: 'center',
+  },
+  inviteNote: {
+    marginTop: 4,
+    textAlign: 'center',
+  },
+  inviteButton: {
+    marginTop: 14,
+    alignSelf: 'stretch',
   },
   welcomeBackBanner: {
     flexDirection: 'row',

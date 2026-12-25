@@ -163,6 +163,7 @@ export default function HomeScreen() {
           auraColor={getAuraColor(aura.name)}
           onRetry={retryDailyAura}
           onShare={handleShare}
+          onInvite={() => setIsInviteOpen(true)}
           isSharing={isSharing}
           shareFeedback={shareFeedback}
         />

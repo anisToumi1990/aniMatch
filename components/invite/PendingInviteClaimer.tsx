@@ -29,15 +29,15 @@ interface Problem {
  *   when the confirmation link opened in another browser); the copy on this device only as a
  *   fallback while it is fresh (shared phones). Both are cleared afterwards (lib/pendingInviteSignup.ts).
  * - Order: waits for QuizContext to save the pending quiz result first, so the match can be computed.
- * - Claimed: with a pending quiz just saved the result screen is already open (the match shows in
- *   Compatibility); otherwise this opens the match, or the quiz.
+ * - Claimed: opens the match (locked until paid) or, without a quiz result, the quiz. A just-saved quiz
+ *   result stays reachable in the Aura tab.
  * - Can't be used (expired, used, own invite, already matched, not found): a short message; dropped.
  *   Sign-in is never blocked: this only shows a message over the app.
  * - Network error / email not confirmed: kept (account or device), tried again on the next sign-in.
  */
 export function PendingInviteClaimer() {
   const { session, isLoading, isEmailConfirmed } = useAuth();
-  const { isSignInSettled, didSavePendingQuiz } = useQuiz();
+  const { isSignInSettled } = useQuiz();
   const userId = session?.user?.id;
   const userMetadata = session?.user?.user_metadata;
   const router = useRouter();
@@ -49,8 +49,6 @@ export function PendingInviteClaimer() {
   const handledRef = useRef<string | null>(null);
   const metadataRef = useRef<unknown>(undefined);
   metadataRef.current = userMetadata;
-  const didSaveQuizRef = useRef(false);
-  didSaveQuizRef.current = didSavePendingQuiz;
 
   useEffect(() => {
     if (isLoading || !userId || !isEmailConfirmed || isOnInviteScreen || !isSignInSettled) return;
@@ -87,7 +85,8 @@ export function PendingInviteClaimer() {
         await clearEverywhere(decision.token);
         await clearPendingInvite();
         if (result.status === 'claimed') {
-          if (!didSaveQuizRef.current) router.replace(getClaimDestination(result));
+          // Always open the match first (locked screen with the unlock button); the quiz result stays in the Aura tab.
+          router.replace(getClaimDestination(result));
           return;
         }
         setProblem({ status: result.status, inviterFirstName: result.inviterFirstName });
