@@ -6,7 +6,7 @@ import { useNotifications } from '../../context/NotificationsContext';
 import { supabase } from '../../lib/supabase';
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
-import { Stack, useFocusEffect } from 'expo-router';
+import { Stack, useFocusEffect, useRouter } from 'expo-router';
 import { ScreenBackground } from '@/components/ScreenBackground';
 import { AuraButton } from '@/components/AuraButton';
 import { Colors } from '@/constants/Colors';
@@ -22,6 +22,7 @@ type RelationshipType = 'lover' | 'business_partner' | 'family';
 
 export default function NotificationsScreen() {
   const { user } = useAuth();
+  const router = useRouter();
   const { refreshCount } = useNotifications();
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -111,6 +112,16 @@ export default function NotificationsScreen() {
 
       // Refresh the notification count
       await refreshCount();
+
+      // Accepted: open the new match first (locked screen with the unlock button, or the details if already unlocked).
+      if (isAccepted && relationshipType) {
+        const inviterId = notifications.find(n => n.id === notificationId)?.actor_id;
+        router.navigate(
+          inviterId
+            ? { pathname: '/compatibility', params: { withUser: inviterId, relationshipType } }
+            : '/compatibility',
+        );
+      }
     } catch (err) {
       console.error('Error handling invitation response:', err);
       setError('Failed to process your response');

@@ -21,6 +21,7 @@ interface DayMessageProps {
   auraColor: string;
   onRetry: () => void;
   onShare: () => void;
+  onInvite: () => void;
   isSharing: boolean;
   shareFeedback: { kind: 'info' | 'error'; text: string } | null;
 }
@@ -29,7 +30,7 @@ interface DayMessageProps {
  * Today's card: the date, the witty message (big), then "Today's action" with
  * why it helps (smaller), and the share button under the card.
  */
-export function DayMessage({ state, localDate, auraColor, onRetry, onShare, isSharing, shareFeedback }: DayMessageProps) {
+export function DayMessage({ state, localDate, auraColor, onRetry, onShare, onInvite, isSharing, shareFeedback }: DayMessageProps) {
   const dateLabel = <ThemedText style={styles.date}>{formatLongDate(localDate)}</ThemedText>;
 
   if (state.status === 'loading') {
@@ -77,14 +78,24 @@ export function DayMessage({ state, localDate, auraColor, onRetry, onShare, isSh
           </View>
         ) : null}
       </View>
-      <AuraButton
-        label="Share my aura"
-        icon="share-outline"
-        onPress={onShare}
-        isLoading={isSharing}
-        accessibilityLabel="Share my aura"
-        style={styles.shareButton}
-      />
+      <View style={styles.buttons}>
+        <AuraButton
+          label="Invite"
+          icon="person-add-outline"
+          onPress={onInvite}
+          accessibilityLabel="Invite someone"
+          style={styles.shareButton}
+        />
+        <AuraButton
+          label="Share"
+          icon="share-outline"
+          variant="secondary"
+          onPress={onShare}
+          isLoading={isSharing}
+          accessibilityLabel="Share my aura"
+          style={styles.shareButton}
+        />
+      </View>
       {shareFeedback ? (
         <ThemedText
           style={[styles.feedback, shareFeedback.kind === 'error' && { color: Colors.danger }]}
@@ -157,10 +168,15 @@ const styles = StyleSheet.create({
     lineHeight: 20,
     color: Colors.textSecondary,
   },
-  shareButton: {
-    alignSelf: 'center',
-    minWidth: 220,
+  buttons: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: 12,
     marginTop: 18,
+  },
+  shareButton: {
+    flex: 1,
+    maxWidth: 180,
   },
   feedback: {
     marginTop: 10,
