@@ -31,7 +31,7 @@ export const PRIVACY: LegalDocument = {
         'Quiz data: your answers to the quiz and the trait scores worked out from them. This describes your personality, so we treat it with extra care. A quiz taken without an account stays on your device until you sign up.',
         'Matches and compatibility: the people you invite or who invite you, the relationship type you choose (Lover, Business Partner, Family), and the compatibility results for each pair.',
         'Coaching activity: the plans you start, the daily actions you mark as done or skipped, and your weekly check-in ratings.',
-        'Invites and notifications: invite links and emails you send, and the notifications we create for you (for example "Your match is ready").',
+        'Invites and notifications: the invite links you share, the email addresses you type in when you invite someone, and the notifications we create for you (for example "Your match is ready").',
         'Payment status: whether you unlocked a match or have a subscription, its dates and its status. Your card details are handled only by Stripe (and later by Apple or Google for in-app purchases). We never see or store them.',
         'Technical data: basic logs your device and our providers produce when you use the app (for example IP address and browser type), used to keep the service running and secure.',
       ],
@@ -42,7 +42,7 @@ export const PRIVACY: LegalDocument = {
         'To create your account, run the quiz, give you your result and show your matches. Basis: performing our contract with you (Art. 6.1.b GDPR).',
         'To calculate compatibility, write your insights and run coaching plans. Basis: performing our contract with you. Because quiz answers describe your personality, we only use them for these features and never for ads or profiling for third parties.',
         'To take payments and manage subscriptions. Basis: contract, and legal duties such as tax and accounting (Art. 6.1.c).',
-        'To send emails that the service needs: sign-up confirmation, password reset, invites you ask us to send, receipts and account notices. Basis: contract and our legitimate interest in running the service (Art. 6.1.f).',
+        'To send emails that the service needs: sign-up confirmation, password reset, receipts and account notices. Basis: contract and our legitimate interest in running the service (Art. 6.1.f).',
         'To keep the service safe, prevent abuse and fix bugs. Basis: our legitimate interest.',
         'To answer your messages. Basis: our legitimate interest and, where you ask for something, the contract.',
       ],
@@ -69,7 +69,7 @@ export const PRIVACY: LegalDocument = {
     {
       heading: 'People you invite who don\'t have an account',
       paragraphs: [
-        'When you invite someone by email, we store the email address you give us. We use it only to deliver the invite and to track whether it was accepted (so you and they can see its status). We don\'t use it for anything else, and we don\'t send the person marketing.',
+        'When you invite someone by typing in their email address, we store that address. We do not email the person. We use the address only to show the invite to them in the app if they have, or later create, an account with that address, and to track whether it was accepted (so you and they can see its status). We don\'t use it for anything else, and we don\'t send the person marketing. To reach someone who has no account, share an invite link with them yourself.',
         'If the invite is not accepted within 30 days, we delete the invite and the email address automatically. The person can also ask us to delete it sooner by writing to the email below. If they create an account and accept, the address becomes their account email and the rest of this policy applies to them.',
         'Please only invite people you know and who would expect to hear from you. Invites by link store no email address.',
       ],
@@ -77,12 +77,13 @@ export const PRIVACY: LegalDocument = {
     {
       heading: 'Who processes your data',
       paragraphs: [
-        'We use these providers (processors) to run the app. Each one only gets the data it needs for its job.',
+        'We use these providers to run the app. Most of them are processors that act on our instructions, and each one only gets the data it needs for its job. Google and Apple, when you choose to sign in with them, also act under their own privacy policies.',
       ],
       bullets: [
         'Supabase: database, sign-in and server functions.',
         'Stripe: payments and subscriptions (Checkout and customer portal).',
-        'Resend: sending our emails.',
+        'Resend: sending our emails, including the sign-up confirmation, password reset and sign-in emails (sent through Supabase) and the confirmation after you delete your account.',
+        'Google and Apple: if you choose "Sign in with Google" or "Sign in with Apple", they confirm who you are and send us your email and name. Apple may give us a private relay address instead of your real email.',
         'Google (Firebase Hosting): serving the web app.',
         'Later, when the mobile apps launch: Apple and Google (in-app purchases), RevenueCat (subscription management) and Expo (push notifications). We will update this page before that happens.',
       ],

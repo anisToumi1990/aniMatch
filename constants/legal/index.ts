@@ -9,7 +9,7 @@ export const LEGAL_ADDRESS = 'Plaça de Gal·la Placídia 5, 08006 Barcelona, Sp
 export const LEGAL_NIF = 'B23991235';
 export const SUPPORT_EMAIL = 'support@animatchaura.com';
 /** Shown at the top of each page. Change it whenever a text changes. */
-export const LEGAL_LAST_UPDATED = '19 December 2026';
+export const LEGAL_LAST_UPDATED = '1 January 2027';
 
 /**
  * Required checkbox before every payment (match unlock and subscription). The agreement is stored

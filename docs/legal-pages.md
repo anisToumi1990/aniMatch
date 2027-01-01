@@ -20,6 +20,12 @@
 - **Deploy order:** run both migrations, deploy the two Edge Functions (`create-checkout-session`, `create-subscription-checkout`), then the web app. An old web bundle talking to the new functions gets `consent_required`, so deploy the web app right after the functions.
 - Also have the lawyer check: the waiver wording for the free trial (access starts immediately), and whether to keep consent rows after account deletion as proof (they are deleted now).
 
+## Privacy update (third parties, 1 January 2027)
+
+- Providers now listed: Supabase, Stripe, Resend (auth emails go through Resend SMTP, confirmed in Supabase, plus the account-deletion confirmation), Google and Apple (sign-in), Firebase Hosting. RevenueCat, Apple / Google billing and Expo push stay "planned" (not in the code yet). SendGrid isn't used anywhere.
+- Email invites: the app stores the address and queues an `email_queue` row, but nothing sends it, so the policy says we don't email invitees; invites to people without an account go by shared link.
+- Lawyer: Google / Apple as controller or processor; transfer wording (Supabase region not confirmed); DPAs with each processor; Stripe cookies; the unsent `email_queue` rows (kept until the 30-day purge); mobile launch items (RevenueCat, store billing, Expo push, Apple privacy labels, Play Data safety).
+
 ## Where things are
 
 - Routes (static, no group, open to everyone signed in or out): `app/privacy.tsx`, `app/terms.tsx`, `app/support.tsx` → `dist/privacy.html`, `dist/terms.html`, `dist/support.html` (Firebase `cleanUrls`). `AuthGuard` (`app/_layout.tsx`) lets the segments `privacy`, `terms` and `support` through, like `invite`.
