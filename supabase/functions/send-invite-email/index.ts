@@ -4,7 +4,8 @@
 //      (Authorization: Bearer <user JWT>; signed in with a confirmed email)
 // → 200 { status, token, inviteId }
 //     status: 'sent'          email sent
-//             'email_failed'  invite + link created, Resend failed (or no key)
+//             'email_failed'  invite + link created, sending failed. The address is cleared from the
+//                             invite and the log row is 'failed', so a retry is possible.
 //             'daily_limit'   10 invite emails per user per 24 h reached: link only
 //             'global_limit'  30 invite emails per 24 h in total reached: link only
 //             'not_emailed'   opted out or emailed in the last 90 days: link only (no reason given)
@@ -81,6 +82,29 @@ async function sendWithResend(
   }
 }
 
+/**
+ * Records how the email attempt ended. A failed attempt must not block a retry and must not
+ * leave an address we never emailed: the log row becomes 'failed' (it doesn't count for the
+ * 90-day rule) and the address is cleared from the invite. The link stays valid, so the inviter
+ * can still share it by hand. Errors here are only logged.
+ */
+// deno-lint-ignore no-explicit-any
+async function finishEmailAttempt(admin: any, logId: number, inviteId: number, isSent: boolean): Promise<void> {
+  try {
+    const { error: logError } = await admin
+      .from('invite_email_log')
+      .update({ status: isSent ? 'sent' : 'failed' })
+      .eq('id', logId);
+    if (logError) console.error('send-invite-email: could not update the log row', logId, logError);
+    if (!isSent) {
+      const { error: inviteError } = await admin.from('invites').update({ recipient_email: null }).eq('id', inviteId);
+      if (inviteError) console.error('send-invite-email: could not clear the address of invite', inviteId, inviteError);
+    }
+  } catch (error) {
+    console.error('send-invite-email: could not record the attempt', logId, error);
+  }
+}
+
 Deno.serve(async request => {
   if (request.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   if (request.method !== 'POST') return json({ error: 'method_not_allowed' }, 405, corsHeaders);
@@ -129,25 +153,28 @@ Deno.serve(async request => {
 
     let status: string = prepared.status;
     if (prepared.emailed === true) {
-      // The inviter's first name; an empty full_name falls back to the email name, then "Someone".
-      const { data: profile } = await admin.from('profiles').select('full_name, email').eq('id', user.id).maybeSingle();
-      const inviterName = inviterFirstName(
-        profile?.full_name ?? user.user_metadata?.full_name,
-        profile?.email ?? user.email
-      );
-      const optOutToken = await createOptOutToken(secret, email);
-      const content = buildInviteEmail({
-        inviterName,
-        relationshipType,
-        inviteUrl: `${INVITE_SITE_ORIGIN}/invite?t=${prepared.token}`,
-        optOutUrl: `${INVITE_SITE_ORIGIN}/unsubscribe?t=${optOutToken}`,
-      });
-      const oneClickUrl = `${requireEnv('SUPABASE_URL')}/functions/v1/invite-optout?t=${optOutToken}`;
-      const isSent = await sendWithResend(prepared.log_id, email, content, oneClickUrl);
-      await admin
-        .from('invite_email_log')
-        .update({ status: isSent ? 'sent' : 'failed' })
-        .eq('id', prepared.log_id);
+      // Any error while building or sending counts as a failed send (the link is still returned).
+      let isSent = false;
+      try {
+        // The inviter's first name; an empty full_name falls back to the email name, then "Someone".
+        const { data: profile } = await admin.from('profiles').select('full_name, email').eq('id', user.id).maybeSingle();
+        const inviterName = inviterFirstName(
+          profile?.full_name ?? user.user_metadata?.full_name,
+          profile?.email ?? user.email
+        );
+        const optOutToken = await createOptOutToken(secret, email);
+        const content = buildInviteEmail({
+          inviterName,
+          relationshipType,
+          inviteUrl: `${INVITE_SITE_ORIGIN}/invite?t=${prepared.token}`,
+          optOutUrl: `${INVITE_SITE_ORIGIN}/unsubscribe?t=${optOutToken}`,
+        });
+        const oneClickUrl = `${requireEnv('SUPABASE_URL')}/functions/v1/invite-optout?t=${optOutToken}`;
+        isSent = await sendWithResend(prepared.log_id, email, content, oneClickUrl);
+      } catch (error) {
+        console.error('send-invite-email: could not prepare or send the email', error);
+      }
+      await finishEmailAttempt(admin, prepared.log_id, prepared.invite_id, isSent);
       status = isSent ? 'sent' : 'email_failed';
     }
 
