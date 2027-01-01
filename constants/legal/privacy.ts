@@ -43,6 +43,7 @@ export const PRIVACY: LegalDocument = {
         'To calculate compatibility, write your insights and run coaching plans. Basis: performing our contract with you. Because quiz answers describe your personality, we only use them for these features and never for ads or profiling for third parties.',
         'To take payments and manage subscriptions. Basis: contract, and legal duties such as tax and accounting (Art. 6.1.c).',
         'To send emails that the service needs: sign-up confirmation, password reset, receipts and account notices. Basis: contract and our legitimate interest in running the service (Art. 6.1.f).',
+        'To send one invite email, at a user\'s request, to a person with no account, and to stop misuse and repeat emails. Basis: our legitimate interest and that of the user who invites them, in the invite reaching the person (Art. 6.1.f).',
         'To keep the service safe, prevent abuse and fix bugs. Basis: our legitimate interest.',
         'To answer your messages. Basis: our legitimate interest and, where you ask for something, the contract.',
       ],
@@ -69,7 +70,8 @@ export const PRIVACY: LegalDocument = {
     {
       heading: 'People you invite who don\'t have an account',
       paragraphs: [
-        'When you invite someone by typing in their email address, we store that address. We do not email the person. We use the address only to show the invite to them in the app if they have, or later create, an account with that address, and to track whether it was accepted (so you and they can see its status). We don\'t use it for anything else, and we don\'t send the person marketing. To reach someone who has no account, share an invite link with them yourself.',
+        'When you invite someone by typing in their email address and they have no account, we store that address and send them one email. The email names you (by first name, or the part of your email before the "@" if you gave no name) and has an invite link. It says why they got it and has a link to stop these emails. We also show you the link, so you can send it to them yourself. We use the address only to deliver the invite and to track whether it was accepted (so you and they can see its status). We don\'t use it for anything else, and we don\'t send the person marketing.',
+        'To prevent misuse, each user can send only a limited number of invite emails a day, we send a limited number in total each day, and we send at most one invite email to the same address every 90 days. To check this we keep a scrambled (hashed) form of the address, not the address itself. Anyone who receives an invite email can use its link to stop these emails. We then keep the scrambled form of that address with no end date, so that we never email it again.',
         'If the invite is not accepted within 30 days, we delete the invite and the email address automatically. The person can also ask us to delete it sooner by writing to the email below. If they create an account and accept, the address becomes their account email and the rest of this policy applies to them.',
         'Please only invite people you know and who would expect to hear from you. Invites by link store no email address.',
       ],
@@ -82,7 +84,7 @@ export const PRIVACY: LegalDocument = {
       bullets: [
         'Supabase: database, sign-in and server functions.',
         'Stripe: payments and subscriptions (Checkout and customer portal).',
-        'Resend: sending our emails, including the sign-up confirmation, password reset and sign-in emails (sent through Supabase) and the confirmation after you delete your account.',
+        'Resend: sending our emails, including the sign-up confirmation, password reset and sign-in emails (sent through Supabase), the invite emails, and the confirmation after you delete your account.',
         'Google and Apple: if you choose "Sign in with Google" or "Sign in with Apple", they confirm who you are and send us your email and name. Apple may give us a private relay address instead of your real email.',
         'Google (Firebase Hosting): serving the web app.',
         'Later, when the mobile apps launch: Apple and Google (in-app purchases), RevenueCat (subscription management) and Expo (push notifications). We will update this page before that happens.',
@@ -99,6 +101,7 @@ export const PRIVACY: LegalDocument = {
       bullets: [
         'Account, quiz, matches, coaching and notification data: until you delete your account. Deleting it removes this data right away.',
         'Email addresses of invited people without an account: deleted with the invite if it is not accepted within 30 days (see above).',
+        'The scrambled (hashed) form of an address we sent an invite email to, used to stop repeat emails: deleted after 90 days. If the person stopped these emails, their scrambled address is kept with no end date so that we can keep honouring that choice.',
         'Your agreement to immediate access and loss of the withdrawal right when you pay (the date and time, and what you agreed to): kept with your payment record, and deleted with your account.',
         'A match involves two people. When one person deletes their account, the matches with that person are deleted for the other person too, and the other person is told that you are no longer on the app.',
         'Payment and invoice records: kept by us and by Stripe for as long as tax and accounting law requires.',

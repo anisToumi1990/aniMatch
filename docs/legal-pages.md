@@ -26,6 +26,11 @@
 - Email invites: the app stores the address and queues an `email_queue` row, but nothing sends it, so the policy says we don't email invitees; invites to people without an account go by shared link.
 - Lawyer: Google / Apple as controller or processor; transfer wording (Supabase region not confirmed); DPAs with each processor; Stripe cookies; the unsent `email_queue` rows (kept until the 30-day purge); mobile launch items (RevenueCat, store billing, Expo push, Apple privacy labels, Play Data safety).
 
+## Invite emails (privacy update)
+
+- The policy now says we email one invite to a person without an account, at the inviter's request (`docs/invite-emails.md`), and that we keep a keyed hash of the address (90 days) and a permanent opt-out list.
+- Lawyer: the lawful basis for emailing a non-user (we used legitimate interest, Art. 6.1.f, of us and the inviter) and whether ePrivacy / Spanish LSSI rules treat a user-triggered invite as commercial communication; whether a keyed hash of an address counts as personal data (we treat it as such); keeping opt-out hashes with no end date; the inviter's name in the subject line; the opt-out wording in the email (`supabase/functions/_shared/inviteEmail.ts`).
+
 ## Where things are
 
 - Routes (static, no group, open to everyone signed in or out): `app/privacy.tsx`, `app/terms.tsx`, `app/support.tsx` → `dist/privacy.html`, `dist/terms.html`, `dist/support.html` (Firebase `cleanUrls`). `AuthGuard` (`app/_layout.tsx`) lets the segments `privacy`, `terms` and `support` through, like `invite`.
