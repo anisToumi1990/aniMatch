@@ -20,6 +20,8 @@ Typing an email with no account in the invite form sends that person one invite 
 | Address with an account | never (old path) |
 | Link invites per user | 20 / 24 h (as `create_invite_link`) |
 
+A failed send (`email_failed`, for example Resend refusing the key) clears the address from the invite and marks the log row `failed`: it doesn't count for the 90-day rule and doesn't block a retry, and the link stays valid.
+
 `not_emailed` covers both "emailed in the last 90 days" and "opted out", and tells the inviter nothing more. Failed sends don't block a retry; pending / sent ones do. Only a keyed hash of the address is stored (`HMAC-SHA256(INVITE_OPTOUT_SECRET, "email:" + address)`).
 
 ## Opt-out
