@@ -55,11 +55,6 @@ export const AREA_COMPARISON_TITLES: Record<AreaLevel, string> = {
   low: 'Below most pairs',
 };
 
-/** Caption under the marker on an area bar (match detail). */
-export function getTypicalScoreCaption(typicalScore: number): string {
-  return `typical ${typicalScore}`;
-}
-
 /** "for lovers, ..." in the score's weighting note. */
 const RELATIONSHIP_TYPE_PHRASES: Record<RelationshipType, string> = {
   lover: 'lovers',

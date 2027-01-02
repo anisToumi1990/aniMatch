@@ -6,15 +6,14 @@ import {
   AREA_COMPARISON_TITLES,
   AREA_COPY,
   AREA_LABELS,
-  getTypicalScoreCaption,
 } from '@/constants/compatibilityCopy';
 import {
   AreaHighlight,
   AreaLevel,
   AreaScores,
-  AREA_TYPICAL_SCORES,
   COMPATIBILITY_AREAS,
   getAreaLevel,
+  getAreaScoreWord,
   getClickAndClash,
 } from '@/lib/compatibilityV2';
 
@@ -26,8 +25,6 @@ const LEVEL_COLORS: Record<AreaLevel, string> = {
 
 interface AreaBreakdownProps {
   areas: AreaScores;
-  /** Show "typical {n}" under each bar's marker (match detail; the card only shows the marker). */
-  showTypicalCaptions?: boolean;
 }
 
 const LEVEL_PHRASES: Record<AreaLevel, string> = {
@@ -41,13 +38,13 @@ function toBarPercent(value: number): `${number}%` {
 }
 
 /**
- * Compatibility v2: the 4 area bars (raw scores) with a marker at each area's typical score, then
+ * Compatibility v2: the 4 area bars (raw scores) with a word (Excellent / Strong / Good / Fair / Needs care) for how each area compares with its typical score, then
  * the area furthest above typical and the one furthest below, titled by how they compare
  * ("Better than most pairs" / "Close to most pairs" / "Below most pairs").
- * Colours, markers and titles all compare each area with its typical score (lib/compatibilityV2.ts),
- * so a bar is green past its marker and red well short of it.
+ * Colours, words and titles all compare each area with its typical score (lib/compatibilityV2.ts),
+ * so a bar is green well above typical and red well short of it.
  */
-export function AreaBreakdown({ areas, showTypicalCaptions = false }: AreaBreakdownProps) {
+export function AreaBreakdown({ areas }: AreaBreakdownProps) {
   const { click, clash } = getClickAndClash(areas);
 
   return (
@@ -57,33 +54,25 @@ export function AreaBreakdown({ areas, showTypicalCaptions = false }: AreaBreakd
           const score = Math.round(areas[area]);
           const level = getAreaLevel(area, score);
           const color = LEVEL_COLORS[level];
-          const typical = AREA_TYPICAL_SCORES[area];
+          const word = getAreaScoreWord(area, score);
           return (
             <View
               key={area}
               style={styles.area}
               accessible
-              accessibilityLabel={`${AREA_LABELS[area]}: ${score} out of 100, ${LEVEL_PHRASES[level]} (typical ${typical})`}
+              accessibilityLabel={`${AREA_LABELS[area]}: ${score} out of 100, ${word}, ${LEVEL_PHRASES[level]}`}
             >
               <View style={styles.areaHeader}>
                 <ThemedText type="secondary" style={styles.areaLabel} numberOfLines={1}>
                   {AREA_LABELS[area]}
                 </ThemedText>
-                <ThemedText style={[styles.areaValue, { color }]}>{score}</ThemedText>
+                <ThemedText style={[styles.areaValue, { color }]}>{score} · {word}</ThemedText>
               </View>
               <View style={styles.bar}>
                 <View style={styles.track}>
                   <View style={[styles.fill, { width: toBarPercent(score), backgroundColor: color }]} />
                 </View>
-                <View style={[styles.marker, { left: toBarPercent(typical) }]} />
               </View>
-              {showTypicalCaptions ? (
-                <View style={styles.captionRow}>
-                  <ThemedText type="muted" style={[styles.caption, { left: toBarPercent(typical) }]} numberOfLines={1}>
-                    {getTypicalScoreCaption(typical)}
-                  </ThemedText>
-                </View>
-              ) : null}
             </View>
           );
         })}
@@ -167,30 +156,6 @@ const styles = StyleSheet.create({
   fill: {
     height: '100%',
     borderRadius: 2,
-  },
-  /** Tick at the area's typical score: taller than the track so it reads over the fill too. */
-  marker: {
-    position: 'absolute',
-    top: 0,
-    bottom: 0,
-    width: 2,
-    marginLeft: -1,
-    borderRadius: 1,
-    backgroundColor: Colors.text,
-    opacity: 0.85,
-  },
-  captionRow: {
-    height: 14,
-    marginTop: 1,
-  },
-  /** Centred under the marker (typical scores are 54-78, so it never runs off the bar). */
-  caption: {
-    position: 'absolute',
-    width: 64,
-    marginLeft: -32,
-    textAlign: 'center',
-    fontSize: 10,
-    lineHeight: 14,
   },
   highlight: {
     gap: 3,

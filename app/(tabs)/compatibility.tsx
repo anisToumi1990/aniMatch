@@ -800,7 +800,7 @@ export default function CompatibilityScreen() {
             </View>
             {areaScores ? (
               <View style={styles.detailAreas}>
-                <AreaBreakdown areas={areaScores} showTypicalCaptions />
+                <AreaBreakdown areas={areaScores} />
               </View>
             ) : null}
             <PersonalInsights key={result.id} resultId={result.id} />
