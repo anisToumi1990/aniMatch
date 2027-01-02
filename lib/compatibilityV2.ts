@@ -148,6 +148,18 @@ export function getAreaLevel(area: CompatibilityArea, score: number): AreaLevel 
   return 'low';
 }
 
+export type AreaScoreWord = 'Excellent' | 'Strong' | 'Good' | 'Fair' | 'Needs care';
+
+/** Display word for an area score, from whole points above / below that area's typical score. */
+export function getAreaScoreWord(area: CompatibilityArea, score: number): AreaScoreWord {
+  const diff = Math.round(score) - AREA_TYPICAL_SCORES[area];
+  if (diff >= 16) return 'Excellent';
+  if (diff >= 6) return 'Strong';
+  if (diff >= -5) return 'Good';
+  if (diff >= -15) return 'Fair';
+  return 'Needs care';
+}
+
 /** The area furthest below its typical score. Ties: COMPATIBILITY_AREAS order. */
 export function getWeakestArea(areas: AreaScores): CompatibilityArea {
   return COMPATIBILITY_AREAS.map((area, index) => ({ area, index, key: areaRankKey(area, areas[area]) })).sort(

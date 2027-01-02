@@ -10,6 +10,7 @@ import {
   getClickAndClash,
   getStoredAreaScores,
   getWeakestArea,
+  getAreaScoreWord,
   isRelationshipType,
   rawAreaScore,
   roundScore,
@@ -130,6 +131,18 @@ describe('computeCompatibilityV2 behaviour', () => {
 });
 
 describe('levels and click / clash', () => {
+  it('names area scores by distance from the area\'s typical score', () => {
+    // conflict typical = 54
+    expect(getAreaScoreWord('conflict', 70)).toBe('Excellent');
+    expect(getAreaScoreWord('conflict', 69)).toBe('Strong');
+    expect(getAreaScoreWord('conflict', 60)).toBe('Strong');
+    expect(getAreaScoreWord('conflict', 59)).toBe('Good');
+    expect(getAreaScoreWord('conflict', 49)).toBe('Good');
+    expect(getAreaScoreWord('conflict', 48)).toBe('Fair');
+    expect(getAreaScoreWord('conflict', 39)).toBe('Fair');
+    expect(getAreaScoreWord('conflict', 38)).toBe('Needs care');
+  });
+
   it('maps scores to levels relative to each area\'s typical score (+-7)', () => {
     expect(getAreaLevel('energy', 85)).toBe('high');
     expect(getAreaLevel('energy', 84)).toBe('medium');
